@@ -14,6 +14,8 @@ cd "$(dirname "$0")/../unity"
 UNITY="${UNITY:-/Applications/Unity/Hub/Editor/6000.3.27f1/Unity.app/Contents/MacOS/Unity}"
 MODE=all; [ "${1:-}" = "--export-only" ] && { MODE=export; shift; }; [ "${1:-}" = "--skip-export" ] && { MODE=xcode; shift; }
 mkdir -p Logs Builds
+FREE_GB=$(df -g . | awk 'NR==2{print $4}')   # a full disk mid-build wrote a corrupt sharedassets0.assets (LESSONS L67)
+[ "${FREE_GB:-0}" -ge 10 ] || { echo "only ${FREE_GB} GB free; an iOS build needs about 10 (export + Xcode)"; exit 1; }
 if pgrep -f "projectPath $PWD" >/dev/null; then echo "Another Unity has this project open; close it first"; exit 1; fi
 FP="$(git -C .. rev-parse --short HEAD)$(git -C .. diff --quiet HEAD -- unity web assets tools 2>/dev/null || echo -dirty).$(date -u +%Y%m%d-%H%M)"
 export DOODLIVE_FINGERPRINT="$FP"
@@ -38,7 +40,7 @@ DEV="${1:-$(xcrun devicectl list devices 2>/dev/null | awk '/(iPhone|iPad)/ && $
 LOG="Logs/ios-xcodebuild-$(date +%Y%m%d-%H%M%S).log"
 echo "== xcodebuild (log: unity/$LOG)"
 xcodebuild -project Builds/ios/Unity-iPhone.xcodeproj -scheme Unity-iPhone -configuration Release \
-  -destination "generic/platform=iOS" -derivedDataPath Builds/ios-dd -allowProvisioningUpdates \
+  -destination "id=$DEV" -derivedDataPath Builds/ios-dd -allowProvisioningUpdates \
   DEVELOPMENT_TEAM="$DOODLIVE_TEAM_ID" CODE_SIGN_STYLE=Automatic build > "$LOG" 2>&1 || { grep -E "error:|Signing|provision" "$LOG" | head -20; exit 1; }
 APP=$(ls -d Builds/ios-dd/Build/Products/Release-iphoneos/*.app | head -1)
 echo "== installing $APP on $DEV"

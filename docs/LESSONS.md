@@ -629,3 +629,24 @@ Mark how sure we are: **confirmed** (reproduced/fixed here) or **suspected** (li
   same rule) in every pack's build; nativity, paul, job, creation and furnace still have them (not changed here).
   A character in a long robe sits cross-legged, kneels or sits on a seat with both feet down; never one leg up and
   one out. Check every seated clip with the textured render (`tools/story/render_cover.py` + COVER_CFG), not grey.
+
+## 2026-12-05 — L67 · iOS UI washed out (IMGUI sRGB-encoded twice); iPad UI twice the size; QA args lost; full disk
+- **Symptom:** on the iPhone 12 and the iPad the leather shelf, parchment page, buttons and subtitle cards looked
+  milky and flat next to the A53 ("不像古魔法书的质感"). Pixels: leather A53 (17,33,69) = the texture's own average
+  (17,32,68); iPhone (72,100,141) = sRGB-encode(A53) exactly. The 3D stage was identical on both phones (sky
+  163,202,233). On the iPad every button and word was 2.2× the iPhone's physical size. One build crashed at launch
+  with "sharedassets0.assets is corrupted": the disk had filled up (1.9 GB free) while Unity wrote it.
+- **Cause:** (1) iOS gets an sRGB Metal backbuffer, the A53 a plain one (`Display.main.requiresSrgbBlitToBackbuffer`
+  false on iOS). URP handles both for 3D, but the IMGUI layer is drawn as if the screen did not encode, so the
+  hardware encoded it a second time. Not the cause (tested): MSAA, `GL.sRGBWrite = false` in OnGUI, the AR camera
+  background, time since launch. (2) The UI unit was `min(screen)/12.5`, a screen fraction, not a physical size.
+  (3) On a device Unity's argv holds only the executable, and `devicectl ... launch <bundle> -film 1` parsed `-film`
+  as its own `-f`. (4) No free-space check before a 7 GB build.
+- **Fix:** `Editor/IosPostBuild.cs` patches the exported `UnityView.mm` to a plain backbuffer (IMGUI now right);
+  `Platform/IosDisplayFix.cs` renders the 3D camera into a linear texture and draws it sRGB-encoded
+  (`Resources/Shaders/EncodeBlit`) first thing in OnGUI. The unit is capped at 0.30 in (`UnitPx`, `Screen.dpi`); the
+  shelf fits as many covers per row as there is room for. `IosPlatform.Get` reads `NSProcessInfo` arguments
+  (`DLLaunchArg`); app arguments go after `--`. `build-ios.sh` refuses to start under 10 GB free.
+- **Prevention:** compare a new platform's first build against the A53 by pixel, not by eye (`scripts/ios-shots.sh`
+  + the same screen on Android): UI and 3D separately. After a Unity upgrade check that IosPostBuild still finds
+  its line (it fails the build if not). UI sizes that should be physical use inches via `Screen.dpi`.

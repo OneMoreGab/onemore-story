@@ -66,4 +66,16 @@ void DLOpenSettings(void)
     [[UIApplication sharedApplication] openURL:url options:@{} completionHandler:nil];
 }
 
+// `-key value` from the launch command line (`xcrun devicectl device process launch ... <bundle> -open esther`).
+// Unity's argv on a device holds only the executable; NSProcessInfo has the real list. Returns NULL when absent;
+// the string is malloc'ed because IL2CPP frees a returned char*.
+const char *DLLaunchArg(const char *key)
+{
+    NSArray<NSString *> *a = [[NSProcessInfo processInfo] arguments];
+    NSString *k = [@"-" stringByAppendingString:[NSString stringWithUTF8String:key]];
+    for (NSUInteger i = 0; i + 1 < a.count; i++)
+        if ([a[i] isEqualToString:k]) return strdup(a[i + 1].UTF8String);
+    return NULL;
+}
+
 }

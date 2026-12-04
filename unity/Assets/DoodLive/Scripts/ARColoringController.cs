@@ -137,6 +137,12 @@ namespace DoodLive
             // QA / demo videos: `--es film 1` plays shelf books as a film (no camera), `--es film 0` back to AR on the table
             PlayerPrefs.DeleteKey("demoFilm");   // the remembered film choice of older builds
             var argFilm = Platform.Native.Args.Get("film"); if (!string.IsNullOrEmpty(argFilm)) PreferFilm = argFilm == "1" || argFilm == "true";
+            // QA screenshots (iPad layouts, no touches needed): `-open <book id>` opens that book's page, `-grownups 1` the panel
+            var argOpen = Platform.Native.Args.Get("open"); if (!string.IsNullOrEmpty(argOpen)) libOpen = argOpen;
+            if (Platform.Native.Args.GetBool("grownups")) moreOpen = true;
+            foreach (var k in new[] { "open", "grownups", "demo", "film", "noimages" }) PlayerPrefs.DeleteKey(k);   // QA arguments an iOS build of 2026-12-05 kept as prefs
+            Platform.IosDisplayFix.Attach(arCamera);   // iOS: the 3D frame goes under the UI sRGB-encoded (LESSONS L67)
+            Debug.Log($"DoodLive colour: space {QualitySettings.activeColorSpace}, device {SystemInfo.graphicsDeviceType}, srgb blit {Display.main.requiresSrgbBlitToBackbuffer}, cam hdr {arCamera.allowHDR} msaa {arCamera.allowMSAA} target {(arCamera.targetTexture ? arCamera.targetTexture.format.ToString() : "screen")}");
             Debug.Log($"DoodLive platform {Platform.Native.Name}, language {L10n.Lang}");
             if (!string.IsNullOrEmpty(autoDemo)) StartCoroutine(AutoDemo(autoDemo));
         }
@@ -145,7 +151,7 @@ namespace DoodLive
         {
             yield return new WaitForSeconds(1.5f);
             foreach (var p in Players()) if (p.StoryId == id) { Debug.Log($"DoodLive auto demo '{id}'"); ShowDemoStory(p); yield break; }
-            if (id == "angel") ShowDemo();
+            if (id == "angel") ShowDemo();   // the old id: Gabriel's story now
         }
 
         void Go(State s)
@@ -394,7 +400,6 @@ namespace DoodLive
             if (dgMaterials != null) foreach (var m in dgMaterials) if (m) m.SetTexture("_BaseMap", pageTex);
             if (packs != null) foreach (var p in packs) if (p && p.pageMaterials != null) foreach (var m in p.pageMaterials) if (m) m.SetTexture("_BaseMap", pageTex);
         }
-        void UseDemoTexture() { rawPx = cleanPx = null; foreach (var m in pageMaterials) m.SetTexture("_BaseMap", demoTexture); }
 
         // ---------------- titles ----------------
         string titleKey = "angel";
@@ -492,23 +497,13 @@ namespace DoodLive
             t.localScale = s0;
         }
 
-        // Demo (a book from the shelf, or the angel): in AR when the phone can (the stage stands in the room, on the
-        // table once one is found); as a film when it cannot or the grown-ups chose film (docs/ANCHORING-DESIGN.md).
+        // "看演示" (help card, no camera, the old "angel" book id): Gabriel's story pack, the current Gabriel. The first
+        // procedural angel demo (owner 2026-12-05: "看演示怎么是早期 Gabriel 的") is gone; it still answers a scan of the
+        // first angel sheets (doodlive-angel-A4, fiery, wrath, holy) only.
         void ShowDemo()
         {
-            Cue(cueClick);
-            if (!arReady && !arUnsupported && !PreferFilm) { pendingDemo = StartDemoAngel; Go(State.Permission); return; }
-            StartDemoAngel(arReady && !PreferFilm);
-        }
-
-        void StartDemoAngel(bool ar)
-        {
-            StopStory(); DetachStage();
-            showMode = true;
-            if (!ar) { if (arReady) { session.enabled = false; arReady = false; } NoArCamera(); }
-            UseDemoTexture(); ShowTitle("angel");
-            if (ar) StartCoroutine(StartArStage(0.3f, true));
-            else { PlaceInFrontFixed(); Go(State.Reveal); }
+            foreach (var p in Players()) if (p.StoryId == "gabriel") { ShowDemoStory(p); return; }
+            Debug.LogWarning("DoodLive: no gabriel story pack for the demo");
         }
 
         // NoArCamera's changes, kept so the scan can undo them: without this, watching a book from the shelf before the
@@ -549,9 +544,6 @@ namespace DoodLive
             arCamera.transform.SetPositionAndRotation(arPos, arRot);
         }
 
-        // Home screen's David & Goliath entry: the play with the sample colouring (assets/david-goliath/sheet/demo-colored.png)
-        // on a printed page. Without AR the shot list's camera hints drive the view; in AR the phone is the camera.
-        void ShowDemoDG() => ShowDemoStory(story);
 
         // Home screen's story entries: the play with the pack's sample colouring on a printed page. Without AR the
         // shot list's camera hints drive the view; in AR the phone is the camera.

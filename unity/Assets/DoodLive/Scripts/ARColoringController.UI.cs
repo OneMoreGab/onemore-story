@@ -114,9 +114,19 @@ namespace DoodLive
         { var s = new GUIStyle(GUI.skin.label) { font = f, fontSize = Mathf.RoundToInt(size), alignment = a, wordWrap = wrap, clipping = TextClipping.Overflow }; s.normal.textColor = c; return s; }
         Texture2D Icon(string name) { if (!icons.TryGetValue(name, out var t)) icons[name] = t = Resources.Load<Texture2D>("UI/" + name); return t; }
 
+        // The UI unit: every size on screen is a multiple of it. A phone gets 1/12.5 of its short side (about 5.5 mm);
+        // a tablet would get twice that (iPad Air: 13 mm, buttons like a magnifier), so it is capped in physical size.
+        // 0.30 in keeps a chip (1.15 u) above Apple's 44 pt tap target on an iPad. Screen.dpi is 0 when unknown: no cap.
+        const float MaxUnitInches = 0.30f;
+        static float UnitPx()
+        {
+            float s = Mathf.Min(Screen.width, Screen.height) / 12.5f, dpi = Screen.dpi;
+            return dpi > 0 ? Mathf.Min(s, dpi * MaxUnitInches) : s;
+        }
+
         void InitStyles()
         {
-            u = Mathf.Min(Screen.width, Screen.height) / 12.5f; lip = Mathf.Max(3, u * 0.12f);
+            u = UnitPx(); lip = Mathf.Max(3, u * 0.12f);
             fUi = Resources.Load<Font>("Fonts/EBGaramond-SemiBold"); fZh = Resources.Load<Font>("Fonts/LXGWWenKai-Medium"); fDisplay = Resources.Load<Font>("Fonts/Cinzel-Bold");   // static weights (tools/make_fonts.py): Unity draws a variable font at its thinnest and fakes bold
             fJa = Resources.Load<Font>("Fonts/NotoSansJP-Bold"); fAr = Resources.Load<Font>("Fonts/NotoSansArabic-Bold"); fHk = Resources.Load<Font>("Fonts/NotoSansHK-Bold");   // Cantonese: Traditional + HKSCS characters (ZCOOL KuaiLe is Simplified only)
             stylesLang = L10n.Lang; libStyles.Clear();
@@ -255,7 +265,8 @@ namespace DoodLive
         // =====================================================================================================
         void OnGUI()
         {
-            if (boxPaper == null || stylesLang != L10n.Lang || Mathf.Abs(u - Mathf.Min(Screen.width, Screen.height) / 12.5f) > 0.5f) InitStyles();
+            if (boxPaper == null || stylesLang != L10n.Lang || Mathf.Abs(u - UnitPx()) > 0.5f) InitStyles();
+            Platform.IosDisplayFix.Instance?.DrawBehindGui();   // iOS only: the 3D frame, under everything (LESSONS L67)
             uiRects.Clear();
             GUI.enabled = !langPickerOpen;   // the picker is modal: nothing underneath takes a tap
             float w = Screen.width, h = Screen.height, top = h - Screen.safeArea.yMax, bottom = Screen.safeArea.yMin;
@@ -455,50 +466,6 @@ namespace DoodLive
             GUI.Label(new Rect(0, h - bottom - u * 0.4f, w - u * 0.2f, u * 0.4f), Fingerprint, fpStyle);
         }
         string lastBubble;
-
-        void HomeStage(Rect r)
-        {
-            var sheet = Icon("home-sheet"); var climber = Icon("home-angel");
-            if (sheet)
-            {
-                float sw = r.width * 0.64f, sh = sw * sheet.height / sheet.width; var sr = new Rect(r.x + r.width * 0.02f, r.y + r.height * 0.06f, sw, sh);
-                var m = GUI.matrix; GUIUtility.RotateAroundPivot(-4, sr.center);
-                Tinted(white, new Rect(sr.x + 3, sr.y + 6, sr.width, sr.height), DesignTokens.Ink, 0.12f);
-                GUI.DrawTexture(sr, sheet);
-                Tinted(white, new Rect(sr.x + sw * 0.05f, sr.y - u * 0.15f, sw * 0.32f, u * 0.38f), new Color(0.97f, 0.89f, 0.63f), 0.85f);
-                Tinted(white, new Rect(sr.x + sw * 0.6f, sr.y - u * 0.2f, sw * 0.32f, u * 0.38f), new Color(0.97f, 0.89f, 0.63f), 0.85f);
-                GUI.matrix = m;
-            }
-            if (climber)
-            {
-                float cw = r.width * 0.52f, ch = cw * climber.height / climber.width, bob = Mathf.Sin(Time.time * 2f) * u * 0.08f;
-                var cr = new Rect(r.xMax - cw, r.y + r.height * 0.02f + bob, cw, ch);
-                var m = GUI.matrix; GUIUtility.RotateAroundPivot(Mathf.Sin(Time.time * 2f) * 2, new Vector2(cr.center.x, cr.yMax)); GUI.DrawTexture(cr, climber); GUI.matrix = m;
-            }
-        }
-        void HomeActions(float cx, float y)
-        {
-            float s = u * 2.4f;
-            if (Chip(new Rect(cx - s / 2, y, s, s), Icon("camera"), DesignTokens.Sun, 0.5f)) { Cue(cueClick); Go(State.Permission); }
-            GUI.Label(new Rect(cx - u * 4, y + s + u * 0.25f, u * 8, u * 0.9f), L10n.T("scan"), new GUIStyle(T()) { fontSize = Mathf.RoundToInt(u * 0.75f) });
-            GUI.Label(new Rect(cx - u * 4, y + s + u * 1.05f, u * 8, u * 0.6f), L10n.T("scanLong"), T(false));
-            float bw = u * 5.4f;
-            if (PaperButton(new Rect(cx - bw / 2, y + s + u * 1.85f, bw, u * 1.05f), L10n.T("demo"), boxPaper, txtTag)) ShowDemo();
-            // the David & Goliath play (web: the "battle" entry); demo run with the sample colouring
-            if (story && PaperButton(new Rect(cx - bw / 2, y + s + u * 3.2f, bw, u * 1.05f), L10n.T("dgDemo"), boxSun, txtTag)) ShowDemoDG();
-            // story packs (assets/stories.json): one entry each, below David & Goliath
-            if (packs != null)
-            {
-                int k = 0;
-                foreach (var p in packs)
-                {
-                    if (!p) continue;
-                    string label = L10n.Show(StoryText.Title(p.StoryId, p.titleZh, p.titleEn) + L10n.Raw("demoSuffix"));
-                    if (PaperButton(new Rect(cx - bw / 2, y + s + u * (4.4f + 1.25f * k), bw, u * 1.05f), label, boxSun, txtTag)) ShowDemoStory(p);
-                    k++;
-                }
-            }
-        }
 
         // ---------------- David & Goliath overlay (Paper & Crayon, same cards as the angel's bubble) ----------------
         string lastLineId; float lineFade;

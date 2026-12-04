@@ -17,6 +17,7 @@ namespace DoodLive.Platform
         [DllImport("__Internal")] static extern void DLPrintFile(string path, string title);  // AirPrint, A4 preselected
         [DllImport("__Internal")] static extern void DLAudioPlayback();                       // AVAudioSessionCategoryPlayback
         [DllImport("__Internal")] static extern void DLOpenSettings();
+        [DllImport("__Internal")] static extern string DLLaunchArg(string key);               // NSProcessInfo arguments
 
         public bool Granted => Application.HasUserAuthorization(UserAuthorization.WebCam);
         public IEnumerator Request(Action<bool> done)
@@ -47,7 +48,9 @@ namespace DoodLive.Platform
         {
             var a = Environment.GetCommandLineArgs();
             for (int i = 0; i < a.Length - 1; i++) if (a[i] == "-" + key) return a[i + 1];
-            return null;
+            // on a device Unity's argv holds only the executable: ask NSProcessInfo (not NSUserDefaults, whose argument
+            // domain PlayerPrefs reads and could keep: a QA `-open` would come back on the next plain launch)
+            return DLLaunchArg(key);
         }
         public bool GetBool(string key) { var v = Get(key); return v == "true" || v == "1"; }
 

@@ -1,5 +1,5 @@
 // The home screen is a children's library (docs/LIBRARY.md): a "keep reading" card that resumes the last story at the
-// shot where the child stopped, a bookshelf of framed covers (two per row in portrait, four in landscape) with
+// shot where the child stopped, a bookshelf of framed covers (as many per row as fit: two / four on a phone, three / four on an iPad) with
 // bilingual titles and a new / reading / finished mark, and one big scan button that is always in reach. Tapping a
 // cover opens its page: big cover, title in both languages with pinyin, a short blurb, watch / continue / scan, and
 // the chapters (the shots of its timeline) to jump into. Data: Resources/library.json + Resources/Covers/<id>.png
@@ -260,7 +260,10 @@ namespace DoodLive
             // the bookshelf
             BiKey(new Rect(x0, cy, x1 - x0, u * 0.7f), "libShelf", u * 0.5f, OnLeatherSoft);
             cy += u * 0.95f;
-            int cols = land ? 4 : 2; float gap = u * 0.55f, bw = (x1 - x0 - gap * (cols - 1)) / cols;
+            float gap = u * 0.55f;
+            // as many covers per row as fit at a phone's size (about 5.2 u): phone 2 / 4, iPad 3 / 4, iPad Pro 13" 3 / 5
+            int cols = Mathf.Clamp(Mathf.FloorToInt((x1 - x0 + gap) / (u * 5.2f + gap)), 2, 6); if (land) cols = Mathf.Max(cols, 4);
+            float bw = (x1 - x0 - gap * (cols - 1)) / cols;
             if (land) bw = Mathf.Min(bw, view.height * 0.62f * 3f / 4f);   // landscape: a whole row of covers in view
             float bh = bw * 4f / 3f, gx = x0 + (x1 - x0 - (cols * bw + (cols - 1) * gap)) / 2;
             for (int r0 = 0; r0 * cols < books.Length; r0++)   // shelf planks first, the frames stand on them

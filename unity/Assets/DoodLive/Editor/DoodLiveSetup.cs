@@ -564,7 +564,7 @@ namespace DoodLive.EditorTools
             PlayerSettings.colorSpace = ColorSpace.Linear;
             PlayerSettings.defaultInterfaceOrientation = UIOrientation.AutoRotation;   // phones + tablets (Akita is used landscape)
             PlayerSettings.allowedAutorotateToPortrait = true;
-            PlayerSettings.allowedAutorotateToPortraitUpsideDown = false;
+            PlayerSettings.allowedAutorotateToPortraitUpsideDown = true;   // an iPad is held either way up (iPhones with Face ID ignore it)
             PlayerSettings.allowedAutorotateToLandscapeLeft = true;
             PlayerSettings.allowedAutorotateToLandscapeRight = true;
             PlayerSettings.Android.startInFullscreen = true;
