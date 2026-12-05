@@ -18,13 +18,14 @@ namespace DoodLive
     {
         /// <summary>The roll being applied, degrees (0, 90, 180 or 270).</summary>
         public static int Roll { get; private set; }
+        const string Key = "camRoll2";   // "camRoll" held rolls measured with the double-turned gravity (L68): dropped
         Quaternion lastSet; bool has; float votesFor; int candidate; float nextLog;
         public UnityEngine.XR.ARFoundation.ARSession session;
 
         // after every input update (the pose driver writes the raw pose in the same event, and subscribed first)
         // the last measured roll is kept between launches: without it the first 0.4 s of every AR start used the raw
         // pose, and a stage placed in that moment faced the wrong way (iPhone log, 2026-12-01)
-        void Awake() { Roll = PlayerPrefs.GetInt("camRoll", 0); candidate = Roll; }
+        void Awake() { Roll = PlayerPrefs.GetInt(Key, 0); candidate = Roll; }
         void OnEnable() { UnityEngine.InputSystem.InputSystem.onAfterUpdate += Apply; }
         void OnDisable() { UnityEngine.InputSystem.InputSystem.onAfterUpdate -= Apply; }
         void LateUpdate() { Measure(); Apply(); }
@@ -46,14 +47,17 @@ namespace DoodLive
         void Measure()
         {
             if (!Live) { votesFor = 0; return; }
-            Vector3 a = Input.acceleration; Vector2 g;                // gravity on the screen: x right, y up
-            switch (Screen.orientation)
-            {
-                case ScreenOrientation.LandscapeLeft: g = new Vector2(-a.y, a.x); break;
-                case ScreenOrientation.LandscapeRight: g = new Vector2(a.y, -a.x); break;
-                case ScreenOrientation.PortraitUpsideDown: g = new Vector2(-a.x, -a.y); break;
-                default: g = new Vector2(a.x, a.y); break;
-            }
+            Vector3 a = Input.acceleration; Vector2 g = new Vector2(a.x, a.y);   // gravity on the screen: x right, y up
+            // Unity has already turned the reading to the screen's orientation (Input.compensateSensors, on by default;
+            // iOS: UnityReorientVector3 in iPhone_Sensors.mm). Turning it again put landscape 90 degrees off and made
+            // this "fix" roll a right pose by 270 (iPad, landscape, 2026-12-05, LESSONS L68).
+            if (!Input.compensateSensors)
+                switch (Screen.orientation)
+                {
+                    case ScreenOrientation.LandscapeLeft: g = new Vector2(-a.y, a.x); break;
+                    case ScreenOrientation.LandscapeRight: g = new Vector2(a.y, -a.x); break;
+                    case ScreenOrientation.PortraitUpsideDown: g = new Vector2(-a.x, -a.y); break;
+                }
             var parent = transform.parent ? transform.parent.rotation : Quaternion.identity;
             Vector3 c3 = Quaternion.Inverse(parent * Raw) * Vector3.down; var c = new Vector2(c3.x, c3.y);   // where the raw pose thinks down is
             if (g.magnitude < 0.35f || c.magnitude < 0.35f) return;  // phone lying flat: gravity says nothing about roll
@@ -64,7 +68,7 @@ namespace DoodLive
             if (votesFor > 0.4f && candidate != Roll)
             {
                 Debug.Log($"DoodLive camera roll: the AR pose is {candidate} degrees off the phone's gravity ({Screen.orientation}, gravity {g}, pose down {c}); rolling the camera, was {Roll}");
-                Roll = candidate; has = false; PlayerPrefs.SetInt("camRoll", Roll);
+                Roll = candidate; has = false; PlayerPrefs.SetInt(Key, Roll);
             }
             if (Time.unscaledTime > nextLog) { nextLog = Time.unscaledTime + 10f; Debug.Log($"DoodLive camera roll: {Roll} applied, measured {theta:0} ({Screen.orientation})"); }
         }

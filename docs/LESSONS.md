@@ -650,3 +650,15 @@ Mark how sure we are: **confirmed** (reproduced/fixed here) or **suspected** (li
 - **Prevention:** compare a new platform's first build against the A53 by pixel, not by eye (`scripts/ios-shots.sh`
   + the same screen on Android): UI and 3D separately. After a Unity upgrade check that IosPostBuild still finds
   its line (it fails the build if not). UI sizes that should be physical use inches via `Screen.dpi`.
+
+## 2026-12-05 — L68 · iPad AR 90 degrees off in landscape: the camera roll fix turned gravity twice
+- **Symptom:** on the iPad, held landscape, the stage stood a quarter turn off, like the iPhone before
+  `CameraRollFix`. Log: `camera roll: 270 applied, measured -87 (LandscapeLeft)`.
+- **Cause:** Unity already turns `Input.acceleration` to the screen's orientation (`Input.compensateSensors`, on by
+  default; iOS `UnityReorientVector3` in `iPhone_Sensors.mm`). `CameraRollFix.Measure` turned it again for landscape
+  and upside-down, so in landscape it saw a right pose as 90 degrees off and rolled it by 270. Portrait (every iPhone
+  test so far) has no turn, which is why the iPhone fix looked right.
+- **Fix:** use the reading as given when `compensateSensors` is on; the roll is stored under `camRoll2` so rolls
+  measured with the old code are dropped.
+- **Prevention:** a fix measured in one orientation is tested in all four before it ships (iPad: portrait, both
+  landscapes, upside down).
