@@ -157,7 +157,7 @@ namespace DoodLive.EditorTools
             }
             var desert = Mat("dg_desert");                                // desert.glb: same scan, front-projected UV0 (§12.1), no UV1
             desert.SetTexture("_DecalMap", null); desert.SetFloat("_DecalAmt", 0); desert.SetFloat("_Rim", 0.08f); desert.SetFloat("_Smoothness", 0.1f);
-            desert.SetColor("_BaseColor", Hex(0xF3D58E)); desert.SetFloat("_BaseAmt", 1);   // unpainted pieces = sand (§12.4)
+            desert.SetColor("_BaseColor", Hex(0xE3CB98)); desert.SetFloat("_BaseAmt", 1);   // unpainted pieces = limestone (§14.4)
             var ground = GroundMaterial(demo);
             var mats = new[] { Mat("dg_david"), Mat("dg_goliath"), desert, ground };
             foreach (var m in mats) { m.SetVector("_AmbTint", AmbTint); EditorUtility.SetDirty(m); }   // linear multiplier (SetVector: no sRGB conversion)
@@ -182,7 +182,8 @@ namespace DoodLive.EditorTools
             var mask = AssetDatabase.LoadAssetAtPath<Texture2D>($"{Dir}/Textures/dg-ground-mask.png");
             if (!mask) Debug.LogError("DG setup: ground mask did not import");
             m.SetTexture("_MaskMap", mask);
-            m.SetColor("_SandColor", Hex(0xE3C38C)); m.SetFloat("_Smoothness", 0.05f);
+            m.SetColor("_StoneColor", Hex(0xE9DDBF)); m.SetColor("_GrassColor", Hex(0x9CC46A));   // design.json desert.ground (§14.4)
+            m.SetFloat("_Smoothness", 0.05f);
             EditorUtility.SetDirty(m);
             return m;
         }
@@ -192,6 +193,17 @@ namespace DoodLive.EditorTools
             var sh = Shader.Find("DoodLive/DGWater");
             if (!sh) Debug.LogError("DG setup: shader DoodLive/DGWater not found");
             string path = $"{Dir}/Materials/dg_water.mat";
+            var m = AssetDatabase.LoadAssetAtPath<Material>(path);
+            if (!m) { m = new Material(sh); AssetDatabase.CreateAsset(m, path); }
+            m.shader = sh; EditorUtility.SetDirty(m);
+            return m;
+        }
+
+        static Material WaterfallMaterial()
+        {
+            var sh = Shader.Find("DoodLive/DGWaterfall");
+            if (!sh) Debug.LogError("DG setup: shader DoodLive/DGWaterfall not found");
+            string path = $"{Dir}/Materials/dg_waterfall.mat";
             var m = AssetDatabase.LoadAssetAtPath<Material>(path);
             if (!m) { m = new Material(sh); AssetDatabase.CreateAsset(m, path); }
             m.shader = sh; EditorUtility.SetDirty(m);
@@ -227,7 +239,7 @@ namespace DoodLive.EditorTools
 
             dir.david = MakeActor("david", shake, mats[0], design.characters.david.height, design.faceDecals.david, clipInfo);
             dir.goliath = MakeActor("goliath", shake, mats[1], design.characters.goliath.height, design.faceDecals.goliath, clipInfo);
-            MakeDesert(dir, shake, mats[2], WaterMaterial(), clipInfo);
+            MakeDesert(dir, shake, mats[2], WaterMaterial(), WaterfallMaterial(), clipInfo);
             var ground = new GameObject("Ground"); ground.transform.SetParent(shake, false);   // sand page (§12.4); mesh built by DGDirector
             ground.AddComponent<MeshFilter>();
             var gr = ground.AddComponent<MeshRenderer>(); gr.sharedMaterial = mats[3];
@@ -240,9 +252,10 @@ namespace DoodLive.EditorTools
             return prefab;
         }
 
-        /// <summary>desert.glb under the shake pivot at the page origin (same axes as the actors: glTFast mirrors X, the
-        /// stage maps design x to local -x). Page-coloured material everywhere except the brook film (dg_water).</summary>
-        static void MakeDesert(DGDirector dir, Transform parent, Material page, Material water, DGClips info)
+        /// <summary>desert.glb (the Valley of Elah set, CONTRACT §14) under the shake pivot at the page origin (same axes as
+        /// the actors: glTFast mirrors X, the stage maps design x to local -x). Page-coloured material everywhere except the
+        /// pool film (node brook, dg_water) and the waterfall strip (node waterfall, dg_waterfall).</summary>
+        static void MakeDesert(DGDirector dir, Transform parent, Material page, Material water, Material waterfall, DGClips info)
         {
             string glb = $"{Dir}/Models/desert.glb";
             var model = AssetDatabase.LoadAssetAtPath<GameObject>(glb);
@@ -262,8 +275,9 @@ namespace DoodLive.EditorTools
                 bool isWater = false;
                 for (int i = 0; i < ms.Length; i++)
                 {
-                    bool w = (ms[i] && ms[i].name.StartsWith("dg_water")) || r.name == "brook";
-                    ms[i] = w ? water : page; isWater |= w;
+                    bool fall = (ms[i] && ms[i].name.StartsWith("dg_waterfall")) || r.name == "waterfall";
+                    bool w = fall || (ms[i] && ms[i].name.StartsWith("dg_water")) || r.name == "brook";
+                    ms[i] = fall ? waterfall : w ? water : page; isWater |= w;
                 }
                 r.sharedMaterials = ms;
                 r.shadowCastingMode = isWater ? UnityEngine.Rendering.ShadowCastingMode.Off : UnityEngine.Rendering.ShadowCastingMode.On;
@@ -289,10 +303,20 @@ namespace DoodLive.EditorTools
             else Debug.LogError("DG setup: clips.json david_kneel_pick has no desertEvents");
             dir.desertStones = stones.ToArray(); dir.desertStoneHideSec = hide.ToArray();
             if (kneel?.markers?.pick5 != null && kneel.markers.pick5.sec >= 0) dir.stoneShowSec = kneel.markers.pick5.sec;
-            var pieces = new[] { "duneFar", "hillIsrael", "hillPhil", "tentIsrael1", "tentIsrael2", "tentIsrael3", "tentPhil1", "tentPhil2", "tentPhil3",
-                                 "bannerIsrael", "bannerPhil", "dune1", "dune2", "dune3", "rockL1", "rockL2", "rockM1", "rockM2", "rockFR1", "rockFR2",
-                                 "shrubL", "brook", "fiveStones" };
-            foreach (var n in pieces) if (!all.Any(x => x.name == n)) Debug.LogError($"DG setup: desert.glb has no node {n} (CONTRACT §12.2)");
+            // pool ripples spread from the foot of the waterfall (object space of the pool film)
+            var foam = all.FirstOrDefault(x => x.name == "waterfallFoam");
+            var brook = all.FirstOrDefault(x => x.name == "brook");
+            if (foam && brook)
+            {
+                var c = brook.InverseTransformPoint(foam.position);
+                water.SetVector("_RingCentre", new Vector4(c.x, c.z, 0.018f, 0)); EditorUtility.SetDirty(water);
+            }
+            else Debug.LogError("DG setup: desert.glb has no waterfallFoam / brook node (CONTRACT §14.5)");
+            var pieces = new[] { "mountains", "hillIsrael", "hillPhil", "armyIsrael", "armyPhil", "tentPhil1", "tentPhil2",
+                                 "bannerIsrael", "bannerIsrael2", "bannerPhil", "bannerPhil2", "fallLedge", "fallGrass", "waterfall",
+                                 "waterfallFoam", "ledgeL1", "ledgeL1Grass", "ledgeL2", "ledgeL2Grass", "ledgeR", "ledgeRGrass",
+                                 "rocksM", "rocksMGrass", "rockFR1", "rockFR1Grass", "rockFR2", "brook", "fiveStones" };
+            foreach (var n in pieces) if (!all.Any(x => x.name == n)) Debug.LogError($"DG setup: desert.glb has no node {n} (CONTRACT §14.2)");
             Debug.Log($"DG setup: desert renderers {nPage} page + {nWater} water, clips [{dir.desertClips.Length}] {string.Join(" ", dir.desertClips.Select(c => $"{c.name}({c.length:F2}s)"))}, " +
                       $"stones {stones.Count} hide at [{string.Join(", ", hide.Select(h => h.ToString("F3")))}] s, own stone from {dir.stoneShowSec:F3} s");
         }

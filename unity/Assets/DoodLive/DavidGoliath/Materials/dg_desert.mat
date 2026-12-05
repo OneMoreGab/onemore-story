@@ -43,6 +43,6 @@ Material:
     - _UseMask: 0
     m_Colors:
     - _AmbTint: {r: 1.06, g: 0.97, b: 0.84, a: 1}
-    - _BaseColor: {r: 0.9529412, g: 0.8352941, b: 0.5568628, a: 1}
+    - _BaseColor: {r: 0.8901961, g: 0.79607844, b: 0.59607846, a: 1}
   m_BuildTextureStacks: []
   m_AllowLocking: 1

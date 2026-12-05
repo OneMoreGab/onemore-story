@@ -15,16 +15,12 @@
    "david.armL:skin"
   ],
   [
+   "david.cuffs:tunic",
+   "david.tunic:tunic"
+  ],
+  [
    "david.sashKnot:belt",
    "david.sash:belt"
-  ],
-  [
-   "david.strap:bag",
-   "david.bagFlap:bag"
-  ],
-  [
-   "david.bag:bag",
-   "david.bagFlap:bag"
   ],
   [
    "david.bagToggle:bag",
@@ -39,19 +35,11 @@
    "david.sandalStrapsR:sandals"
   ],
   [
-   "david.slingPouch:sling",
-   "david.slingCords:sling"
-  ],
-  [
-   "goliath.earR:skin",
-   "goliath.face:skin"
-  ],
-  [
-   "goliath.earL:skin",
-   "goliath.face:skin"
-  ],
-  [
    "goliath.moustache:beard",
+   "goliath.beard:beard"
+  ],
+  [
+   "goliath.hairWisps:beard",
    "goliath.beard:beard"
   ],
   [
@@ -61,39 +49,35 @@
   [
    "goliath.bootTrimR:feet",
    "goliath.legR:feet"
-  ],
-  [
-   "goliath.helmetGuard:helmet",
-   "goliath.helmetDome:helmet"
   ]
  ],
- "groundMaskPxFixed(design mask 128 -> 0 near printed drawings)": 21134,
+ "groundMaskPxFixed(design mask 128 -> 0 near printed drawings)": 50228,
  "david": {
   "boundsUnits": [
-   -0.469,
-   0.015,
-   -0.23,
-   0.316
+   -0.467,
+   0.014,
+   -0.218,
+   0.315
   ],
-  "marginToArtEdge": 0.031,
-  "marginToArtBottom": 0.015,
+  "marginToArtEdge": 0.033,
+  "marginToArtBottom": 0.014,
   "rectPx": [
-   151,
-   1194,
-   239,
+   153,
+   1195,
+   249,
    301
   ],
   "designRectPx": [
    150,
-   1191,
-   243,
-   305
+   1195,
+   255,
+   301
   ],
-  "rectDiffPx": 4
+  "rectDiffPx": 6
  },
  "goliath": {
   "boundsUnits": [
-   -0.188,
+   -0.189,
    0.017,
    0.469,
    0.97
@@ -101,9 +85,9 @@
   "marginToArtEdge": 0.031,
   "marginToArtBottom": 0.017,
   "rectPx": [
-   432,
+   431,
    540,
-   657,
+   658,
    953
   ],
   "designRectPx": [
@@ -114,21 +98,66 @@
   ],
   "rectDiffPx": 3
  },
- "gapDavidGoliath": 0.061,
+ "gapDavidGoliath": 0.049,
  "desertToCharacterMinPx": 31.0,
- "pieces": 87,
+ "pieces": 142,
  "slivers(<6px)": [],
  "thinStrips(<6px, region has a bigger cell)": [
   [
+   4.0,
+   22,
+   "desert.ledgeL1:rock"
+  ],
+  [
+   4.0,
+   25,
+   "desert.mountains:mountain"
+  ],
+  [
+   4.0,
+   29,
+   "goliath.strap:belt"
+  ],
+  [
+   4.0,
+   32,
+   "desert.mountains:mountain"
+  ],
+  [
    4.5,
-   131,
-   "david.bagFlap:bag"
+   98,
+   "desert.mountains:mountain"
+  ],
+  [
+   5.7,
+   75,
+   "goliath.cloak:cloak"
   ]
  ],
  "small(6-10px)": [
   [
    6.0,
-   41,
+   90,
+   "goliath.cloakCollar:cloak"
+  ],
+  [
+   6.0,
+   99,
+   "goliath.cloakCollar:cloak"
+  ],
+  [
+   6.3,
+   75,
+   "desert.mountains:mountain"
+  ],
+  [
+   6.3,
+   108,
+   "goliath.helmetGuard:helmet"
+  ],
+  [
+   7.2,
+   50,
    "david.stone:stone"
   ],
   [
@@ -143,13 +172,23 @@
   ],
   [
    7.2,
-   72,
-   "david.legL:skin"
+   75,
+   "goliath.cloak:cloak"
   ],
   [
    7.2,
-   72,
-   "david.legR:skin"
+   109,
+   "goliath.helmetGuard:helmet"
+  ],
+  [
+   7.2,
+   212,
+   "david.slingPouch:sling"
+  ],
+  [
+   8.0,
+   65,
+   "david.sash:belt"
   ],
   [
    8.0,
@@ -168,130 +207,110 @@
   ],
   [
    8.0,
-   220,
+   85,
+   "desert.rockFR1Grass:grass"
+  ],
+  [
+   8.0,
+   90,
+   "desert.tentPhil1:tentDoor"
+  ],
+  [
+   8.0,
+   92,
+   "desert.tentPhil2:tentDoor"
+  ],
+  [
+   8.0,
+   118,
+   "desert.ledgeL1Grass:grass"
+  ],
+  [
+   8.0,
+   221,
    "goliath.face:skin"
   ],
   [
    8.0,
-   350,
+   225,
    "david.slingCords:sling"
   ],
   [
    8.0,
-   387,
-   "david.sash:belt"
+   346,
+   "desert.tentPhil1:tentPhil"
   ],
   [
-   8.2,
-   102,
-   "desert.tentIsrael1:tentDoor"
+   8.0,
+   449,
+   "david.hair:hair"
   ],
   [
-   8.2,
-   105,
-   "desert.tentPhil1:tentDoor"
-  ],
-  [
-   8.2,
-   105,
-   "desert.tentPhil2:tentDoor"
-  ],
-  [
-   8.2,
-   504,
+   8.0,
+   463,
    "desert.tentPhil2:tentPhil"
   ],
   [
+   8.2,
+   353,
+   "david.strap:bag"
+  ],
+  [
    8.5,
-   489,
-   "desert.tentPhil3:tentPhil"
-  ],
-  [
-   8.9,
-   112,
-   "desert.tentIsrael2:tentDoor"
-  ],
-  [
-   8.9,
-   112,
-   "desert.tentIsrael3:tentDoor"
-  ],
-  [
-   8.9,
-   112,
-   "desert.tentPhil3:tentDoor"
-  ],
-  [
-   8.9,
-   134,
-   "david.armR:skin"
-  ],
-  [
-   8.9,
-   496,
-   "desert.tentIsrael3:tentIsrael"
-  ],
-  [
-   8.9,
-   504,
-   "desert.tentIsrael1:tentIsrael"
-  ],
-  [
-   8.9,
-   512,
-   "desert.tentPhil1:tentPhil"
+   79,
+   "desert.ledgeL1Grass:flower"
   ]
  ],
  "smallestTen": [
   [
+   4.0,
+   22,
+   "desert.ledgeL1:rock"
+  ],
+  [
+   4.0,
+   25,
+   "desert.mountains:mountain"
+  ],
+  [
+   4.0,
+   29,
+   "goliath.strap:belt"
+  ],
+  [
+   4.0,
+   32,
+   "desert.mountains:mountain"
+  ],
+  [
    4.5,
-   131,
-   "david.bagFlap:bag"
+   98,
+   "desert.mountains:mountain"
+  ],
+  [
+   5.7,
+   75,
+   "goliath.cloak:cloak"
   ],
   [
    6.0,
-   41,
-   "david.stone:stone"
+   90,
+   "goliath.cloakCollar:cloak"
   ],
   [
-   7.2,
-   56,
-   "desert.stone3:pebbles"
+   6.0,
+   99,
+   "goliath.cloakCollar:cloak"
   ],
   [
-   7.2,
-   65,
-   "desert.stone1:pebbles"
+   6.3,
+   75,
+   "desert.mountains:mountain"
   ],
   [
-   7.2,
-   72,
-   "david.legL:skin"
-  ],
-  [
-   7.2,
-   72,
-   "david.legR:skin"
-  ],
-  [
-   8.0,
-   65,
-   "desert.stone5:pebbles"
-  ],
-  [
-   8.0,
-   67,
-   "desert.stone2:pebbles"
-  ],
-  [
-   8.0,
-   67,
-   "desert.stone4:pebbles"
-  ],
-  [
-   8.0,
-   220,
-   "goliath.face:skin"
+   6.3,
+   108,
+   "goliath.helmetGuard:helmet"
   ]
  ],
  "regionsWithoutColourableCell": [
@@ -304,26 +323,26 @@
   "left": 0,
   "right": 0
  },
- "brookInkToPageBottomPx": 52,
+ "brookInkToPageBottomPx": 42,
  "constantUVSamples": {
-  "sandBank": {
+  "poolRim": {
    "uv": [
-    0.1073,
-    0.3346
+    0.0812,
+    0.4988
    ],
-   "region": "sand",
-   "want": "sand",
-   "inkDistPx": 35.4,
+   "region": "rock",
+   "want": "rock",
+   "inkDistPx": 10.0,
    "ok": true
   },
   "stone": {
    "uv": [
-    0.043,
-    0.0758
+    0.046,
+    0.0743
    ],
    "region": "stone",
    "want": "stone",
-   "inkDistPx": 3.0,
+   "inkDistPx": 3.6,
    "ok": true
   },
   "pole": {
@@ -338,57 +357,63 @@
   }
  },
  "desertPrintVs3D_precision": {
-  "duneFar": 1.0,
+  "mountains": 0.996,
   "hillIsrael": 1.0,
   "hillPhil": 1.0,
-  "tentIsrael1": 1.0,
-  "tentIsrael2": 1.0,
-  "tentIsrael3": 1.0,
+  "armyIsrael": 1.0,
+  "armyPhil": 1.0,
   "tentPhil1": 1.0,
   "tentPhil2": 1.0,
-  "tentPhil3": 1.0,
   "bannerIsrael": 1.0,
+  "bannerIsrael2": 1.0,
   "bannerPhil": 1.0,
-  "dune1": 1.0,
-  "dune2": 1.0,
-  "dune3": 1.0,
-  "rockL1": 1.0,
-  "rockL2": 1.0,
-  "rockM1": 1.0,
-  "rockM2": 1.0,
+  "bannerPhil2": 1.0,
+  "fallLedge": 1.0,
+  "fallGrass": 1.0,
+  "ledgeL1": 1.0,
+  "ledgeL1Grass": 1.0,
+  "ledgeL2": 1.0,
+  "ledgeL2Grass": 1.0,
+  "ledgeR": 1.0,
+  "ledgeRGrass": 1.0,
+  "rocksM": 1.0,
+  "rocksMGrass": 1.0,
   "rockFR1": 1.0,
-  "rockFR2": 1.0,
-  "shrubL": 1.0
+  "rockFR1Grass": 1.0,
+  "rockFR2": 1.0
  },
  "desertPrintVs3D_coverage": {
-  "duneFar": 0.88,
-  "hillIsrael": 0.872,
-  "hillPhil": 0.892,
-  "tentIsrael1": 0.566,
-  "tentIsrael2": 0.555,
-  "tentIsrael3": 0.562,
-  "tentPhil1": 0.545,
-  "tentPhil2": 0.568,
-  "tentPhil3": 0.558,
-  "bannerIsrael": 0.518,
-  "bannerPhil": 0.517,
-  "dune1": 0.895,
-  "dune2": 0.917,
-  "dune3": 0.92,
-  "rockL1": 0.835,
-  "rockL2": 0.617,
-  "rockM1": 0.808,
-  "rockM2": 0.605,
-  "rockFR1": 0.721,
-  "rockFR2": 0.616,
-  "shrubL": 0.629
+  "mountains": 0.842,
+  "hillIsrael": 0.875,
+  "hillPhil": 0.888,
+  "armyIsrael": 0.53,
+  "armyPhil": 0.517,
+  "tentPhil1": 0.104,
+  "tentPhil2": 0.447,
+  "bannerIsrael": 0.547,
+  "bannerIsrael2": 0.557,
+  "bannerPhil": 0.542,
+  "bannerPhil2": 0.546,
+  "fallLedge": 0.796,
+  "fallGrass": 0.379,
+  "ledgeL1": 0.763,
+  "ledgeL1Grass": 0.222,
+  "ledgeL2": 0.797,
+  "ledgeL2Grass": 0.323,
+  "ledgeR": 0.794,
+  "ledgeRGrass": 0.235,
+  "rocksM": 0.549,
+  "rocksMGrass": 0.104,
+  "rockFR1": 0.438,
+  "rockFR1Grass": 0.024,
+  "rockFR2": 0.278
  },
- "desertPrintVs3D_minPrecision": 1.0,
+ "desertPrintVs3D_minPrecision": 0.996,
  "inkToPageEdgePx(excl. markers)": {
-  "left": 148,
+  "left": 117,
   "right": 147,
   "top": 38,
-  "bottom": 51
+  "bottom": 41
  },
  "inkToPageEdgeMinMm": 6.43
 }

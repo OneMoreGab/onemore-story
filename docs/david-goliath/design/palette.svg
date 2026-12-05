@@ -1,15 +1,15 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="1640" height="710" viewBox="0 0 1640 710">
-<rect width="1640" height="710" fill="#FBF5E6"/>
+<svg xmlns="http://www.w3.org/2000/svg" width="1640" height="760" viewBox="0 0 1640 760">
+<rect width="1640" height="760" fill="#FBF5E6"/>
 <style>text{font-family:"Hiragino Sans GB","PingFang SC","Helvetica Neue",sans-serif;fill:#2B2118}.kai{font-family:"Kaiti SC","STKaiti",serif}.small{font-size:20px;fill:#6B5B4A}</style>
 <text x="40" y="56" font-size="28" text-anchor="start" font-weight="bold" class="">示范调色板 Demo palette — 每个区域一种蜡笔色（都通过 App 的去线规则）</text>
-<rect x="40" y="86" width="74" height="38" rx="8" fill="#EDB98E" stroke="#262019" stroke-width="3"/>
-<text x="128" y="112" font-size="18" text-anchor="start" font-weight="normal" class="">大卫 · 皮肤 skin  #EDB98E</text>
-<rect x="40" y="136" width="74" height="38" rx="8" fill="#B9562A" stroke="#262019" stroke-width="3"/>
-<text x="128" y="162" font-size="18" text-anchor="start" font-weight="normal" class="">大卫 · 红棕头发 auburn hair  #B9562A</text>
+<rect x="40" y="86" width="74" height="38" rx="8" fill="#E8B58C" stroke="#262019" stroke-width="3"/>
+<text x="128" y="112" font-size="18" text-anchor="start" font-weight="normal" class="">大卫 · 皮肤 skin  #E8B58C</text>
+<rect x="40" y="136" width="74" height="38" rx="8" fill="#4A2A14" stroke="#262019" stroke-width="3"/>
+<text x="128" y="162" font-size="18" text-anchor="start" font-weight="normal" class="">大卫 · 黑发 black hair  #4A2A14</text>
 <rect x="40" y="186" width="74" height="38" rx="8" fill="#4BA3E3" stroke="#262019" stroke-width="3"/>
 <text x="128" y="212" font-size="18" text-anchor="start" font-weight="normal" class="">大卫 · 外衣 tunic  #4BA3E3</text>
-<rect x="40" y="236" width="74" height="38" rx="8" fill="#E8553D" stroke="#262019" stroke-width="3"/>
-<text x="128" y="262" font-size="18" text-anchor="start" font-weight="normal" class="">大卫 · 腰带 sash  #E8553D</text>
+<rect x="40" y="236" width="74" height="38" rx="8" fill="#E0453A" stroke="#262019" stroke-width="3"/>
+<text x="128" y="262" font-size="18" text-anchor="start" font-weight="normal" class="">大卫 · 腰带 sash  #E0453A</text>
 <rect x="40" y="286" width="74" height="38" rx="8" fill="#C68B4E" stroke="#262019" stroke-width="3"/>
 <text x="128" y="312" font-size="18" text-anchor="start" font-weight="normal" class="">大卫 · 牧人袋 shepherd bag  #C68B4E</text>
 <rect x="40" y="336" width="74" height="38" rx="8" fill="#A8693A" stroke="#262019" stroke-width="3"/>
@@ -18,60 +18,66 @@
 <text x="128" y="412" font-size="18" text-anchor="start" font-weight="normal" class="">大卫 · 机弦 sling  #D9A066</text>
 <rect x="40" y="436" width="74" height="38" rx="8" fill="#B9B4AA" stroke="#262019" stroke-width="3"/>
 <text x="128" y="462" font-size="18" text-anchor="start" font-weight="normal" class="">大卫 · 石子 stone  #B9B4AA</text>
-<rect x="40" y="486" width="74" height="38" rx="8" fill="#D99A6C" stroke="#262019" stroke-width="3"/>
-<text x="128" y="512" font-size="18" text-anchor="start" font-weight="normal" class="">歌利亚 · 皮肤 skin  #D99A6C</text>
-<rect x="40" y="536" width="74" height="38" rx="8" fill="#6E4326" stroke="#262019" stroke-width="3"/>
-<text x="128" y="562" font-size="18" text-anchor="start" font-weight="normal" class="">歌利亚 · 胡子 beard  #6E4326</text>
-<rect x="40" y="586" width="74" height="38" rx="8" fill="#E3B04B" stroke="#262019" stroke-width="3"/>
-<text x="128" y="612" font-size="18" text-anchor="start" font-weight="normal" class="">歌利亚 · 铜盔 bronze helmet  #E3B04B</text>
-<rect x="40" y="636" width="74" height="38" rx="8" fill="#E8553D" stroke="#262019" stroke-width="3"/>
-<text x="128" y="662" font-size="18" text-anchor="start" font-weight="normal" class="">歌利亚 · 盔缨 helmet crest  #E8553D</text>
-<rect x="580" y="86" width="74" height="38" rx="8" fill="#C8873A" stroke="#262019" stroke-width="3"/>
-<text x="668" y="112" font-size="18" text-anchor="start" font-weight="normal" class="">歌利亚 · 鳞甲 scale armour  #C8873A</text>
-<rect x="580" y="136" width="74" height="38" rx="8" fill="#9C5B2E" stroke="#262019" stroke-width="3"/>
-<text x="668" y="162" font-size="18" text-anchor="start" font-weight="normal" class="">歌利亚 · 腰带 belt  #9C5B2E</text>
-<rect x="580" y="186" width="74" height="38" rx="8" fill="#B5733C" stroke="#262019" stroke-width="3"/>
-<text x="668" y="212" font-size="18" text-anchor="start" font-weight="normal" class="">歌利亚 · 护腕 leather bracers  #B5733C</text>
-<rect x="580" y="236" width="74" height="38" rx="8" fill="#8A6FD1" stroke="#262019" stroke-width="3"/>
-<text x="668" y="262" font-size="18" text-anchor="start" font-weight="normal" class="">歌利亚 · 短裙 kilt  #8A6FD1</text>
-<rect x="580" y="286" width="74" height="38" rx="8" fill="#E3B04B" stroke="#262019" stroke-width="3"/>
-<text x="668" y="312" font-size="18" text-anchor="start" font-weight="normal" class="">歌利亚 · 护胫 bronze greaves  #E3B04B</text>
-<rect x="580" y="336" width="74" height="38" rx="8" fill="#A8693A" stroke="#262019" stroke-width="3"/>
-<text x="668" y="362" font-size="18" text-anchor="start" font-weight="normal" class="">歌利亚 · 靴 boots  #A8693A</text>
-<rect x="580" y="386" width="74" height="38" rx="8" fill="#B07A45" stroke="#262019" stroke-width="3"/>
-<text x="668" y="412" font-size="18" text-anchor="start" font-weight="normal" class="">歌利亚 · 枪杆 spear shaft  #B07A45</text>
-<rect x="580" y="436" width="74" height="38" rx="8" fill="#BFC7CF" stroke="#262019" stroke-width="3"/>
-<text x="668" y="462" font-size="18" text-anchor="start" font-weight="normal" class="">歌利亚 · 铁枪头 iron spear head  #BFC7CF</text>
-<rect x="580" y="486" width="74" height="38" rx="8" fill="#E3B04B" stroke="#262019" stroke-width="3"/>
-<text x="668" y="512" font-size="18" text-anchor="start" font-weight="normal" class="">歌利亚 · 盾牌 shield  #E3B04B</text>
-<rect x="580" y="536" width="74" height="38" rx="8" fill="#C8873A" stroke="#262019" stroke-width="3"/>
-<text x="668" y="562" font-size="18" text-anchor="start" font-weight="normal" class="">歌利亚 · 盾边 shield rim  #C8873A</text>
-<rect x="580" y="586" width="74" height="38" rx="8" fill="#FFC93C" stroke="#262019" stroke-width="3"/>
-<text x="668" y="612" font-size="18" text-anchor="start" font-weight="normal" class="">歌利亚 · 盾心 shield boss  #FFC93C</text>
-<rect x="580" y="636" width="74" height="38" rx="8" fill="#F3D58E" stroke="#262019" stroke-width="3"/>
-<text x="668" y="662" font-size="18" text-anchor="start" font-weight="normal" class="">沙漠 · 沙丘 dune (windward)  #F3D58E</text>
-<rect x="1120" y="86" width="74" height="38" rx="8" fill="#E3A857" stroke="#262019" stroke-width="3"/>
-<text x="1208" y="112" font-size="18" text-anchor="start" font-weight="normal" class="">沙漠 · 沙丘背风面 dune slip face  #E3A857</text>
-<rect x="1120" y="136" width="74" height="38" rx="8" fill="#B99B7A" stroke="#262019" stroke-width="3"/>
-<text x="1208" y="162" font-size="18" text-anchor="start" font-weight="normal" class="">沙漠 · 岩石 rock  #B99B7A</text>
-<rect x="1120" y="186" width="74" height="38" rx="8" fill="#D9B77A" stroke="#262019" stroke-width="3"/>
-<text x="1208" y="212" font-size="18" text-anchor="start" font-weight="normal" class="">沙漠 · 以色列山岗 Israel hill  #D9B77A</text>
-<rect x="1120" y="236" width="74" height="38" rx="8" fill="#CFA36B" stroke="#262019" stroke-width="3"/>
-<text x="1208" y="262" font-size="18" text-anchor="start" font-weight="normal" class="">沙漠 · 非利士山岗 Philistine hill  #CFA36B</text>
-<rect x="1120" y="286" width="74" height="38" rx="8" fill="#F4EEDC" stroke="#262019" stroke-width="3"/>
-<text x="1208" y="312" font-size="18" text-anchor="start" font-weight="normal" class="">沙漠 · 以色列帐篷 Israel tents  #F4EEDC</text>
-<rect x="1120" y="336" width="74" height="38" rx="8" fill="#E07B5A" stroke="#262019" stroke-width="3"/>
-<text x="1208" y="362" font-size="18" text-anchor="start" font-weight="normal" class="">沙漠 · 非利士帐篷 Philistine tents  #E07B5A</text>
-<rect x="1120" y="386" width="74" height="38" rx="8" fill="#4B7BE5" stroke="#262019" stroke-width="3"/>
-<text x="1208" y="412" font-size="18" text-anchor="start" font-weight="normal" class="">沙漠 · 以色列旗 Israel banner  #4B7BE5</text>
-<rect x="1120" y="436" width="74" height="38" rx="8" fill="#C0392B" stroke="#262019" stroke-width="3"/>
-<text x="1208" y="462" font-size="18" text-anchor="start" font-weight="normal" class="">沙漠 · 非利士旗 Philistine banner  #C0392B</text>
-<rect x="1120" y="486" width="74" height="38" rx="8" fill="#6EC1E4" stroke="#262019" stroke-width="3"/>
-<text x="1208" y="512" font-size="18" text-anchor="start" font-weight="normal" class="">沙漠 · 溪水 brook  #6EC1E4</text>
-<rect x="1120" y="536" width="74" height="38" rx="8" fill="#C9C3B6" stroke="#262019" stroke-width="3"/>
-<text x="1208" y="562" font-size="18" text-anchor="start" font-weight="normal" class="">沙漠 · 五块石子 five smooth stones  #C9C3B6</text>
-<rect x="1120" y="586" width="74" height="38" rx="8" fill="#9BBF5A" stroke="#262019" stroke-width="3"/>
-<text x="1208" y="612" font-size="18" text-anchor="start" font-weight="normal" class="">沙漠 · 灌木 desert shrub  #9BBF5A</text>
-<rect x="1120" y="636" width="74" height="38" rx="8" fill="#7A4E2D" stroke="#262019" stroke-width="3"/>
-<text x="1208" y="662" font-size="18" text-anchor="start" font-weight="normal" class="">沙漠 · 帐篷门 tent door  #7A4E2D</text>
+<rect x="40" y="486" width="74" height="38" rx="8" fill="#D29468" stroke="#262019" stroke-width="3"/>
+<text x="128" y="512" font-size="18" text-anchor="start" font-weight="normal" class="">歌利亚 · 皮肤 skin  #D29468</text>
+<rect x="40" y="536" width="74" height="38" rx="8" fill="#9A7656" stroke="#262019" stroke-width="3"/>
+<text x="128" y="562" font-size="18" text-anchor="start" font-weight="normal" class="">歌利亚 · 胡子和头发 beard and hair  #9A7656</text>
+<rect x="40" y="586" width="74" height="38" rx="8" fill="#AEB3B8" stroke="#262019" stroke-width="3"/>
+<text x="128" y="612" font-size="18" text-anchor="start" font-weight="normal" class="">歌利亚 · 铁盔 iron helmet  #AEB3B8</text>
+<rect x="40" y="636" width="74" height="38" rx="8" fill="#A8322A" stroke="#262019" stroke-width="3"/>
+<text x="128" y="662" font-size="18" text-anchor="start" font-weight="normal" class="">歌利亚 · 盔缨 helmet crest  #A8322A</text>
+<rect x="40" y="686" width="74" height="38" rx="8" fill="#8B5A35" stroke="#262019" stroke-width="3"/>
+<text x="128" y="712" font-size="18" text-anchor="start" font-weight="normal" class="">歌利亚 · 皮甲 leather cuirass  #8B5A35</text>
+<rect x="580" y="86" width="74" height="38" rx="8" fill="#7A4A2A" stroke="#262019" stroke-width="3"/>
+<text x="668" y="112" font-size="18" text-anchor="start" font-weight="normal" class="">歌利亚 · 腰带和斜带 belt and strap  #7A4A2A</text>
+<rect x="580" y="136" width="74" height="38" rx="8" fill="#86552F" stroke="#262019" stroke-width="3"/>
+<text x="668" y="162" font-size="18" text-anchor="start" font-weight="normal" class="">歌利亚 · 护臂 leather bracers  #86552F</text>
+<rect x="580" y="186" width="74" height="38" rx="8" fill="#94603A" stroke="#262019" stroke-width="3"/>
+<text x="668" y="212" font-size="18" text-anchor="start" font-weight="normal" class="">歌利亚 · 皮条裙 leather strips  #94603A</text>
+<rect x="580" y="236" width="74" height="38" rx="8" fill="#5E6E8E" stroke="#262019" stroke-width="3"/>
+<text x="668" y="262" font-size="18" text-anchor="start" font-weight="normal" class="">歌利亚 · 裤子 trousers  #5E6E8E</text>
+<rect x="580" y="286" width="74" height="38" rx="8" fill="#AEB3B8" stroke="#262019" stroke-width="3"/>
+<text x="668" y="312" font-size="18" text-anchor="start" font-weight="normal" class="">歌利亚 · 护胫 iron greaves  #AEB3B8</text>
+<rect x="580" y="336" width="74" height="38" rx="8" fill="#7A4E33" stroke="#262019" stroke-width="3"/>
+<text x="668" y="362" font-size="18" text-anchor="start" font-weight="normal" class="">歌利亚 · 靴 boots  #7A4E33</text>
+<rect x="580" y="386" width="74" height="38" rx="8" fill="#8E7558" stroke="#262019" stroke-width="3"/>
+<text x="668" y="412" font-size="18" text-anchor="start" font-weight="normal" class="">歌利亚 · 斗篷 wool cloak  #8E7558</text>
+<rect x="580" y="436" width="74" height="38" rx="8" fill="#8A5A35" stroke="#262019" stroke-width="3"/>
+<text x="668" y="462" font-size="18" text-anchor="start" font-weight="normal" class="">歌利亚 · 枪杆 spear shaft  #8A5A35</text>
+<rect x="580" y="486" width="74" height="38" rx="8" fill="#BFC7CF" stroke="#262019" stroke-width="3"/>
+<text x="668" y="512" font-size="18" text-anchor="start" font-weight="normal" class="">歌利亚 · 铁枪头 iron spear head  #BFC7CF</text>
+<rect x="580" y="536" width="74" height="38" rx="8" fill="#9C6E42" stroke="#262019" stroke-width="3"/>
+<text x="668" y="562" font-size="18" text-anchor="start" font-weight="normal" class="">歌利亚 · 盾牌 shield  #9C6E42</text>
+<rect x="580" y="586" width="74" height="38" rx="8" fill="#B88A45" stroke="#262019" stroke-width="3"/>
+<text x="668" y="612" font-size="18" text-anchor="start" font-weight="normal" class="">歌利亚 · 盾边 shield rim  #B88A45</text>
+<rect x="580" y="636" width="74" height="38" rx="8" fill="#D6A64A" stroke="#262019" stroke-width="3"/>
+<text x="668" y="662" font-size="18" text-anchor="start" font-weight="normal" class="">歌利亚 · 盾心 shield boss  #D6A64A</text>
+<rect x="580" y="686" width="74" height="38" rx="8" fill="#E3CB98" stroke="#262019" stroke-width="3"/>
+<text x="668" y="712" font-size="18" text-anchor="start" font-weight="normal" class="">以拉谷 · 石灰岩 limestone  #E3CB98</text>
+<rect x="1120" y="86" width="74" height="38" rx="8" fill="#8DC45A" stroke="#262019" stroke-width="3"/>
+<text x="1208" y="112" font-size="18" text-anchor="start" font-weight="normal" class="">以拉谷 · 草 grass  #8DC45A</text>
+<rect x="1120" y="136" width="74" height="38" rx="8" fill="#FFD54A" stroke="#262019" stroke-width="3"/>
+<text x="1208" y="162" font-size="18" text-anchor="start" font-weight="normal" class="">以拉谷 · 小花 flowers  #FFD54A</text>
+<rect x="1120" y="186" width="74" height="38" rx="8" fill="#B6A6DE" stroke="#262019" stroke-width="3"/>
+<text x="1208" y="212" font-size="18" text-anchor="start" font-weight="normal" class="">以拉谷 · 远山 far mountains  #B6A6DE</text>
+<rect x="1120" y="236" width="74" height="38" rx="8" fill="#A9D46B" stroke="#262019" stroke-width="3"/>
+<text x="1208" y="262" font-size="18" text-anchor="start" font-weight="normal" class="">以拉谷 · 以色列山坡 Israel hill  #A9D46B</text>
+<rect x="1120" y="286" width="74" height="38" rx="8" fill="#C9D86A" stroke="#262019" stroke-width="3"/>
+<text x="1208" y="312" font-size="18" text-anchor="start" font-weight="normal" class="">以拉谷 · 非利士山坡 Philistine hill  #C9D86A</text>
+<rect x="1120" y="336" width="74" height="38" rx="8" fill="#6E9BEF" stroke="#262019" stroke-width="3"/>
+<text x="1208" y="362" font-size="18" text-anchor="start" font-weight="normal" class="">以拉谷 · 以色列军队 Israel army  #6E9BEF</text>
+<rect x="1120" y="386" width="74" height="38" rx="8" fill="#E0685E" stroke="#262019" stroke-width="3"/>
+<text x="1208" y="412" font-size="18" text-anchor="start" font-weight="normal" class="">以拉谷 · 非利士军队 Philistine army  #E0685E</text>
+<rect x="1120" y="436" width="74" height="38" rx="8" fill="#E07B5A" stroke="#262019" stroke-width="3"/>
+<text x="1208" y="462" font-size="18" text-anchor="start" font-weight="normal" class="">以拉谷 · 非利士帐篷 Philistine tents  #E07B5A</text>
+<rect x="1120" y="486" width="74" height="38" rx="8" fill="#7A4E2D" stroke="#262019" stroke-width="3"/>
+<text x="1208" y="512" font-size="18" text-anchor="start" font-weight="normal" class="">以拉谷 · 帐篷门 tent door  #7A4E2D</text>
+<rect x="1120" y="536" width="74" height="38" rx="8" fill="#2F62D6" stroke="#262019" stroke-width="3"/>
+<text x="1208" y="562" font-size="18" text-anchor="start" font-weight="normal" class="">以拉谷 · 以色列旗 Israel banner  #2F62D6</text>
+<rect x="1120" y="586" width="74" height="38" rx="8" fill="#C0392B" stroke="#262019" stroke-width="3"/>
+<text x="1208" y="612" font-size="18" text-anchor="start" font-weight="normal" class="">以拉谷 · 非利士旗 Philistine banner  #C0392B</text>
+<rect x="1120" y="636" width="74" height="38" rx="8" fill="#4CC3D6" stroke="#262019" stroke-width="3"/>
+<text x="1208" y="662" font-size="18" text-anchor="start" font-weight="normal" class="">以拉谷 · 瀑布和水潭 waterfall and pool  #4CC3D6</text>
+<rect x="1120" y="686" width="74" height="38" rx="8" fill="#C9C3B6" stroke="#262019" stroke-width="3"/>
+<text x="1208" y="712" font-size="18" text-anchor="start" font-weight="normal" class="">以拉谷 · 五块石子 five smooth stones  #C9C3B6</text>
 </svg>

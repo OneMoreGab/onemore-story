@@ -7,7 +7,7 @@
    "part": "face",
    "piece": 0,
    "region": "skin",
-   "hex": "#EDB98E"
+   "hex": "#E8B58C"
   },
   {
    "id": 2,
@@ -15,7 +15,7 @@
    "part": "earR",
    "piece": 1,
    "region": "skin",
-   "hex": "#EDB98E"
+   "hex": "#E8B58C"
   },
   {
    "id": 3,
@@ -23,7 +23,7 @@
    "part": "earL",
    "piece": 1,
    "region": "skin",
-   "hex": "#EDB98E"
+   "hex": "#E8B58C"
   },
   {
    "id": 4,
@@ -31,7 +31,7 @@
    "part": "armL",
    "piece": 0,
    "region": "skin",
-   "hex": "#EDB98E"
+   "hex": "#E8B58C"
   },
   {
    "id": 5,
@@ -39,7 +39,7 @@
    "part": "armL",
    "piece": 1,
    "region": "skin",
-   "hex": "#EDB98E"
+   "hex": "#E8B58C"
   },
   {
    "id": 6,
@@ -47,7 +47,7 @@
    "part": "legL",
    "piece": 0,
    "region": "skin",
-   "hex": "#EDB98E"
+   "hex": "#E8B58C"
   },
   {
    "id": 7,
@@ -55,7 +55,7 @@
    "part": "armR",
    "piece": 0,
    "region": "skin",
-   "hex": "#EDB98E"
+   "hex": "#E8B58C"
   },
   {
    "id": 8,
@@ -63,7 +63,7 @@
    "part": "armR",
    "piece": 1,
    "region": "skin",
-   "hex": "#EDB98E"
+   "hex": "#E8B58C"
   },
   {
    "id": 9,
@@ -71,7 +71,7 @@
    "part": "legR",
    "piece": 0,
    "region": "skin",
-   "hex": "#EDB98E"
+   "hex": "#E8B58C"
   },
   {
    "id": 10,
@@ -79,7 +79,7 @@
    "part": "hair",
    "piece": 0,
    "region": "hair",
-   "hex": "#B9562A"
+   "hex": "#4A2A14"
   },
   {
    "id": 11,
@@ -100,21 +100,29 @@
   {
    "id": 13,
    "char": "david",
-   "part": "sash",
-   "piece": 0,
-   "region": "belt",
-   "hex": "#E8553D"
+   "part": "cuffs",
+   "piece": 1,
+   "region": "tunic",
+   "hex": "#4BA3E3"
   },
   {
    "id": 14,
    "char": "david",
-   "part": "sashKnot",
-   "piece": 1,
+   "part": "sash",
+   "piece": 0,
    "region": "belt",
-   "hex": "#E8553D"
+   "hex": "#E0453A"
   },
   {
    "id": 15,
+   "char": "david",
+   "part": "sashKnot",
+   "piece": 1,
+   "region": "belt",
+   "hex": "#E0453A"
+  },
+  {
+   "id": 16,
    "char": "david",
    "part": "strap",
    "piece": 0,
@@ -122,7 +130,7 @@
    "hex": "#C68B4E"
   },
   {
-   "id": 16,
+   "id": 17,
    "char": "david",
    "part": "bag",
    "piece": 0,
@@ -130,7 +138,7 @@
    "hex": "#C68B4E"
   },
   {
-   "id": 17,
+   "id": 18,
    "char": "david",
    "part": "bagFlap",
    "piece": 1,
@@ -138,7 +146,7 @@
    "hex": "#C68B4E"
   },
   {
-   "id": 18,
+   "id": 19,
    "char": "david",
    "part": "bagToggle",
    "piece": 1,
@@ -146,7 +154,7 @@
    "hex": "#C68B4E"
   },
   {
-   "id": 19,
+   "id": 20,
    "char": "david",
    "part": "sandalL",
    "piece": 0,
@@ -154,7 +162,7 @@
    "hex": "#A8693A"
   },
   {
-   "id": 20,
+   "id": 21,
    "char": "david",
    "part": "sandalStrapsL",
    "piece": 1,
@@ -162,7 +170,7 @@
    "hex": "#A8693A"
   },
   {
-   "id": 21,
+   "id": 22,
    "char": "david",
    "part": "sandalR",
    "piece": 0,
@@ -170,7 +178,7 @@
    "hex": "#A8693A"
   },
   {
-   "id": 22,
+   "id": 23,
    "char": "david",
    "part": "sandalStrapsR",
    "piece": 1,
@@ -178,7 +186,7 @@
    "hex": "#A8693A"
   },
   {
-   "id": 23,
+   "id": 24,
    "char": "david",
    "part": "slingCords",
    "piece": 0,
@@ -186,7 +194,7 @@
    "hex": "#D9A066"
   },
   {
-   "id": 24,
+   "id": 25,
    "char": "david",
    "part": "slingPouch",
    "piece": 1,
@@ -194,7 +202,7 @@
    "hex": "#D9A066"
   },
   {
-   "id": 25,
+   "id": 26,
    "char": "david",
    "part": "stone",
    "piece": 0,
@@ -202,108 +210,100 @@
    "hex": "#B9B4AA"
   },
   {
-   "id": 26,
+   "id": 27,
    "char": "goliath",
    "part": "face",
    "piece": 0,
    "region": "skin",
-   "hex": "#D99A6C"
-  },
-  {
-   "id": 27,
-   "char": "goliath",
-   "part": "earR",
-   "piece": 1,
-   "region": "skin",
-   "hex": "#D99A6C"
+   "hex": "#D29468"
   },
   {
    "id": 28,
    "char": "goliath",
-   "part": "earL",
-   "piece": 1,
+   "part": "armL",
+   "piece": 0,
    "region": "skin",
-   "hex": "#D99A6C"
+   "hex": "#D29468"
   },
   {
    "id": 29,
    "char": "goliath",
    "part": "armL",
-   "piece": 0,
+   "piece": 1,
    "region": "skin",
-   "hex": "#D99A6C"
+   "hex": "#D29468"
   },
   {
    "id": 30,
    "char": "goliath",
-   "part": "armL",
-   "piece": 1,
-   "region": "skin",
-   "hex": "#D99A6C"
+   "part": "legL",
+   "piece": 0,
+   "region": "trousers",
+   "hex": "#5E6E8E"
   },
   {
    "id": 31,
    "char": "goliath",
    "part": "legL",
    "piece": 0,
-   "region": "skin",
-   "hex": "#D99A6C"
+   "region": "feet",
+   "hex": "#7A4E33"
   },
   {
    "id": 32,
    "char": "goliath",
-   "part": "legL",
+   "part": "armR",
    "piece": 0,
-   "region": "feet",
-   "hex": "#A8693A"
+   "region": "skin",
+   "hex": "#D29468"
   },
   {
    "id": 33,
    "char": "goliath",
    "part": "armR",
-   "piece": 0,
+   "piece": 1,
    "region": "skin",
-   "hex": "#D99A6C"
+   "hex": "#D29468"
   },
   {
    "id": 34,
    "char": "goliath",
-   "part": "armR",
-   "piece": 1,
-   "region": "skin",
-   "hex": "#D99A6C"
+   "part": "legR",
+   "piece": 0,
+   "region": "trousers",
+   "hex": "#5E6E8E"
   },
   {
    "id": 35,
    "char": "goliath",
    "part": "legR",
    "piece": 0,
-   "region": "skin",
-   "hex": "#D99A6C"
+   "region": "feet",
+   "hex": "#7A4E33"
   },
   {
    "id": 36,
    "char": "goliath",
-   "part": "legR",
+   "part": "beard",
    "piece": 0,
-   "region": "feet",
-   "hex": "#A8693A"
+   "region": "beard",
+   "hex": "#9A7656"
   },
   {
    "id": 37,
    "char": "goliath",
-   "part": "beard",
-   "piece": 0,
+   "part": "moustache",
+   "piece": 1,
    "region": "beard",
-   "hex": "#6E4326"
+   "hex": "#9A7656"
   },
   {
    "id": 38,
    "char": "goliath",
-   "part": "moustache",
-   "piece": 1,
+   "part": "hairWisps",
+   "piece": 2,
    "region": "beard",
-   "hex": "#6E4326"
+   "hex": "#9A7656"
   },
   {
    "id": 39,
@@ -311,122 +311,170 @@
    "part": "armour",
    "piece": 0,
    "region": "armour",
-   "hex": "#C8873A"
+   "hex": "#8B5A35"
   },
   {
    "id": 40,
    "char": "goliath",
-   "part": "armour",
+   "part": "pauldronL",
    "piece": 1,
    "region": "armour",
-   "hex": "#C8873A"
+   "hex": "#8B5A35"
   },
   {
    "id": 41,
    "char": "goliath",
-   "part": "belt",
-   "piece": 0,
-   "region": "belt",
-   "hex": "#9C5B2E"
+   "part": "pauldronR",
+   "piece": 1,
+   "region": "armour",
+   "hex": "#8B5A35"
   },
   {
    "id": 42,
    "char": "goliath",
    "part": "belt",
-   "piece": 1,
+   "piece": 0,
    "region": "belt",
-   "hex": "#9C5B2E"
+   "hex": "#7A4A2A"
   },
   {
    "id": 43,
    "char": "goliath",
-   "part": "kilt",
-   "piece": 0,
-   "region": "kilt",
-   "hex": "#8A6FD1"
+   "part": "belt",
+   "piece": 1,
+   "region": "belt",
+   "hex": "#7A4A2A"
   },
   {
    "id": 44,
    "char": "goliath",
-   "part": "bracerL",
+   "part": "strap",
    "piece": 0,
-   "region": "bracers",
-   "hex": "#B5733C"
+   "region": "belt",
+   "hex": "#7A4A2A"
   },
   {
    "id": 45,
    "char": "goliath",
-   "part": "bracerR",
-   "piece": 0,
-   "region": "bracers",
-   "hex": "#B5733C"
+   "part": "clasp",
+   "piece": 1,
+   "region": "belt",
+   "hex": "#7A4A2A"
   },
   {
    "id": 46,
    "char": "goliath",
-   "part": "greaveL",
+   "part": "kilt",
    "piece": 0,
-   "region": "greaves",
-   "hex": "#E3B04B"
+   "region": "kilt",
+   "hex": "#94603A"
   },
   {
    "id": 47,
    "char": "goliath",
-   "part": "greaveR",
+   "part": "bracerL",
    "piece": 0,
-   "region": "greaves",
-   "hex": "#E3B04B"
+   "region": "bracers",
+   "hex": "#86552F"
   },
   {
    "id": 48,
    "char": "goliath",
-   "part": "bootTrimL",
-   "piece": 1,
-   "region": "feet",
-   "hex": "#A8693A"
+   "part": "bracerR",
+   "piece": 0,
+   "region": "bracers",
+   "hex": "#86552F"
   },
   {
    "id": 49,
    "char": "goliath",
-   "part": "bootTrimR",
-   "piece": 1,
-   "region": "feet",
-   "hex": "#A8693A"
+   "part": "greaveL",
+   "piece": 0,
+   "region": "greaves",
+   "hex": "#AEB3B8"
   },
   {
    "id": 50,
    "char": "goliath",
-   "part": "helmetDome",
+   "part": "greaveR",
    "piece": 0,
-   "region": "helmet",
-   "hex": "#E3B04B"
+   "region": "greaves",
+   "hex": "#AEB3B8"
   },
   {
    "id": 51,
    "char": "goliath",
-   "part": "helmetGuard",
-   "piece": 0,
-   "region": "helmet",
-   "hex": "#E3B04B"
+   "part": "bootTrimL",
+   "piece": 1,
+   "region": "feet",
+   "hex": "#7A4E33"
   },
   {
    "id": 52,
    "char": "goliath",
-   "part": "crest",
-   "piece": 0,
-   "region": "crest",
-   "hex": "#E8553D"
+   "part": "bootTrimR",
+   "piece": 1,
+   "region": "feet",
+   "hex": "#7A4E33"
   },
   {
    "id": 53,
    "char": "goliath",
-   "part": "crestHolder",
-   "piece": 1,
-   "region": "helmet",
-   "hex": "#E3B04B"
+   "part": "cloak",
+   "piece": 0,
+   "region": "cloak",
+   "hex": "#8E7558"
   },
   {
    "id": 54,
+   "char": "goliath",
+   "part": "cloakCollar",
+   "piece": 0,
+   "region": "cloak",
+   "hex": "#8E7558"
+  },
+  {
+   "id": 55,
+   "char": "goliath",
+   "part": "helmetDome",
+   "piece": 0,
+   "region": "helmet",
+   "hex": "#AEB3B8"
+  },
+  {
+   "id": 56,
+   "char": "goliath",
+   "part": "helmetGuard",
+   "piece": 0,
+   "region": "helmet",
+   "hex": "#AEB3B8"
+  },
+  {
+   "id": 57,
+   "char": "goliath",
+   "part": "cheekGuardR",
+   "piece": 1,
+   "region": "helmet",
+   "hex": "#AEB3B8"
+  },
+  {
+   "id": 58,
+   "char": "goliath",
+   "part": "cheekGuardL",
+   "piece": 1,
+   "region": "helmet",
+   "hex": "#AEB3B8"
+  },
+  {
+   "id": 59,
+   "char": "goliath",
+   "part": "crest",
+   "piece": 0,
+   "region": "crest",
+   "hex": "#A8322A"
+  },
+  {
+   "id": 60,
    "char": "goliath",
    "part": "spear",
    "piece": 1,
@@ -434,15 +482,15 @@
    "hex": "#BFC7CF"
   },
   {
-   "id": 55,
+   "id": 61,
    "char": "goliath",
    "part": "spear",
    "piece": 0,
    "region": "spearShaft",
-   "hex": "#B07A45"
+   "hex": "#8A5A35"
   },
   {
-   "id": 56,
+   "id": 62,
    "char": "goliath",
    "part": "spear",
    "piece": 2,
@@ -450,132 +498,78 @@
    "hex": "#BFC7CF"
   },
   {
-   "id": 57,
+   "id": 63,
    "char": "goliath",
    "part": "shield",
    "piece": 0,
    "region": "shield",
-   "hex": "#E3B04B"
+   "hex": "#9C6E42"
   },
   {
-   "id": 58,
+   "id": 64,
    "char": "goliath",
    "part": "shield",
    "piece": 0,
    "region": "shieldRim",
-   "hex": "#C8873A"
+   "hex": "#B88A45"
   },
   {
-   "id": 59,
+   "id": 65,
    "char": "goliath",
    "part": "shield",
    "piece": 0,
    "region": "shieldBoss",
-   "hex": "#FFC93C"
-  },
-  {
-   "id": 60,
-   "char": "desert",
-   "part": "duneFar",
-   "piece": 0,
-   "region": "sand",
-   "hex": "#F3D58E",
-   "kind": "dune"
-  },
-  {
-   "id": 61,
-   "char": "desert",
-   "part": "hillIsrael",
-   "piece": 0,
-   "region": "hillIsrael",
-   "hex": "#D9B77A",
-   "kind": "hill"
-  },
-  {
-   "id": 62,
-   "char": "desert",
-   "part": "hillPhil",
-   "piece": 0,
-   "region": "hillPhil",
-   "hex": "#CFA36B",
-   "kind": "hill"
-  },
-  {
-   "id": 63,
-   "char": "desert",
-   "part": "tentIsrael1",
-   "piece": 0,
-   "region": "tentIsrael",
-   "hex": "#F4EEDC",
-   "kind": "tent"
-  },
-  {
-   "id": 64,
-   "char": "desert",
-   "part": "tentIsrael1",
-   "piece": 0,
-   "region": "tentDoor",
-   "hex": "#7A4E2D",
-   "kind": "tent"
-  },
-  {
-   "id": 65,
-   "char": "desert",
-   "part": "tentIsrael2",
-   "piece": 0,
-   "region": "tentIsrael",
-   "hex": "#F4EEDC",
-   "kind": "tent"
+   "hex": "#D6A64A"
   },
   {
    "id": 66,
    "char": "desert",
-   "part": "tentIsrael2",
+   "part": "mountains",
    "piece": 0,
-   "region": "tentDoor",
-   "hex": "#7A4E2D",
-   "kind": "tent"
+   "region": "mountain",
+   "hex": "#B6A6DE",
+   "kind": "mountain"
   },
   {
    "id": 67,
    "char": "desert",
-   "part": "tentIsrael3",
+   "part": "hillIsrael",
    "piece": 0,
-   "region": "tentIsrael",
-   "hex": "#F4EEDC",
-   "kind": "tent"
+   "region": "hillIsrael",
+   "hex": "#A9D46B",
+   "kind": "hill"
   },
   {
    "id": 68,
    "char": "desert",
-   "part": "tentIsrael3",
+   "part": "hillPhil",
    "piece": 0,
-   "region": "tentDoor",
-   "hex": "#7A4E2D",
-   "kind": "tent"
+   "region": "hillPhil",
+   "hex": "#C9D86A",
+   "kind": "hill"
   },
   {
    "id": 69,
    "char": "desert",
-   "part": "tentPhil1",
+   "part": "armyIsrael",
    "piece": 0,
-   "region": "tentPhil",
-   "hex": "#E07B5A",
-   "kind": "tent"
+   "region": "armyIsrael",
+   "hex": "#6E9BEF",
+   "kind": "army"
   },
   {
    "id": 70,
    "char": "desert",
-   "part": "tentPhil1",
+   "part": "armyPhil",
    "piece": 0,
-   "region": "tentDoor",
-   "hex": "#7A4E2D",
-   "kind": "tent"
+   "region": "armyPhil",
+   "hex": "#E0685E",
+   "kind": "army"
   },
   {
    "id": 71,
    "char": "desert",
-   "part": "tentPhil2",
+   "part": "tentPhil1",
    "piece": 0,
    "region": "tentPhil",
    "hex": "#E07B5A",
@@ -584,7 +578,7 @@
   {
    "id": 72,
    "char": "desert",
-   "part": "tentPhil2",
+   "part": "tentPhil1",
    "piece": 0,
    "region": "tentDoor",
    "hex": "#7A4E2D",
@@ -593,7 +587,7 @@
   {
    "id": 73,
    "char": "desert",
-   "part": "tentPhil3",
+   "part": "tentPhil2",
    "piece": 0,
    "region": "tentPhil",
    "hex": "#E07B5A",
@@ -602,7 +596,7 @@
   {
    "id": 74,
    "char": "desert",
-   "part": "tentPhil3",
+   "part": "tentPhil2",
    "piece": 0,
    "region": "tentDoor",
    "hex": "#7A4E2D",
@@ -614,11 +608,20 @@
    "part": "bannerIsrael",
    "piece": 0,
    "region": "flagIsrael",
-   "hex": "#4B7BE5",
+   "hex": "#2F62D6",
    "kind": "banner"
   },
   {
    "id": 76,
+   "char": "desert",
+   "part": "bannerIsrael2",
+   "piece": 0,
+   "region": "flagIsrael",
+   "hex": "#2F62D6",
+   "kind": "banner"
+  },
+  {
+   "id": 77,
    "char": "desert",
    "part": "bannerPhil",
    "piece": 0,
@@ -627,134 +630,404 @@
    "kind": "banner"
   },
   {
-   "id": 77,
-   "char": "desert",
-   "part": "dune1",
-   "piece": 0,
-   "region": "sand",
-   "hex": "#F3D58E",
-   "kind": "dune"
-  },
-  {
    "id": 78,
    "char": "desert",
-   "part": "dune1",
+   "part": "bannerPhil2",
    "piece": 0,
-   "region": "duneShade",
-   "hex": "#E3A857",
-   "kind": "dune"
+   "region": "flagPhil",
+   "hex": "#C0392B",
+   "kind": "banner"
   },
   {
    "id": 79,
    "char": "desert",
-   "part": "dune2",
+   "part": "fallLedge",
    "piece": 0,
-   "region": "sand",
-   "hex": "#F3D58E",
-   "kind": "dune"
+   "region": "rock",
+   "hex": "#E3CB98",
+   "kind": "ledge"
   },
   {
    "id": 80,
    "char": "desert",
-   "part": "dune2",
+   "part": "fallLedge",
    "piece": 0,
-   "region": "duneShade",
-   "hex": "#E3A857",
-   "kind": "dune"
+   "region": "grass",
+   "hex": "#8DC45A",
+   "kind": "ledge"
   },
   {
    "id": 81,
    "char": "desert",
-   "part": "dune3",
+   "part": "fallLedge",
    "piece": 0,
-   "region": "sand",
-   "hex": "#F3D58E",
-   "kind": "dune"
+   "region": "rock",
+   "hex": "#E3CB98",
+   "kind": "ledge"
   },
   {
    "id": 82,
    "char": "desert",
-   "part": "dune3",
+   "part": "fallLedge",
    "piece": 0,
-   "region": "duneShade",
-   "hex": "#E3A857",
-   "kind": "dune"
+   "region": "grass",
+   "hex": "#8DC45A",
+   "kind": "ledge"
   },
   {
    "id": 83,
    "char": "desert",
-   "part": "rockL1",
+   "part": "fallGrass",
    "piece": 0,
-   "region": "rock",
-   "hex": "#B99B7A",
-   "kind": "rock"
+   "region": "grass",
+   "hex": "#8DC45A",
+   "kind": "grass"
   },
   {
    "id": 84,
    "char": "desert",
-   "part": "rockL2",
+   "part": "fallGrass",
    "piece": 0,
-   "region": "rock",
-   "hex": "#B99B7A",
-   "kind": "rock"
+   "region": "grass",
+   "hex": "#8DC45A",
+   "kind": "grass"
   },
   {
    "id": 85,
    "char": "desert",
-   "part": "rockM1",
+   "part": "fallGrass",
    "piece": 0,
-   "region": "rock",
-   "hex": "#B99B7A",
-   "kind": "rock"
+   "region": "grass",
+   "hex": "#8DC45A",
+   "kind": "grass"
   },
   {
    "id": 86,
    "char": "desert",
-   "part": "rockM2",
+   "part": "fallGrass",
    "piece": 0,
-   "region": "rock",
-   "hex": "#B99B7A",
-   "kind": "rock"
+   "region": "flower",
+   "hex": "#FFD54A",
+   "kind": "grass"
   },
   {
    "id": 87,
    "char": "desert",
-   "part": "rockFR1",
+   "part": "fallGrass",
    "piece": 0,
-   "region": "rock",
-   "hex": "#B99B7A",
-   "kind": "rock"
+   "region": "flower",
+   "hex": "#FFD54A",
+   "kind": "grass"
   },
   {
    "id": 88,
    "char": "desert",
-   "part": "rockFR2",
+   "part": "fallLedge",
    "piece": 0,
-   "region": "rock",
-   "hex": "#B99B7A",
-   "kind": "rock"
+   "region": "water",
+   "hex": "#4CC3D6",
+   "kind": "ledge"
   },
   {
    "id": 89,
    "char": "desert",
-   "part": "shrubL",
+   "part": "ledgeL1",
    "piece": 0,
-   "region": "bush",
-   "hex": "#9BBF5A",
-   "kind": "shrub"
+   "region": "rock",
+   "hex": "#E3CB98",
+   "kind": "ledge"
   },
   {
    "id": 90,
    "char": "desert",
+   "part": "ledgeL1",
+   "piece": 0,
+   "region": "grass",
+   "hex": "#8DC45A",
+   "kind": "ledge"
+  },
+  {
+   "id": 91,
+   "char": "desert",
+   "part": "ledgeL1",
+   "piece": 0,
+   "region": "rock",
+   "hex": "#E3CB98",
+   "kind": "ledge"
+  },
+  {
+   "id": 92,
+   "char": "desert",
+   "part": "ledgeL1",
+   "piece": 0,
+   "region": "rock",
+   "hex": "#E3CB98",
+   "kind": "ledge"
+  },
+  {
+   "id": 93,
+   "char": "desert",
+   "part": "ledgeL1",
+   "piece": 0,
+   "region": "grass",
+   "hex": "#8DC45A",
+   "kind": "ledge"
+  },
+  {
+   "id": 94,
+   "char": "desert",
+   "part": "ledgeL1Grass",
+   "piece": 0,
+   "region": "grass",
+   "hex": "#8DC45A",
+   "kind": "grass"
+  },
+  {
+   "id": 95,
+   "char": "desert",
+   "part": "ledgeL1Grass",
+   "piece": 0,
+   "region": "grass",
+   "hex": "#8DC45A",
+   "kind": "grass"
+  },
+  {
+   "id": 96,
+   "char": "desert",
+   "part": "ledgeL1Grass",
+   "piece": 0,
+   "region": "grass",
+   "hex": "#8DC45A",
+   "kind": "grass"
+  },
+  {
+   "id": 97,
+   "char": "desert",
+   "part": "ledgeL1Grass",
+   "piece": 0,
+   "region": "flower",
+   "hex": "#FFD54A",
+   "kind": "grass"
+  },
+  {
+   "id": 98,
+   "char": "desert",
+   "part": "ledgeL1Grass",
+   "piece": 0,
+   "region": "flower",
+   "hex": "#FFD54A",
+   "kind": "grass"
+  },
+  {
+   "id": 99,
+   "char": "desert",
+   "part": "ledgeL2",
+   "piece": 0,
+   "region": "rock",
+   "hex": "#E3CB98",
+   "kind": "ledge"
+  },
+  {
+   "id": 100,
+   "char": "desert",
+   "part": "ledgeL2",
+   "piece": 0,
+   "region": "rock",
+   "hex": "#E3CB98",
+   "kind": "ledge"
+  },
+  {
+   "id": 101,
+   "char": "desert",
+   "part": "ledgeL2",
+   "piece": 0,
+   "region": "rock",
+   "hex": "#E3CB98",
+   "kind": "ledge"
+  },
+  {
+   "id": 102,
+   "char": "desert",
+   "part": "ledgeL2",
+   "piece": 0,
+   "region": "grass",
+   "hex": "#8DC45A",
+   "kind": "ledge"
+  },
+  {
+   "id": 103,
+   "char": "desert",
+   "part": "ledgeL2Grass",
+   "piece": 0,
+   "region": "grass",
+   "hex": "#8DC45A",
+   "kind": "grass"
+  },
+  {
+   "id": 104,
+   "char": "desert",
+   "part": "ledgeL2Grass",
+   "piece": 0,
+   "region": "grass",
+   "hex": "#8DC45A",
+   "kind": "grass"
+  },
+  {
+   "id": 105,
+   "char": "desert",
+   "part": "ledgeL2Grass",
+   "piece": 0,
+   "region": "flower",
+   "hex": "#FFD54A",
+   "kind": "grass"
+  },
+  {
+   "id": 106,
+   "char": "desert",
+   "part": "ledgeL2Grass",
+   "piece": 0,
+   "region": "flower",
+   "hex": "#FFD54A",
+   "kind": "grass"
+  },
+  {
+   "id": 107,
+   "char": "desert",
+   "part": "ledgeR",
+   "piece": 0,
+   "region": "rock",
+   "hex": "#E3CB98",
+   "kind": "ledge"
+  },
+  {
+   "id": 108,
+   "char": "desert",
+   "part": "ledgeR",
+   "piece": 0,
+   "region": "grass",
+   "hex": "#8DC45A",
+   "kind": "ledge"
+  },
+  {
+   "id": 109,
+   "char": "desert",
+   "part": "ledgeR",
+   "piece": 0,
+   "region": "rock",
+   "hex": "#E3CB98",
+   "kind": "ledge"
+  },
+  {
+   "id": 110,
+   "char": "desert",
+   "part": "ledgeR",
+   "piece": 0,
+   "region": "rock",
+   "hex": "#E3CB98",
+   "kind": "ledge"
+  },
+  {
+   "id": 111,
+   "char": "desert",
+   "part": "ledgeR",
+   "piece": 0,
+   "region": "grass",
+   "hex": "#8DC45A",
+   "kind": "ledge"
+  },
+  {
+   "id": 112,
+   "char": "desert",
+   "part": "ledgeRGrass",
+   "piece": 0,
+   "region": "grass",
+   "hex": "#8DC45A",
+   "kind": "grass"
+  },
+  {
+   "id": 113,
+   "char": "desert",
+   "part": "ledgeRGrass",
+   "piece": 0,
+   "region": "grass",
+   "hex": "#8DC45A",
+   "kind": "grass"
+  },
+  {
+   "id": 114,
+   "char": "desert",
+   "part": "ledgeRGrass",
+   "piece": 0,
+   "region": "flower",
+   "hex": "#FFD54A",
+   "kind": "grass"
+  },
+  {
+   "id": 115,
+   "char": "desert",
+   "part": "rocksM",
+   "piece": 0,
+   "region": "rock",
+   "hex": "#E3CB98",
+   "kind": "ledge"
+  },
+  {
+   "id": 116,
+   "char": "desert",
+   "part": "rocksM",
+   "piece": 0,
+   "region": "rock",
+   "hex": "#E3CB98",
+   "kind": "ledge"
+  },
+  {
+   "id": 117,
+   "char": "desert",
+   "part": "rocksMGrass",
+   "piece": 0,
+   "region": "grass",
+   "hex": "#8DC45A",
+   "kind": "grass"
+  },
+  {
+   "id": 118,
+   "char": "desert",
+   "part": "rockFR1",
+   "piece": 0,
+   "region": "rock",
+   "hex": "#E3CB98",
+   "kind": "ledge"
+  },
+  {
+   "id": 119,
+   "char": "desert",
+   "part": "rockFR1Grass",
+   "piece": 0,
+   "region": "grass",
+   "hex": "#8DC45A",
+   "kind": "grass"
+  },
+  {
+   "id": 120,
+   "char": "desert",
+   "part": "rockFR2",
+   "piece": 0,
+   "region": "rock",
+   "hex": "#E3CB98",
+   "kind": "ledge"
+  },
+  {
+   "id": 121,
+   "char": "desert",
    "part": "brook",
    "piece": 0,
    "region": "water",
-   "hex": "#6EC1E4",
+   "hex": "#4CC3D6",
    "kind": "water",
    "pageOnly": true
   },
   {
-   "id": 91,
+   "id": 122,
    "char": "desert",
    "part": "stone1",
    "piece": 0,
@@ -764,7 +1037,7 @@
    "pageOnly": true
   },
   {
-   "id": 92,
+   "id": 123,
    "char": "desert",
    "part": "stone2",
    "piece": 0,
@@ -774,7 +1047,7 @@
    "pageOnly": true
   },
   {
-   "id": 93,
+   "id": 124,
    "char": "desert",
    "part": "stone3",
    "piece": 0,
@@ -784,7 +1057,7 @@
    "pageOnly": true
   },
   {
-   "id": 94,
+   "id": 125,
    "char": "desert",
    "part": "stone4",
    "piece": 0,
@@ -794,7 +1067,7 @@
    "pageOnly": true
   },
   {
-   "id": 95,
+   "id": 126,
    "char": "desert",
    "part": "stone5",
    "piece": 0,

@@ -60,7 +60,7 @@ namespace DoodLive.DavidGoliath
 
         public void Sprite(Vector3 pos, float w, float h, Color col, int cell, float rot, bool add, FxFace face)
         {
-            if (col.a <= 0.003f || w <= 1e-5f || h <= 1e-5f) return;
+            if (col.a <= 0.003f || Mathf.Abs(w) <= 1e-5f || Mathf.Abs(h) <= 1e-5f) return;   // negative w = mirrored
             order.Add(sprites.Count);
             sprites.Add(new FxSprite { pos = pos, w = w, h = h, rot = rot, col = col, cell = cell, face = face, add = add });
         }
@@ -126,6 +126,7 @@ namespace DoodLive.DavidGoliath
         public Vector3 start;      // the 'at' transform when the effect started
         public Vector3 camPos;     // camera position
         public Vector3 camRight = Vector3.right, camUp = Vector3.up;
+        public float scale = 1f;   // anchor size relative to the stage (lets a scaled marker size a placed effect, e.g. waterfall_foam)
         public readonly FxTrack track = new FxTrack();
 
         public float N => dur > 1e-4f ? Mathf.Clamp01(t / dur) : 1f;

@@ -16,10 +16,10 @@ scripts/install-apk.sh <serial>                               # install + finger
 assets/david-goliath/                      (production roles, read-only for Integration)
   anim/{david,goliath}.glb, anim/clips.json        model + skin + 19 glTF clips (Animation role); clips.json also has
                                                    david_kneel_pick markers (pick5) and desertEvents (stones to hide)
-  model/desert.glb                                 desert set: 21 piece nodes under `desert`, banner wave clips (Desert role)
+  model/desert.glb                                 scene set (Valley of Elah, CONTRACT §14): 27 piece nodes + `waterfallFoam` under `desert`, 4 banner wave clips
   timeline.json, design.json                       Story, Design
   sheet/{reference,demo-colored,demo-sheet}.png, sheet/template.json   Blender (sheet)
-  sheet/ground-mask.png                            sand-ground mask fitted to the print (Sheet role, CONTRACT §12.4)
+  sheet/ground-mask.png                            ground mask fitted to the print (Sheet role, CONTRACT §12.4 / §14.4)
   audio/voice/{zh,en}/dg_NN.wav, audio/music/*.wav (+cues.json), audio/sfx/*.wav (+mix.json)
 docs/david-goliath/design/faces/<char>_<expr>.png  face decals (Design)
         │  DGSetup.CopyInputs (called by DoodLive > Setup Project / scripts/build-apk.sh), byte-compare, copy
@@ -28,7 +28,8 @@ unity/Assets/DoodLive/DavidGoliath/
   Scripts/  DGTimeline.cs (JSON shapes)  DGActor.cs (one character)  DGDirector.cs (the play)
   Shaders/  DGPaperLit.shader             PaperLit + face decal on UV1 + ShadowCaster (characters, desert, demo page)
             DGWater.shader                transparent brook film (no texture; ripples from position and time)
-            DGGround.shader               sand ground over the whole page (§12.4): mask + ripples + painted scan, lit
+            DGGround.shader               limestone-and-grass ground over the whole page (§14.4): mask + slabs + grass + painted scan, lit
+            DGWaterfall.shader            the waterfall strip (§14.5): scrolling streaks on flow UVs, both sides
   Editor/   DGSetup.cs                    copy, import options, materials, stage prefab
   Fx/       DGFx*.cs                      Effects role (DGFx.Play)
   Models/ Faces/ Textures/ Tracking/ Data/ Materials/   generated copies (never edit)

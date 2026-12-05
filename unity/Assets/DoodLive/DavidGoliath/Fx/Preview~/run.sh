@@ -41,6 +41,7 @@ cat > "$WORK/fxpreview.csproj" <<XML
     <Compile Include="$HERE/Harness.cs" />
     <Compile Include="$SCRIPTS/DesignTokens.cs" />
     <Compile Include="$FX/DGFxPaint.cs" />
+    <Compile Include="$FX/DGFxPaintToon.cs" />
     <Compile Include="$FX/DGFxCore.cs" />
     <Compile Include="$FX/DGFxEffects.cs" />
     <Compile Include="$FX/StoryFxEsther.cs" />
@@ -71,6 +72,8 @@ cat > "$WORK/fxpreview.csproj" <<XML
   </ItemGroup>
 </Project>
 XML
+mkdir -p "$WORK/out"
+python3 -I -c "import sys;from PIL import Image;im=Image.open(sys.argv[1]).convert('RGBA').transpose(Image.FLIP_TOP_BOTTOM);open(sys.argv[2],'wb').write(im.tobytes())" "$FX/Resources/DGFx/memory_s05.bytes" "$WORK/out/memory.rgba"
 dotnet build "$WORK/fxpreview.csproj" -nologo -v q -o "$WORK/bin"
 dotnet "$WORK/bin/fxpreview.dll" "$WORK/out" "$SET"
 python3 -I "$HERE/render.py" "$WORK/out"

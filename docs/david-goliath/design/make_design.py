@@ -58,47 +58,50 @@ ARM_DEG = 45.0                            # rest A-pose, arms 45 deg below horiz
 
 # palette: crayon tokens from DESIGN-DIRECTION where they fit, earth tones otherwise
 PALETTE = {
-    "david": {
-        "skin":    ("#EDB98E", "皮肤", "skin"),
-        "hair":    ("#B9562A", "红棕头发", "auburn hair"),          # "ruddy" 1 Sam 16:12, 17:42
+    "david": {                                                     # 2026-12-05: black-haired East Asian youth (design 定稿)
+        "skin":    ("#E8B58C", "皮肤", "skin"),
+        "hair":    ("#4A2A14", "黑发", "black hair"),               # darkest brown that is not ink (chroma 54, L54)
         "tunic":   ("#4BA3E3", "外衣", "tunic"),                    # crayon sky
-        "belt":    ("#E8553D", "腰带", "sash"),                     # crayon red
+        "belt":    ("#E0453A", "腰带", "sash"),                     # red sash, wrapped twice
         "bag":     ("#C68B4E", "牧人袋", "shepherd bag"),           # 17:40
         "sandals": ("#A8693A", "凉鞋", "sandals"),
         "sling":   ("#D9A066", "机弦", "sling"),                    # 17:40
         "stone":   ("#B9B4AA", "石子", "stone"),
     },
-    "goliath": {
-        "skin":       ("#D99A6C", "皮肤", "skin"),
-        "beard":      ("#6E4326", "胡子", "beard"),
-        "helmet":     ("#E3B04B", "铜盔", "bronze helmet"),          # 17:5 (gold foil token)
-        "crest":      ("#E8553D", "盔缨", "helmet crest"),
-        "armour":     ("#C8873A", "鳞甲", "scale armour"),           # 17:5
-        "belt":       ("#9C5B2E", "腰带", "belt"),
-        "bracers":    ("#B5733C", "护腕", "leather bracers"),
-        "kilt":       ("#8A6FD1", "短裙", "kilt"),                   # crayon grape
-        "greaves":    ("#E3B04B", "护胫", "bronze greaves"),         # 17:6
-        "feet":       ("#A8693A", "靴", "boots"),
-        "spearShaft": ("#B07A45", "枪杆", "spear shaft"),            # 17:7
+    "goliath": {                                                   # 2026-12-05 (2nd pass): sheet hues, still mid-tone (L54)
+        "skin":       ("#D29468", "皮肤", "skin"),
+        "beard":      ("#9A7656", "胡子和头发", "beard and hair"),    # grey-brown
+        "helmet":     ("#AEB3B8", "铁盔", "iron helmet"),            # steel grey (darker grey reads as ink)
+        "crest":      ("#A8322A", "盔缨", "helmet crest"),           # dark red horsehair
+        "armour":     ("#8B5A35", "皮甲", "leather cuirass"),        # dark-medium leather
+        "belt":       ("#7A4A2A", "腰带和斜带", "belt and strap"),
+        "bracers":    ("#86552F", "护臂", "leather bracers"),
+        "kilt":       ("#94603A", "皮条裙", "leather strips"),
+        "trousers":   ("#5E6E8E", "裤子", "trousers"),               # dark slate (neutral dark grey reads as ink)
+        "greaves":    ("#AEB3B8", "护胫", "iron greaves"),           # 17:6
+        "feet":       ("#7A4E33", "靴", "boots"),
+        "cloak":      ("#8E7558", "斗篷", "wool cloak"),              # taupe-brown
+        "spearShaft": ("#8A5A35", "枪杆", "spear shaft"),            # 17:7
         "spearHead":  ("#BFC7CF", "铁枪头", "iron spear head"),      # 17:7
-        "shield":     ("#E3B04B", "盾牌", "shield"),
-        "shieldRim":  ("#C8873A", "盾边", "shield rim"),
-        "shieldBoss": ("#FFC93C", "盾心", "shield boss"),
+        "shield":     ("#9C6E42", "盾牌", "shield"),
+        "shieldRim":  ("#B88A45", "盾边", "shield rim"),
+        "shieldBoss": ("#D6A64A", "盾心", "shield boss"),
     },
-    "desert": {
-        "sand":       ("#F3D58E", "沙丘", "dune (windward)"),
-        "duneShade":  ("#E3A857", "沙丘背风面", "dune slip face"),
-        "rock":       ("#B99B7A", "岩石", "rock"),
-        "hillIsrael": ("#D9B77A", "以色列山岗", "Israel hill"),
-        "hillPhil":   ("#CFA36B", "非利士山岗", "Philistine hill"),
-        "tentIsrael": ("#F4EEDC", "以色列帐篷", "Israel tents"),
+    "desert": {                                                    # 2026-12-05: Valley of Elah, rocky and grassy (§14)
+        "rock":       ("#E3CB98", "石灰岩", "limestone"),
+        "grass":      ("#8DC45A", "草", "grass"),
+        "flower":     ("#FFD54A", "小花", "flowers"),
+        "mountain":   ("#B6A6DE", "远山", "far mountains"),
+        "hillIsrael": ("#A9D46B", "以色列山坡", "Israel hill"),
+        "hillPhil":   ("#C9D86A", "非利士山坡", "Philistine hill"),
+        "armyIsrael": ("#6E9BEF", "以色列军队", "Israel army"),
+        "armyPhil":   ("#E0685E", "非利士军队", "Philistine army"),
         "tentPhil":   ("#E07B5A", "非利士帐篷", "Philistine tents"),
-        "flagIsrael": ("#4B7BE5", "以色列旗", "Israel banner"),
-        "flagPhil":   ("#C0392B", "非利士旗", "Philistine banner"),
-        "water":      ("#6EC1E4", "溪水", "brook"),
-        "pebbles":    ("#C9C3B6", "五块石子", "five smooth stones"),
-        "bush":       ("#9BBF5A", "灌木", "desert shrub"),
         "tentDoor":   ("#7A4E2D", "帐篷门", "tent door"),
+        "flagIsrael": ("#2F62D6", "以色列旗", "Israel banner"),
+        "flagPhil":   ("#C0392B", "非利士旗", "Philistine banner"),
+        "water":      ("#4CC3D6", "瀑布和水潭", "waterfall and pool"),
+        "pebbles":    ("#C9C3B6", "五块石子", "five smooth stones"),
     },
 }
 SHADE_TO = "#4A2C1E"
@@ -236,14 +239,50 @@ class Fig:
 
 
 # ---------------------------------------------------------------------------------------------- David
-# A shepherd youth, ~14. 5.5 heads (skull) tall: Pixar-teen proportions, a touch more head than a real teen so the
-# face still reads on a 51 mm figure (0.30 x 169 mm).
-D = dict(height=0.300, hairTop=0.300, skullTop=0.294, chin=0.241, headHalfW=0.0198,
-         eyeY=0.2672, browY=0.2722, noseY=0.2556, mouthY=0.2497, earY=(0.2575, 0.2705),
-         neckBase=0.228, shoulder=(0.031, 0.220), upperArm=0.053, forearm=0.043, hand=0.031,
-         chestY=0.205, waistY=0.178, hip=(0.016, 0.153), crotch=0.138, knee=(0.0185, 0.083), ankle=(0.018, 0.016),
-         footLen=0.044, tunicHemY=0.096, beltY=(0.171, 0.182), sheetY=SHEET_Y)
-D["headsTall"] = round(D["skullTop"] / (D["skullTop"] - D["chin"]), 2)
+# 2026-12-05 redesign (Hours 附件/onestoryalive-设计图/2026-12-05/david-定稿-6.5头身-C凉鞋.png): a young man of ~18,
+# HEROIC 6.5 heads (head = total height / 6.5), broad shoulders, lean limbs, big hands, total height still 0.300.
+#
+# How the change is carried (one source, every role consistent): the 2026-10-27 build was sculpted (2D figure here,
+# 3D cages in pipeline/dg_build.py) against the 5.55-head skeleton D0. That sculpt is kept as is and RETARGETED to the
+# new skeleton D by linear blend skinning: every bone gets an affine map sculpt bone -> new bone (rotation + scale
+# along the bone = length ratio, perpendicular scales RETARGET_PERP), and every point moves by its skin weights. The
+# head bone scales uniformly (0.871), so the head is smaller and the face keeps its shape. dg_build.py applies the
+# same maps to the 3D meshes (design.json characters.david.sculpt), this script to the 2D figure (print decor, face
+# lines, region boxes, mocks).
+D0 = dict(height=0.300, hairTop=0.3073, skullTop=0.294, chin=0.241, headHalfW=0.0198,
+          eyeY=0.2672, browY=0.2722, noseY=0.2556, mouthY=0.2497, earY=(0.2575, 0.2705),
+          neckBase=0.228, shoulder=(0.031, 0.220), upperArm=0.053, forearm=0.043, hand=0.031,
+          chestY=0.205, waistY=0.178, hip=(0.016, 0.153), crotch=0.138, knee=(0.0185, 0.083), ankle=(0.018, 0.016),
+          footLen=0.044, tunicHemY=0.096, beltY=(0.171, 0.182), sheetY=SHEET_Y)
+D0["headsTall"] = round(D0["skullTop"] / (D0["skullTop"] - D0["chin"]), 2)
+# second pass (coordinator, same night): the hair must stand 0.010-0.014 above the skull with the hair top at 0.300,
+# so the cranium is 0.044 (chin 0.245, skull 0.289) instead of 0.0462: 6.8 skull-heads, 5.45 heads counting the hair
+HEAD_H = 0.0440
+HEAD_K = HEAD_H / (D0["skullTop"] - D0["chin"])                # 0.830: head bone scale, sculpt -> new
+HEAD_KX, HEAD_KZ = 0.90, 0.87                                  # a little wider and deeper: rounder, friendlier face
+
+
+def _head_map(y, hb0=D0["chin"] + 0.25 * (D0["skullTop"] - D0["chin"]), hb1=0.2450 + 0.25 * HEAD_H):
+    return round(hb1 + (y - hb0) * HEAD_K, 4)
+
+
+D = dict(height=0.300, hairTop=0.300, skullTop=_head_map(0.294), chin=_head_map(0.241), headHalfW=round(0.0198 * HEAD_KX, 4),
+         eyeY=_head_map(0.2672), browY=_head_map(0.2722), noseY=_head_map(0.2556), mouthY=_head_map(0.2497),
+         earY=(_head_map(0.2575), _head_map(0.2705)),
+         neckBase=0.2360, shoulder=(0.034, 0.2280), upperArm=0.053, forearm=0.044, hand=0.034,
+         chestY=0.2125, waistY=0.1870, hip=(0.0165, 0.1600), crotch=0.1450, knee=(0.0190, 0.0880), ankle=(0.018, 0.016),
+         footLen=0.044, tunicHemY=None, beltY=None, sheetY=SHEET_Y)
+D["headsTall"] = round(D["height"] / (D["skullTop"] - D["chin"]), 2)          # 6.5 (total height / head height)
+D["headsTallSkull"] = round(D["skullTop"] / (D["skullTop"] - D["chin"]), 2)
+# perpendicular scales per bone (in-plane normal, depth): broad chest and shoulders, lean legs, big hands
+RETARGET_PERP = {"head": (HEAD_KX, HEAD_KZ), "jaw": (HEAD_KX, HEAD_KZ), "neck": (1.25, 1.15),
+                 "chest": (1.30, 1.18), "spine": (1.14, 1.08), "hips": (1.00, 1.00),
+                 "shoulderL": (1.08, 1.06), "shoulderR": (1.08, 1.06), "upperArmL": (1.85, 1.70), "upperArmR": (1.85, 1.70),
+                 "forearmL": (1.62, 1.50), "forearmR": (1.62, 1.50),
+                 "handL": (1.15, 1.15), "handR": (1.15, 1.15), "fingersL": (1.15, 1.15), "fingersR": (1.15, 1.15),
+                 "fingerTipsL": (1.15, 1.15), "fingerTipsR": (1.15, 1.15), "thumbL": (1.15, 1.15), "thumbR": (1.15, 1.15),
+                 "thighL": (1.42, 1.30), "thighR": (1.42, 1.30), "shinL": (1.55, 1.62), "shinR": (1.55, 1.62),
+                 "slingCord1": (1.08, 1.08), "slingCord2": (1.08, 1.08), "slingPouch": (1.08, 1.08), "stone": (1.08, 1.08)}
 
 
 def arm_axis(P, sd, deg=ARM_DEG):
@@ -255,56 +294,59 @@ def arm_axis(P, sd, deg=ARM_DEG):
 
 
 def david_head_shapes(f, back=False):
-    """Back hair, ears, head (jaw, cheekbones), front hair. Front view (back=True: seen from behind, unmirrored)."""
-    # curly auburn hair: outer silhouette = cap + curls
-    cap = mirror_blob([(0, 0.3000), (0.0110, 0.2988), (0.0195, 0.2945), (0.0238, 0.2870), (0.0250, 0.2780),
-                       (0.0236, 0.2690), (0.0222, 0.2610), (0.0170, 0.2560), (0, 0.2550)])
-    curls = unary_union([Point(0.0236 * math.cos(math.radians(a)), 0.2770 + 0.0218 * math.sin(math.radians(a)))
-                         .buffer(0.0050 + 0.0006 * math.sin(a * 3.1), 16) for a in range(-30, 211, 16)])
-    hair_out = unary_union([cap, curls]).intersection(box(-1, 0.256 if not back else 0.252, 1, 1))
-    if back:                                   # from behind: hair covers the whole head down to the nape
+    """Back hair, ears, head (jaw, cheekbones), front hair. Front view (back=True: seen from behind, unmirrored).
+    2026-12-05: black side-part comb-over (part on HIS right = viewer's left), one smooth top volume swept to his
+    left into a rounded wave, short sides and back. Sculpt coordinates (D0); build_david() retargets them."""
+    # outer silhouette of the hair (front view): fuller on the viewer's right (the sweep), close on the part side
+    hair_out = blob([(-0.0070, 0.3050), (0.0050, 0.3073), (0.0170, 0.3050), (0.0250, 0.2975), (0.0280, 0.2870),
+                     (0.0246, 0.2770), (0.0222, 0.2700), (0.0214, 0.2600), (0.0185, 0.2560), (0.0, 0.2540),
+                     (-0.0185, 0.2560), (-0.0212, 0.2600), (-0.0216, 0.2700), (-0.0220, 0.2790), (-0.0200, 0.2880),
+                     (-0.0160, 0.2990)])
+    if back:                                   # from behind: hair covers the whole head down to the nape (short fade)
         f.s("skin", box(-0.0085, 0.236, 0.0085, 0.256), "neck")
         for sx in (-1, 1):
-            f.s("skin", ell(sx * 0.0212, 0.2640, 0.0034, 0.0066, sx * 8), "ear")
-        nape = mirror_blob([(0, 0.2585), (0.0120, 0.2570), (0.0185, 0.2560), (0.0200, 0.2520), (0.0110, 0.2490), (0, 0.2480)])
-        f.s("hair", unary_union([hair_out, nape]), "hair")
-        for a in (60, 100, 140):                # curl hints
-            cx = 0.016 * math.cos(math.radians(a)); cy = 0.278 + 0.014 * math.sin(math.radians(a))
-            f.d(arc(cx, cy, 0.0035, 200, 340, 8), LINE_DETAIL, None, smooth=False)
+            f.s("skin", ell(sx * 0.0215, 0.2640, 0.0041, 0.0074, sx * 8), "ear")
+        nape = mirror_blob([(0, 0.2585), (0.0120, 0.2570), (0.0185, 0.2560), (0.0195, 0.2525), (0.0110, 0.2505), (0, 0.2500)])
+        hb = f.s("hair", unary_union([affinity.scale(hair_out, -1, 1, origin=(0, 0)), nape]), "hair")
+        f.d([(0.0090, 0.2990), (0.0020, 0.2930), (-0.0080, 0.2900), (-0.0170, 0.2860)], LINE_DETAIL, hb)   # crown sweep
+        f.d([(-0.0150, 0.2700), (-0.0060, 0.2685), (0.0060, 0.2685), (0.0150, 0.2700)], LINE_DETAIL * 0.8, hb)  # fade line
         return
     for sx in (-1, 1):
-        ear = ell(sx * 0.0212, 0.2640, 0.0034, 0.0066, sx * 8)
+        ear = ell(sx * 0.0215, 0.2640, 0.0041, 0.0074, sx * 8)
         f.s("skin", ear, "ear")
         f.d([(sx * 0.0205, 0.2685), (sx * 0.0222, 0.2660), (sx * 0.0215, 0.2610)], LINE_DETAIL, None)
-    head = mirror_blob([(0, D["skullTop"]), (0.0120, 0.2925), (0.0182, 0.2868), (0.0196, 0.2780), (0.0199, 0.2690),
-                        (0.0193, 0.2620), (0.0170, 0.2545), (0.0122, 0.2462), (0.0058, 0.2418), (0, D["chin"])])
+    head = mirror_blob([(0, D0["skullTop"]), (0.0120, 0.2925), (0.0182, 0.2868), (0.0196, 0.2780), (0.0199, 0.2690),
+                        (0.0193, 0.2620), (0.0170, 0.2545), (0.0122, 0.2462), (0.0058, 0.2418), (0, D0["chin"])])
     f.s("skin", head, "face")
-    hairline = [(-0.0215, 0.2600), (-0.0196, 0.2700), (-0.0170, 0.2770), (-0.0105, 0.2812), (-0.0030, 0.2800),
-                (0.0040, 0.2822), (0.0110, 0.2808), (0.0172, 0.2768), (0.0197, 0.2700), (0.0215, 0.2600)]
-    below = Polygon(cr(hairline, False, 6) + [(0.03, 0.2600), (0.03, 0.20), (-0.03, 0.20), (-0.03, 0.2600)]).buffer(0)
-    front_hair = hair_out.intersection(box(-0.0222, 0.256, 0.0222, 1)).difference(below)
-    f.s("hair", front_hair, "hair")
-    for a, r in ((70, 0.0032), (115, 0.0034), (150, 0.0030), (30, 0.0030)):
-        cx = 0.0150 * math.cos(math.radians(a)); cy = 0.2860 + 0.0060 * math.sin(math.radians(a))
-        f.d(arc(cx, cy, r, 200, 330, 8), LINE_DETAIL, None, smooth=False)
+    # hairline: short side on the part side (viewer's left), the swept wave comes down over his left temple
+    hairline = [(-0.0225, 0.2640), (-0.0205, 0.2720), (-0.0185, 0.2800), (-0.0130, 0.2852), (-0.0050, 0.2866),
+                (0.0040, 0.2858), (0.0120, 0.2828), (0.0178, 0.2785), (0.0205, 0.2725), (0.0225, 0.2640)]
+    below = Polygon(cr(hairline, False, 6) + [(0.03, 0.2640), (0.03, 0.20), (-0.03, 0.20), (-0.03, 0.2640)]).buffer(0)
+    front_hair = hair_out.intersection(box(-0.0232, 0.256, 0.0262, 1)).difference(below)
+    hg = f.s("hair", front_hair, "hair")
+    f.d([(-0.0118, 0.2868), (-0.0110, 0.2950), (-0.0080, 0.3030)], LINE_DETAIL, hg)                        # the parting
+    f.d([(-0.0060, 0.3005), (0.0060, 0.3015), (0.0170, 0.2975), (0.0235, 0.2890)], LINE_DETAIL * 0.8, hg)   # sweep
+    f.d([(-0.0030, 0.2935), (0.0080, 0.2945), (0.0170, 0.2900), (0.0215, 0.2830)], LINE_DETAIL * 0.8, hg)
 
 
 def david_face_print(f):
-    """Thin printed face for the child (the app's line-erase removes it; the model wears decals, §11)."""
+    """Thin printed face for the child (the app's line-erase removes it; the model wears decals, §11).
+    2026-12-05: big friendly cartoon eyes (decal ~1.5x the 2026-10-27 eyes), mole beside the nostril on his right."""
     for sx in (-1, 1):
-        f.fl([(sx * 0.0035, 0.2712), (sx * 0.0085, 0.2733), (sx * 0.0135, 0.2722)], LINE_FACE * 1.3)       # brows
-        f.fl([(sx * 0.0040, 0.2672), (sx * 0.0078, 0.2690), (sx * 0.0122, 0.2675)])                        # upper lid
-        f.fl([(sx * 0.0048, 0.2664), (sx * 0.0085, 0.2656), (sx * 0.0115, 0.2667)], LINE_FACE * 0.7)      # lower lid
-        f.ink.append(Point(sx * 0.0080, 0.2671).buffer(0.0016))                                          # pupil
-    f.fl([(0.0016, 0.2655), (0.0022, 0.2600), (0.0032, 0.2568), (0.0016, 0.2556)], LINE_FACE * 0.8)       # nose side
+        f.fl([(sx * 0.0035, 0.2728), (sx * 0.0088, 0.2752), (sx * 0.0142, 0.2738)], LINE_FACE * 1.4)       # brows
+        f.fl([(sx * 0.0032, 0.2672), (sx * 0.0085, 0.2712), (sx * 0.0138, 0.2678)])                        # upper lid
+        f.fl([(sx * 0.0040, 0.2652), (sx * 0.0085, 0.2626), (sx * 0.0130, 0.2655)], LINE_FACE * 0.7)      # lower lid
+        f.ink.append(Point(sx * 0.0085, 0.2664).buffer(0.0019))                                          # iris
+    f.ink.append(Point(-0.0046, 0.2568).buffer(0.0006))                                                  # mole
+    f.fl([(0.0016, 0.2640), (0.0022, 0.2595), (0.0032, 0.2568), (0.0016, 0.2556)], LINE_FACE * 0.8)       # nose side
     f.fl([(-0.0030, 0.2560), (-0.0012, 0.2553), (0.0012, 0.2553), (0.0030, 0.2560)], LINE_FACE * 0.8)
-    f.fl([(-0.0058, 0.2503), (-0.0020, 0.2492), (0.0020, 0.2492), (0.0058, 0.2503)], LINE_FACE * 1.1)     # mouth
+    f.fl([(-0.0060, 0.2505), (-0.0020, 0.2490), (0.0020, 0.2490), (0.0060, 0.2505)], LINE_FACE * 1.1)     # smile
     f.fl([(-0.0022, 0.2474), (0.0022, 0.2474)], LINE_FACE * 0.7)                                           # lower lip
 
 
 def david_hand_open(f, W, d, sd, region="skin"):
     """Relaxed open hand, fingers together, thumb in front (palm faces the thigh in A-pose)."""
-    h = D["hand"]
+    h = D0["hand"]
     o = sd                                      # left normal of d points up-out for sd=+1, down-in for sd=-1
     palm = tube([(*along(W, d, -0.002), 0.0046, 0.0044), (*along(W, d, 0.007), 0.0062, 0.0058),
                  (*along(W, d, 0.016), 0.0064, 0.0058), (*along(W, d, 0.024), 0.0055, 0.0050),
@@ -332,8 +374,9 @@ def fist(f, C, d, sd, size, region="skin", tag="fist"):
     return g
 
 
-def build_david(back=False):
-    f = Fig(); P = D
+def build_david_sculpt(back=False):
+    """The 2026-10-27 sculpt (skeleton D0); build_david() retargets it to the new skeleton D."""
+    f = Fig(); P = D0
     # legs (skin) with knees, calves, ankles
     for sd in (-1, 1):
         o, i = 1, 1
@@ -372,14 +415,14 @@ def build_david(back=False):
             LINE_DETAIL * 0.7, arm)                                                                              # elbow
     # tunic: knee-length, belted, with hem thickness and folds
     tunic = mirror_blob([(0, 0.2280), (0.0080, 0.2312), (0.0170, 0.2300), (0.0280, 0.2262), (0.0335, 0.2210),
-                         (0.0312, 0.2040), (0.0310, 0.1920), (0.0283, 0.1790), (0.0300, 0.1680), (0.0345, 0.1400),
-                         (0.0395, 0.1150), (0.0425, 0.0975), (0.0280, 0.0950), (0.0100, 0.0942), (0, 0.0940)])
+                         (0.0312, 0.2040), (0.0310, 0.1920), (0.0283, 0.1790), (0.0300, 0.1680), (0.0336, 0.1400),
+                         (0.0362, 0.1150), (0.0384, 0.0975), (0.0280, 0.0950), (0.0100, 0.0942), (0, 0.0940)])
     if back:
         tunic = mirror_blob([(0, 0.2335), (0.0080, 0.2330), (0.0170, 0.2305), (0.0280, 0.2262), (0.0335, 0.2210),
-                             (0.0312, 0.2040), (0.0310, 0.1920), (0.0283, 0.1790), (0.0300, 0.1680), (0.0345, 0.1400),
-                             (0.0395, 0.1150), (0.0425, 0.0975), (0.0280, 0.0950), (0.0100, 0.0942), (0, 0.0940)])
+                             (0.0312, 0.2040), (0.0310, 0.1920), (0.0283, 0.1790), (0.0300, 0.1680), (0.0336, 0.1400),
+                             (0.0362, 0.1150), (0.0384, 0.0975), (0.0280, 0.0950), (0.0100, 0.0942), (0, 0.0940)])
     tg = f.s("tunic", tunic, "tunic")
-    f.d([(-0.0410, 0.1010), (-0.0200, 0.0990), (0.0, 0.0985), (0.0200, 0.0990), (0.0410, 0.1010)], LINE_DETAIL * 0.8, None)  # hem
+    f.d([(-0.0370, 0.1010), (-0.0200, 0.0990), (0.0, 0.0985), (0.0200, 0.0990), (0.0370, 0.1010)], LINE_DETAIL * 0.8, None)  # hem
     for x0, x1, y0 in ((-0.016, -0.022, 0.166), (-0.004, -0.006, 0.164), (0.010, 0.013, 0.165), (0.022, 0.030, 0.160)):
         f.d([(x0, y0), ((x0 + x1) / 2 + 0.001, (y0 + 0.104) / 2), (x1, 0.104)], LINE_DETAIL * 0.8, tg)         # skirt folds
     if not back:
@@ -403,20 +446,20 @@ def build_david(back=False):
     # sash belt with a knot and hanging ends at his left hip
     belt = tunic.intersection(box(-1, P["beltY"][0], 1, P["beltY"][1]))
     bg = f.s("belt", belt, "sash")
-    knot = f.s("belt", unary_union([ell(0.0215, 0.1765, 0.0050, 0.0045),
-                                    tube([(0.0205, 0.1720, 0.0036, 0.0036), (0.0225, 0.1590, 0.0038, 0.0038), (0.0245, 0.1480, 0.0034, 0.0034)], cap=0.4),
-                                    tube([(0.0245, 0.1720, 0.0034, 0.0034), (0.0290, 0.1610, 0.0036, 0.0036), (0.0310, 0.1530, 0.0034, 0.0034)], cap=0.4)]),
+    knot = f.s("belt", unary_union([ell(0.0130, 0.1770, 0.0062, 0.0054),        # 2026-12-05: knot nearer the front, ends long
+                                    tube([(0.0098, 0.1720, 0.0050, 0.0050), (0.0093, 0.1580, 0.0056, 0.0056), (0.0094, 0.1400, 0.0054, 0.0054)], cap=0.4),
+                                    tube([(0.0190, 0.1720, 0.0048, 0.0048), (0.0235, 0.1620, 0.0052, 0.0052), (0.0266, 0.1490, 0.0050, 0.0050)], cap=0.4)]),
                "sashKnot")
     f.d([(-0.026, 0.1765), (-0.010, 0.1772), (0.010, 0.1760)], LINE_DETAIL * 0.7, bg)
     # shepherd's bag: strap from right shoulder to the left hip, bag at the front of the left hip
-    strap = LineString(cr([(-0.0240, 0.2285), (-0.0080, 0.2100), (0.0120, 0.1880), (0.0270, 0.1660)], False, 6)).buffer(0.0033, cap_style=2)
+    strap = LineString(cr([(-0.0240, 0.2285), (-0.0080, 0.2100), (0.0140, 0.1890), (0.0215, 0.1740), (0.0262, 0.1520)], False, 6)).buffer(0.0054, cap_style=2)
     f.s("bag", strap.intersection(tunic.buffer(0.0015)), "strap")
     if not back:
         bag = mirror_blob([(0, 0.0130), (0.0100, 0.0122), (0.0128, 0.0050), (0.0122, -0.0060), (0.0080, -0.0105), (0, -0.0112)])
-        bag = affinity.translate(bag, 0.0300, 0.1530)
+        bag = affinity.translate(bag, 0.0365, 0.1450)            # 2026-12-05: hangs at the side of the left hip
         bgg = f.s("bag", bag, "bag")
-        f.d(cr([(0.0185, 0.1590), (0.0240, 0.1540), (0.0300, 0.1525), (0.0360, 0.1540), (0.0415, 0.1590)], False, 6), LINE_DETAIL, bgg, smooth=False)
-        f.d([(0.0300, 0.1525), (0.0300, 0.1485)], LINE_DETAIL * 0.8, bgg, smooth=False)            # toggle
+        f.d(cr([(0.0250, 0.1510), (0.0305, 0.1460), (0.0365, 0.1445), (0.0425, 0.1460), (0.0480, 0.1510)], False, 6), LINE_DETAIL, bgg, smooth=False)
+        f.d([(0.0365, 0.1445), (0.0365, 0.1405)], LINE_DETAIL * 0.8, bgg, smooth=False)            # toggle
     # sling: two cords from the fist to the pouch (one colourable band), pouch, stone
     cx, cy = fc[0], fc[1] - 0.0080
     cords = Polygon([(cx - 0.0020, cy), (cx + 0.0020, cy), (cx + 0.0068, 0.0840), (cx - 0.0068, 0.0840)]).buffer(0.0008)
@@ -431,13 +474,121 @@ def build_david(back=False):
     return f, arms, fc
 
 
+# ---------------------------------------------------------------------------------------------- David retarget (2026-12-05)
+DAVID_FISTS = {-1: True, 1: False}
+DAVID_HEAD_DEPTH = 0.046
+
+
+def david_extra(fc):
+    cx_, cy_ = fc
+    return {"slingCord1": ((cx_, cy_ - 0.008), (cx_, 0.110), "handR", 0, 0),
+            "slingCord2": ((cx_, 0.110), (cx_, 0.0855), "slingCord1", 0, 0),
+            "slingPouch": ((cx_, 0.0855), (cx_, 0.0685), "slingCord2", 0, 0),
+            "stone": ((cx_, 0.0780), (cx_, 0.0980), "root", 0.004, 0.004)}
+
+
+def bone_frame(h, t):
+    """Orthonormal frame (a along the bone, n = a x z', z' = depth axis made perpendicular); a as column 0."""
+    import numpy as np
+    a = np.asarray(t, float) - np.asarray(h, float); L = float(np.linalg.norm(a))
+    a = a / L
+    ref = np.array([0.0, 0.0, 1.0]) if abs(a[2]) < 0.9 else np.array([0.0, 1.0, 0.0])
+    z = ref - a * a.dot(ref); z /= np.linalg.norm(z)
+    n = np.cross(a, z)
+    return np.stack([a, n, z], 1), L
+
+
+def retarget_maps(B0, B1, perp):
+    """bone -> (h0, A, h1) with p' = h1 + A (p - h0): the sculpt bone's frame mapped onto the new bone's frame, scaled
+    along the bone by the length ratio and across it by perp[bone] (default 1, 1). Same math as dg_build.retarget."""
+    import numpy as np
+    out = {}
+    for b in B1:
+        h0, t0 = np.array(B0[b]["head"], float), np.array(B0[b]["tail"], float)
+        h1, t1 = np.array(B1[b]["head"], float), np.array(B1[b]["tail"], float)
+        R0, L0 = bone_frame(h0, t0); R1, L1 = bone_frame(h1, t1)
+        kn, kz = perp.get(b, (1.0, 1.0))
+        A = R1 @ np.diag([L1 / L0, kn, kz]) @ R0.T
+        out[b] = (h0, A, h1)
+    return out
+
+
+_RT = {}
+
+
+def david_rig():
+    """(sculpt bones, new bones, maps) for David, computed once."""
+    if _RT:
+        return _RT["B0"], _RT["B1"], _RT["maps"]
+    import numpy as np
+    f0, arms0, fc0 = build_david_sculpt()
+    B0 = bones_for(D0, arms0, DAVID_FISTS, david_extra(fc0), DAVID_HEAD_DEPTH)
+    arms1 = {sd: arm_axis(D, sd) for sd in (-1, 1)}
+    core = bones_for(D, arms1, DAVID_FISTS, {}, DAVID_HEAD_DEPTH * HEAD_K)
+    m = retarget_maps(B0, core, RETARGET_PERP)
+    h0, A, h1 = m["handR"]
+
+    def mh(xy, z=0.0):
+        q = h1 + A @ (np.array([xy[0], xy[1], z]) - h0); return (float(q[0]), float(q[1])), float(q[2])
+    ex1 = {}
+    for n, (hd_, tl, par, z0, z1) in david_extra(fc0).items():
+        (a, za), (b, zb) = mh(hd_, z0), mh(tl, z1)
+        ex1[n] = (a, b, par, za, zb)
+    B1 = bones_for(D, arms1, DAVID_FISTS, ex1, DAVID_HEAD_DEPTH * HEAD_K)
+    _RT.update(B0=B0, B1=B1, maps=retarget_maps(B0, B1, RETARGET_PERP), fc0=fc0, fc1=mh(fc0)[0])
+    return _RT["B0"], _RT["B1"], _RT["maps"]
+
+
+def david_warp_xy(x, y):
+    """2D linear-blend skinning of a sculpt point (z = 0) to the new skeleton; weights by distance to the bones."""
+    import numpy as np
+    B0, B1, maps = david_rig()
+    p = np.array([x, y, 0.0])
+    ws, qs = [], []
+    for b, (h0, A, h1) in maps.items():
+        if b in ("root", "jaw"):
+            continue
+        a, c = np.array(B0[b]["head"][:2]), np.array(B0[b]["tail"][:2])
+        ab = c - a; L2 = float(ab.dot(ab))
+        t = 0.0 if L2 < 1e-10 else min(1.0, max(0.0, float((p[:2] - a).dot(ab)) / L2))
+        d = float(np.linalg.norm(p[:2] - (a + ab * t)))
+        ws.append(1.0 / (d + 0.0015) ** 4); qs.append(h1 + A @ (p - h0))
+    ws = np.array(ws) / sum(ws)
+    q = (np.array(qs) * ws[:, None]).sum(0)
+    return float(q[0]), float(q[1])
+
+
+def david_warp(g):
+    from shapely.ops import transform
+    return transform(lambda xs, ys, zs=None: tuple(zip(*[david_warp_xy(a, b) for a, b in zip(
+        (xs if hasattr(xs, "__iter__") else [xs]), (ys if hasattr(ys, "__iter__") else [ys]))])), g)
+
+
+def build_david(back=False):
+    """David on the new skeleton: the sculpt figure retargeted (david_warp). Returns (figure, arms, fist centre)."""
+    f0, _, _ = build_david_sculpt(back)
+    david_rig()
+    f = f0.xform(david_warp)
+    dec = []                                    # the head shrank: keep decorative lines 4.5 px inside their region again
+    for l, w, parent in f.decor:
+        if parent is not None:
+            c = l.intersection(parent.buffer(-0.0045))
+            ls = [g for g in ([c] if isinstance(c, LineString) else getattr(c, "geoms", [])) if isinstance(g, LineString) and g.length > 0.002]
+            if not ls:
+                continue
+            l = max(ls, key=lambda g: g.length)
+        dec.append((l, w, parent))
+    f.decor = dec
+    return f, {sd: arm_axis(D, sd) for sd in (-1, 1)}, _RT["fc1"]
+
+
 # ---------------------------------------------------------------------------------------------- Goliath
 # A giant warrior from Gath, 7.4 heads (skull), massive shoulders and chest. Total 0.80 to the top of the crest.
 G = dict(height=0.800, crestTop=0.800, helmetTop=0.768, skullTop=0.746, chin=0.645, headHalfW=0.040,
          eyeY=0.699, browY=0.707, noseY=0.683, mouthY=0.667, earY=(0.680, 0.708),
          neckBase=0.628, shoulder=(0.092, 0.603), upperArm=0.138, forearm=0.112, hand=0.082,
          chestY=0.540, waistY=0.452, hip=(0.050, 0.380), crotch=0.350, knee=(0.054, 0.209), ankle=(0.052, 0.040),
-         footLen=0.112, kiltHemY=0.262, armourHemY=0.362, beltY=(0.438, 0.463), sheetY=SHEET_Y,
+         footLen=0.112, kiltHemY=0.285, armourHemY=0.430, beltY=(0.436, 0.470), sheetY=SHEET_Y,
          shieldR=0.066, spearX=None)
 G["headsTall"] = round(G["skullTop"] / (G["skullTop"] - G["chin"]), 2)
 
@@ -454,61 +605,66 @@ def goliath_face_print(f):
 
 
 def goliath_head_shapes(f, back=False, face=True):
+    """2026-12-05 (Hours 设计图 goliath-三视图-v3): dark iron bowl helmet with cheek guards and a neck guard, a tall
+    dark-red horsehair crest running FRONT-TO-BACK (seen from the front: a tall narrow plume), long grey-brown beard
+    and moustache, a few wisps of hair below the helmet. Numbers match pipeline/dg_build.py build_helmet / build_beard."""
     P = G
-    # crest: transverse fan of red horsehair / feathers above the dome
-    crest = mirror_blob([(0, 0.8000), (0.0180, 0.7990), (0.0360, 0.7930), (0.0500, 0.7810), (0.0520, 0.7700),
-                         (0.0300, 0.7640), (0, 0.7630)])
+    crest = mirror_blob([(0, 0.8000), (0.0120, 0.7990), (0.0178, 0.7930), (0.0180, 0.7800), (0.0165, 0.7640), (0, 0.7600)])
     cg = f.s("crest", crest, "crest")
-    for k in (-0.036, -0.018, 0.0, 0.018, 0.036):
-        f.d([(k * 0.55, 0.7680), (k, 0.7930 - abs(k) * 0.2)], LINE_DETAIL, cg, smooth=False)
-    # ears + neck guard flare behind them
-    guard = mirror_blob([(0, 0.7300), (0.0420, 0.7280), (0.0490, 0.7100), (0.0530, 0.6880), (0.0500, 0.6800), (0, 0.6800)])
+    for k in (-0.008, 0.0, 0.008):
+        f.d([(k, 0.7660), (k * 1.1, 0.7950)], LINE_DETAIL, cg, smooth=False)
+    guard = mirror_blob([(0, 0.7300), (0.0420, 0.7280), (0.0490, 0.7100), (0.0540, 0.6880), (0.0510, 0.6780), (0, 0.6780)])
     if back:
         f.s("skin", mirror_blob([(0, 0.6900), (0.0280, 0.6880), (0.0300, 0.6400), (0.0450, 0.6280), (0.0700, 0.6250),
                                  (0.0680, 0.6180), (0, 0.6150)]), "neck")
-        f.s("beard", mirror_blob([(0, 0.6700), (0.0350, 0.6680), (0.0400, 0.6500), (0.0280, 0.6420), (0, 0.6400)]).difference(box(-0.026, 0, 0.026, 1)), "beardSides")
+        f.s("beard", mirror_blob([(0, 0.6790), (0.0380, 0.6770), (0.0420, 0.6560), (0.0300, 0.6420), (0, 0.6400)]), "hairBack")
         for sx in (-1, 1):
             f.s("skin", ell(sx * 0.0420, 0.6930, 0.0060, 0.0120, sx * 6), "ear")
         gg = f.s("helmet", unary_union([guard, mirror_blob([(0, 0.7700), (0.0300, 0.7660), (0.0450, 0.7480), (0.0480, 0.7250), (0, 0.7200)])]), "helmetBack")
         f.d([(-0.046, 0.7120), (-0.020, 0.7080), (0.020, 0.7080), (0.046, 0.7120)], LINE_DETAIL, gg)
-        f.d([(0, 0.7650), (0, 0.6920)], LINE_DETAIL, gg, smooth=False)
         return
     f.s("helmet", guard.difference(box(-0.040, 0, 0.040, 1)), "_neckGuard")
-    for sx in (-1, 1):
+    for sx in (-1, 1):                          # wisps of hair below the helmet, behind the cheek guards
+        f.s("beard", blob([(sx * 0.0420, 0.7080), (sx * 0.0500, 0.7060), (sx * 0.0540, 0.6850), (sx * 0.0500, 0.6650),
+                           (sx * 0.0440, 0.6700), (sx * 0.0410, 0.6900)]), "hairWisps")
         ear = f.s("skin", ell(sx * 0.0420, 0.6930, 0.0060, 0.0120, sx * 6), "ear")
-        f.d([(sx * 0.0405, 0.7010), (sx * 0.0440, 0.6960), (sx * 0.0425, 0.6870)], LINE_DETAIL * 0.8, ear)
     head = mirror_blob([(0, 0.7460), (0.0240, 0.7430), (0.0360, 0.7320), (0.0395, 0.7150), (0.0405, 0.6990),
                         (0.0398, 0.6860), (0.0378, 0.6720), (0.0330, 0.6600), (0.0230, 0.6500), (0.0110, 0.6455), (0, 0.6450)])
     hg = f.s("skin", head, "face")
-    # cheekbone + brow ridge planes (printed as short open strokes)
-    for sx in (-1, 1):
-        f.d([(sx * 0.0335, 0.6880), (sx * 0.0280, 0.6830), (sx * 0.0230, 0.6845)], LINE_DETAIL * 0.7, hg)
-    # beard: full, squared, covering jaw and chin; moustache over the mouth
+    # long beard: covers jaw and chin and hangs onto the chest; moustache over the mouth
     beard = mirror_blob([(0, 0.6720), (0.0120, 0.6735), (0.0260, 0.6790), (0.0360, 0.6840), (0.0395, 0.6740),
-                         (0.0390, 0.6560), (0.0330, 0.6380), (0.0220, 0.6260), (0.0100, 0.6215), (0, 0.6210)])
+                         (0.0385, 0.6520), (0.0320, 0.6250), (0.0220, 0.6050), (0.0100, 0.5960), (0, 0.5950)])
     mouth_hole = mirror_blob([(0, 0.6690), (0.0090, 0.6680), (0.0110, 0.6640), (0.0070, 0.6605), (0, 0.6600)])
     bg = f.s("beard", beard.difference(mouth_hole), "beard")
-    for k in (-0.024, -0.012, 0.0, 0.012, 0.024):
-        f.d([(k, 0.6560), (k * 1.08, 0.6400), (k * 1.15, 0.6290)], LINE_DETAIL * 0.8, bg)                    # beard locks
+    for k in (-0.022, -0.011, 0.0, 0.011, 0.022):
+        f.d([(k, 0.6520), (k * 1.04, 0.6300), (k * 0.85, 0.6080)], LINE_DETAIL * 0.8, bg)                    # beard locks
     must = mirror_blob([(0, 0.6760), (0.0080, 0.6775), (0.0180, 0.6735), (0.0260, 0.6640), (0.0200, 0.6650),
                         (0.0100, 0.6690), (0, 0.6700)])
     f.s("beard", must, "moustache")
-    # helmet: bronze dome with a rim band, brow just under the rim
+    # iron bowl helmet: brow band, ridge, cheek guards down the sides of the face
     dome = mirror_blob([(0, 0.7680), (0.0250, 0.7650), (0.0400, 0.7540), (0.0465, 0.7370), (0.0478, 0.7200),
                         (0.0440, 0.7140), (0, 0.7130)])
     dg = f.s("helmet", dome, "helmetDome")
-    rim = dome.intersection(box(-1, 0.7130, 1, 0.7235))
     f.d([(-0.0472, 0.7240), (-0.020, 0.7255), (0.020, 0.7255), (0.0472, 0.7240)], LINE_DETAIL, dg)
-    f.d([(0, 0.7300), (0, 0.7600)], LINE_DETAIL, dg, smooth=False)                                          # ridge
+    for sx in (-1, 1):
+        cgd = f.s("helmet", blob([(sx * 0.0290, 0.7150), (sx * 0.0470, 0.7160), (sx * 0.0480, 0.6950), (sx * 0.0440, 0.6740),
+                                  (sx * 0.0360, 0.6700), (sx * 0.0300, 0.6800), (sx * 0.0285, 0.7000)]), "cheekGuard")
+        f.d([(sx * 0.0340, 0.7080), (sx * 0.0410, 0.7080), (sx * 0.0400, 0.6820)], LINE_DETAIL * 0.8, cgd)
     if face:
         goliath_face_print(f)
 
 
 def build_goliath(back=False):
+    """2026-12-05 costume: leather cuirass with a diagonal strap and shoulder guards, wide belt, leather strips
+    (pteruges) over dark trousers, long bracers, dark greaves, heavy boots, long wool cloak at the back."""
     f = Fig(); P = G
-    sd_l = {}
-    # spear (behind the right fist) first so the fist overlaps it
     arms = {sd: arm_axis(P, sd) for sd in (-1, 1)}
+    # cloak first (behind everything in the front view; on top in the back view)
+    cloak = mirror_blob([(0, 0.6450), (0.0850, 0.6330), (0.1150, 0.6050), (0.1220, 0.5200), (0.1240, 0.4400),
+                         (0.1320, 0.3600), (0.1400, 0.2800), (0.1500, 0.1700), (0.1100, 0.1520), (0, 0.1480)])
+    if not back:
+        f.s("cloak", cloak, "cloak")
+    # spear (behind the right fist) first so the fist overlaps it
     S, E, W, H, d = arms[-1]
     grip = along(W, d, 0.030)
     sx = grip[0]; P["spearX"] = round(sx, 4)
@@ -521,38 +677,35 @@ def build_goliath(back=False):
     hgx = f.s("spearHead", head, "spearHead")
     f.d([(sx, 0.8600), (sx, 0.9400)], LINE_DETAIL, hgx, smooth=False)                                      # mid-rib
     f.s("spearHead", blob([(sx - 0.0085, 0.0310), (sx + 0.0085, 0.0310), (sx + 0.0040, 0.0120), (sx, 0.0030), (sx - 0.0040, 0.0120)]), "spearButt")
-    # legs: thighs (skin) below the kilt, knees, then greaves; boots
+    # legs in dark trousers, knees, then greaves; heavy boots
     for sd in (-1, 1):
         def w(out, inn): return (out, inn) if sd > 0 else (inn, out)
         hx = sd * P["hip"][0]; kx, ky = sd * P["knee"][0], P["knee"][1]
         ax = [(hx, 0.330, *w(0.0400, 0.0300)), (sd * 0.0530, 0.280, *w(0.0360, 0.0275)), (sd * 0.0545, 0.240, *w(0.0300, 0.0240)),
               (kx, ky, *w(0.0245, 0.0215)), (sd * 0.0550, 0.170, *w(0.0275, 0.0235)), (sd * 0.0545, 0.130, *w(0.0255, 0.0205)),
               (sd * 0.0530, 0.080, *w(0.0190, 0.0160)), (sd * 0.0520, 0.050, *w(0.0160, 0.0145))]
-        leg = f.s("skin", tube(ax), "leg")
-        f.d([(kx - 0.011, ky + 0.004), (kx, ky - 0.006), (kx + 0.011, ky + 0.004)], LINE_DETAIL, leg)          # knee cap
-        f.d([(sd * 0.072, 0.262), (sd * 0.066, 0.238)], LINE_DETAIL * 0.8, leg, smooth=False)                 # vastus
-    for sd in (-1, 1):                          # boots: laced leather, toes toward the viewer
+        leg = f.s("trousers", tube(ax), "leg")
+        f.d([(sd * 0.050, 0.278), (sd * 0.054, 0.236)], LINE_DETAIL * 0.8, leg, smooth=False)                  # trouser fold
+    for sd in (-1, 1):
         bx = sd * 0.0545
-        boot = mirror_blob([(0, 0.0620), (0.0170, 0.0610), (0.0200, 0.0400), (0.0255, 0.0150), (0.0265, 0.0030), (0, -0.0010)])
+        boot = mirror_blob([(0, 0.0640), (0.0185, 0.0630), (0.0215, 0.0400), (0.0270, 0.0150), (0.0280, 0.0030), (0, -0.0010)])
         boot = affinity.translate(affinity.rotate(boot, -sd * 5, origin=(0, 0.02)), bx, 0)
         bt = f.s("feet", boot, "boot")
-        for yy in (0.050, 0.038, 0.026):
-            f.d([(bx - 0.010, yy + 0.003), (bx, yy - 0.002), (bx + 0.010, yy + 0.003)], LINE_DETAIL * 0.8, bt)   # laces
-    for sd in (-1, 1):                          # bronze greaves from below the knee to the ankle, with a shin ridge
+        f.d([(bx - 0.012, 0.030), (bx, 0.026), (bx + 0.012, 0.030)], LINE_DETAIL * 0.8, bt)                    # toe cap
+    for sd in (-1, 1):                          # dark metal greaves from the knee to the ankle, shin ridge
         gx = sd * 0.0545
-        gv = mirror_blob([(0, 0.1990), (0.0200, 0.1960), (0.0290, 0.1700), (0.0270, 0.1250), (0.0200, 0.0800),
+        gv = mirror_blob([(0, 0.2050), (0.0210, 0.2010), (0.0295, 0.1700), (0.0270, 0.1250), (0.0200, 0.0800),
                           (0.0175, 0.0560), (0, 0.0530)])
         gv = affinity.translate(gv, gx, 0)
         gg = f.s("greaves", gv, "greave")
         f.d([(gx, 0.1880), (gx + sd * 0.002, 0.1300), (gx, 0.0650)], LINE_DETAIL, gg)
-    # kilt under the armour skirt: pleats, hem band
-    kilt = mirror_blob([(0, 0.4000), (0.0880, 0.4000), (0.0960, 0.3500), (0.1060, 0.2950), (0.1110, 0.2640),
-                        (0.0700, 0.2600), (0.0300, 0.2610), (0, 0.2600)])
-    kg = f.s("kilt", kilt, "kilt")
-    f.d([(-0.105, 0.2720), (-0.050, 0.2685), (0.0, 0.2680), (0.050, 0.2685), (0.105, 0.2720)], LINE_DETAIL, kg)
-    for x0 in (-0.078, -0.052, -0.026, 0.0, 0.026, 0.052, 0.078):
-        f.d([(x0 * 0.92, 0.352), (x0 * 1.0, 0.315), (x0 * 1.10, 0.280)], LINE_DETAIL * 0.8, kg)
-    # arms: massive deltoids, biceps, elbows, forearms (skin), leather bracers
+    # pteruges: leather strips hanging from the belt over the trousers
+    kilt = mirror_blob([(0, 0.4400), (0.0860, 0.4400), (0.0920, 0.3900), (0.0990, 0.3350), (0.1030, 0.2880),
+                        (0.0700, 0.2850), (0.0300, 0.2850), (0, 0.2850)])
+    kg = f.s("kilt", kilt, "pteruges")
+    for x0 in (-0.080, -0.053, -0.0185, 0.0185, 0.053, 0.080):
+        f.d([(x0 * 0.96, 0.425), (x0 * 1.0, 0.360), (x0 * 1.06, 0.292)], LINE_DETAIL * 0.9, kg)
+    # arms: massive deltoids, biceps, elbows, forearms (skin), long leather bracers
     for sd, (S, E, W, H, d) in arms.items():
         o = 1 if sd > 0 else -1
         def ww(out, inn): return (out, inn) if sd > 0 else (inn, out)
@@ -561,46 +714,41 @@ def build_goliath(back=False):
               (*E, *ww(0.0190, 0.0195)), (*along(E, d, 0.030), *ww(0.0230, 0.0215)), (*along(E, d, 0.070), *ww(0.0180, 0.0165)),
               (*W, *ww(0.0150, 0.0140))]
         arm = f.s("skin", tube(ax), "arm")
-        f.d([along(E, d, -0.010, o * 0.012), along(E, d, 0.002, o * 0.004), along(E, d, 0.013, o * 0.010)], LINE_DETAIL, arm)  # elbow
         f.d([along(S, d, 0.050, -o * 0.012), along(S, d, 0.085, -o * 0.016)], LINE_DETAIL * 0.8, arm, smooth=False)       # biceps
-        br = f.s("bracers", tube([(*along(E, d, 0.045), *ww(0.0215, 0.0200)), (*along(E, d, 0.080), *ww(0.0180, 0.0168)),
-                                  (*along(W, d, 0.002), *ww(0.0158, 0.0150))], cap=0.1), "bracer")
-        for t in (0.058, 0.074, 0.090):
-            f.d([along(E, d, t, o * 0.013), along(E, d, t + 0.003, -o * 0.012)], LINE_DETAIL * 0.7, br, smooth=False)
+        br = f.s("bracers", tube([(*along(E, d, 0.012), *ww(0.0225, 0.0210)), (*along(E, d, 0.045), *ww(0.0235, 0.0220)),
+                                  (*along(E, d, 0.080), *ww(0.0195, 0.0182)), (*along(W, d, 0.002), *ww(0.0168, 0.0160))], cap=0.1), "bracer")
+        for t in (0.030, 0.060, 0.090):
+            f.d([along(E, d, t, o * 0.014), along(E, d, t + 0.003, -o * 0.013)], LINE_DETAIL * 0.7, br, smooth=False)
     # neck + trapezius
     f.s("skin", mirror_blob([(0, 0.6700), (0.0270, 0.6690), (0.0300, 0.6450), (0.0450, 0.6340), (0.0760, 0.6250),
                              (0.0700, 0.6150), (0, 0.6100)]), "neck")
-    if not back:
-        f.d([(-0.0200, 0.6650), (-0.0150, 0.6400)], LINE_DETAIL * 0.8, None, smooth=False)
-        f.d([(0.0200, 0.6650), (0.0150, 0.6400)], LINE_DETAIL * 0.8, None, smooth=False)
-    # scale armour coat: shoulders to upper thighs, short scale sleeves
-    coat = mirror_blob([(0, 0.6300 if not back else 0.6420), (0.0300, 0.6380), (0.0700, 0.6320), (0.1050, 0.6200), (0.1200, 0.6040),
-                        (0.1020, 0.5650), (0.0990, 0.5250), (0.0870, 0.4780), (0.0815, 0.4500), (0.0900, 0.4100),
-                        (0.0990, 0.3680), (0.0700, 0.3620), (0.0300, 0.3600), (0, 0.3600)])
+    # leather cuirass, sleeveless, to the hips under the belt
+    coat = mirror_blob([(0, 0.6300 if not back else 0.6420), (0.0300, 0.6380), (0.0600, 0.6330), (0.0850, 0.6230), (0.0980, 0.6000),
+                        (0.1000, 0.5600), (0.0975, 0.5250), (0.0890, 0.4900), (0.0830, 0.4500), (0.0850, 0.4300), (0, 0.4300)])
     if not back:
         coat = coat.difference(mirror_blob([(0, 0.6420), (0.0240, 0.6400), (0.0180, 0.6200), (0, 0.6120)]))  # neck opening
-    ag = f.s("armour", coat, "armourCoat")
-    inner = coat.buffer(-0.010)
-    for row, y in enumerate([0.598, 0.574, 0.550, 0.526, 0.502, 0.478, 0.418, 0.394, 0.372]):
-        off = 0.0 if row % 2 == 0 else 0.0105
-        for i in range(-10, 11):
-            x = i * 0.021 + off
-            a = arc(x, y + 0.006, 0.0095, 200, 340, 10, ry=0.0085)
-            if all(inner.contains(Point(p)) for p in a):
-                f.d(a, LINE_DETAIL * 0.8, ag, smooth=False)
+    ag = f.s("armour", coat, "cuirass")
+    if not back:
+        for sxx in (-1, 1):                     # pectoral edge, ab line
+            f.d([(sxx * 0.012, 0.552), (sxx * 0.045, 0.545), (sxx * 0.075, 0.560)], LINE_DETAIL * 0.9, ag)
+        f.d([(0, 0.590), (0, 0.475)], LINE_DETAIL * 0.8, ag, smooth=False)
+    # shoulder guards: three overlapping plates over each deltoid
     for sd, (S, E, W, H, d) in arms.items():
         def ww(out, inn): return (out, inn) if sd > 0 else (inn, out)
         o = 1 if sd > 0 else -1
-        sl = f.s("armour", tube([(*along(S, d, -0.020), *ww(0.0330, 0.0270)), (*along(S, d, 0.020), *ww(0.0340, 0.0290)),
-                                 (*along(S, d, 0.050), *ww(0.0310, 0.0300))], cap=0.12), "scaleSleeve")
-        for t in (0.012, 0.034):
-            f.d(arc(*along(S, d, t + 0.006), 0.0095, 200, 340, 10, ry=0.0085), LINE_DETAIL * 0.8, sl, smooth=False)
-        f.d([along(S, d, 0.045, o * 0.031), along(S, d, 0.048, 0), along(S, d, 0.045, -o * 0.030)], LINE_DETAIL, sl)
-    # wide belt with a bronze plate
-    belt = coat.intersection(box(-1, P["beltY"][0], 1, P["beltY"][1])).union(rrect(0, sum(P["beltY"]) / 2, 0.172, P["beltY"][1] - P["beltY"][0], 0.003))
+        sg = f.s("armour", tube([(*along(S, d, -0.022), *ww(0.0360, 0.0280)), (*along(S, d, 0.010), *ww(0.0370, 0.0300)),
+                                 (*along(S, d, 0.040), *ww(0.0340, 0.0300))], cap=0.25), "shoulderGuard")
+        for t in (-0.004, 0.020):
+            f.d([along(S, d, t, o * 0.034), along(S, d, t + 0.006, 0), along(S, d, t, -o * 0.026)], LINE_DETAIL, sg)
+    # diagonal strap: his right shoulder (viewer's left) to his left hip
+    strap = LineString(cr([(-0.0700, 0.6260), (-0.0300, 0.5800), (0.0200, 0.5200), (0.0700, 0.4600)], False, 6)).buffer(0.0100, cap_style=2)
+    f.s("belt", strap.intersection(coat.buffer(0.002)), "strap")
+    # wide belt with a buckle plate
+    belt = coat.buffer(0.004).intersection(box(-1, P["beltY"][0], 1, P["beltY"][1]))
     blt = f.s("belt", belt, "belt")
     if not back:
-        f.d([(-0.010, 0.4430), (-0.010, 0.4580), (0.010, 0.4580), (0.010, 0.4430), (-0.010, 0.4430)], LINE_DETAIL, blt, smooth=False)
+        f.d([(-0.011, P["beltY"][0] + 0.006), (-0.011, P["beltY"][1] - 0.006), (0.011, P["beltY"][1] - 0.006),
+             (0.011, P["beltY"][0] + 0.006), (-0.011, P["beltY"][0] + 0.006)], LINE_DETAIL, blt, smooth=False)
     # fists: right around the spear, left behind the shield grip
     fist(f, grip, d, -1, 0.046)
     S2, E2, W2, H2, d2 = arms[1]
@@ -610,18 +758,17 @@ def build_goliath(back=False):
         sc = along(W2, d2, 0.006)
         f.s("shieldRim", Point(sc).buffer(P["shieldR"], 64), "shieldRim")
         f.s("shield", Point(sc).buffer(P["shieldR"] - 0.0110, 64), "shield")
-        sg = f.shapes[-1][1]
         f.d(arc(*sc, P["shieldR"] - 0.026, 0, 360, 48), LINE_DETAIL, None, smooth=False)                    # embossed ring
-        for a in range(0, 360, 45):
-            f.ink.append(Point(sc[0] + (P["shieldR"] - 0.0175) * math.cos(math.radians(a)),
-                               sc[1] + (P["shieldR"] - 0.0175) * math.sin(math.radians(a))).buffer(0.0018))   # rivets (concept)
         f.s("shieldBoss", Point(sc).buffer(0.0170, 48), "shieldBoss")
     else:
         sc = along(W2, d2, 0.006)
         f.s("shieldRim", Point(sc).buffer(P["shieldR"], 64), "shieldRim")
-        sb = f.s("shield", Point(sc).buffer(P["shieldR"] - 0.0060, 64), "shieldInside")
+        f.s("shield", Point(sc).buffer(P["shieldR"] - 0.0060, 64), "shieldInside")
         f.s("belt", box(sc[0] - 0.050, sc[1] - 0.007, sc[0] + 0.050, sc[1] + 0.007).intersection(Point(sc).buffer(P["shieldR"] - 0.008)), "shieldStrap")
         fist(f, lgrip, d2, 1, 0.046)
+        cb = f.s("cloak", cloak.union(mirror_blob([(0, 0.6600), (0.0700, 0.6450), (0.0900, 0.6300), (0, 0.6300)])), "cloak")
+        for k in (-0.06, -0.02, 0.02, 0.06):
+            f.d([(k * 0.6, 0.600), (k * 0.9, 0.400), (k, 0.180)], LINE_DETAIL * 0.8, cb)                     # wool folds
     G["shieldCentre"] = [round(sc[0], 4), round(sc[1], 4)]
     goliath_head_shapes(f, back)
     return f, arms, grip, lgrip
@@ -647,7 +794,7 @@ def side_david():
                   (0.0190, 0.1300), (0.0235, 0.0970), (0.0000, 0.0940), (-0.0220, 0.0970), (-0.0180, 0.1300),
                   (-0.0120, 0.1650), (-0.0100, 0.1800), (-0.0135, 0.2050), (-0.0130, 0.2200)])
     tg = f.s("tunic", tunic, "tunic")
-    f.s("belt", tunic.intersection(box(-1, D["beltY"][0], 1, D["beltY"][1])), "sash")
+    f.s("belt", tunic.intersection(box(-1, D0["beltY"][0], 1, D0["beltY"][1])), "sash")
     f.d([(0.008, 0.166), (0.012, 0.130), (0.016, 0.104)], LINE_DETAIL * 0.8, tg)
     f.d([(-0.006, 0.166), (-0.010, 0.130), (-0.014, 0.104)], LINE_DETAIL * 0.8, tg)
     # arm hangs (45 deg out of this plane): seen vertical, slight forward bend at the elbow
@@ -851,20 +998,20 @@ CLIP_EXPR = {"david": {"idle": "brave", "walk": "brave", "talk": "talk", "kneel_
                          "roar": "roar", "charge": "roar", "hit_react": "dizzy", "fall": "dizzy", "down": "down"}}
 EXPRS = {"david": ["brave", "kind", "talk", "pray", "victory", "wow"],
          "goliath": ["grumpy", "taunt", "laugh", "roar", "dizzy", "down"]}
-MOUTH_IN = "#7A2622"; TONGUE = "#D9675C"; IRIS = {"david": "#6B4A2B", "goliath": "#4A3524"}
-BROW = {"david": "#6E3418", "goliath": "#3A2416"}
+MOUTH_IN = "#7A2622"; TONGUE = "#D9675C"; IRIS = {"david": "#5A3A22", "goliath": "#4A3524"}
+BROW = {"david": "#241A15", "goliath": "#3A2416"}            # 2026-12-05: black-haired David, dark bold brows
 
 
 def face_decal(char, expr):
     """Paint layers (geom, colour) for one expression, character-local coordinates."""
-    if char == "david":
-        ex, ey, erx, ery = 0.0080, 0.2672, 0.0043, 0.0025; by, bth, bx0, bx1 = 0.2722, 0.0011, 0.0035, 0.0135
-        my, mw = 0.2497, 0.0056; ir = 0.0021
+    if char == "david":                         # 2026-12-05: big friendly cartoon eyes (~1.5x), drawn in sculpt units
+        ex, ey, erx, ery = 0.0086, 0.2660, 0.0055, 0.0045; by, bth, bx0, bx1 = 0.2726, 0.0015, 0.0036, 0.0145
+        my, mw = 0.2499, 0.0058; ir = 0.0034
     else:
         ex, ey, erx, ery = 0.0165, 0.6995, 0.0072, 0.0038; by, bth, bx0, bx1 = 0.7065, 0.0026, 0.0055, 0.0300
         my, mw = 0.6650, 0.0105; ir = 0.0031
     L = []
-    lid = ery * 0.45
+    lid = ery * 0.45 if char != "david" else 0.0011     # David's big eyes: lids ~30 px, not a heavy black ring
 
     def eye(sx, mode):
         cx = sx * ex
@@ -875,6 +1022,8 @@ def face_decal(char, expr):
             L.append((Point(cx, ey - ery * 0.05).buffer(ir * (0.75 if mode == "wide" else 1.0)).intersection(white), IRIS[char]))
             L.append((Point(cx, ey - ery * 0.05).buffer(ir * (0.36 if mode == "wide" else 0.5)), INK))
             L.append((Point(cx + ir * 0.35, ey + ir * 0.35).buffer(ir * 0.28), "#FFFFFF"))
+            if char == "david":                 # second, smaller catch-light (lower left of the pupil)
+                L.append((Point(cx - ir * 0.40, ey - ir * 0.38).buffer(ir * 0.13), "#FFFFFF"))
             L.append((LineString(cr(arc(cx, ey, erx * 1.05, 165, 15, 10, ry=ery * k * 1.05), False, 3)).buffer(lid * 0.9), INK))
         elif mode == "closed":
             L.append((LineString(arc(cx, ey + ery * 0.2, erx, 200, 340, 12, ry=ery * 0.8)).buffer(lid), INK))
@@ -901,9 +1050,11 @@ def face_decal(char, expr):
     u = ery                                     # unit for brow offsets
     th = lid * 0.75
     if char == "david":
-        if expr == "brave":
-            for sx in (-1, 1): eye(sx, "open"); brow(sx, -0.6 * u, 0.3 * u)
-            mouth_line([(-mw, my + 0.0004), (-mw * 0.4, my - 0.0003), (mw * 0.4, my - 0.0002), (mw * 1.05, my + 0.0010)], th)
+        u = 0.0025                              # brow offsets as before the bigger eyes
+        L.append((Point(-0.0046, 0.2568).buffer(0.0009), "#4A2E22"))      # mole beside the nostril on his right
+        if expr == "brave":                     # 2nd pass: friendly-brave (design 定稿): level brows, warm smile
+            for sx in (-1, 1): eye(sx, "open"); brow(sx, 0.1 * u, 0.4 * u)
+            mouth_line([(-mw * 1.05, my + 0.0010), (-mw * 0.45, my - 0.0006), (mw * 0.45, my - 0.0006), (mw * 1.05, my + 0.0012)], th)
         elif expr == "kind":
             for sx in (-1, 1): eye(sx, "open"); brow(sx, 0.5 * u, 0.0)
             mouth_line([(-mw, my + 0.0008), (-mw * 0.4, my - 0.0006), (mw * 0.4, my - 0.0006), (mw, my + 0.0008)], th)
@@ -956,7 +1107,10 @@ def render_face_decals():
             name = f"faces/{char}_{ex}"
             write_svg_png(name, n, n, body, transparent=True)
             files[ex] = f"docs/david-goliath/design/{name}.png"
-        out[char] = {"rectLocal": FACE_DECAL[char]["rect"], "px": n, "files": files, "clipExpression": CLIP_EXPR[char],
+        rect = FACE_DECAL[char]["rect"]
+        if char == "david":                     # drawn in sculpt units; the head bone scales it onto the new head
+            rect = [round(rect[0] * HEAD_KX, 4), _head_map(rect[1]), round(rect[2] * HEAD_KX, 4), _head_map(rect[3])]
+        out[char] = {"rectLocal": rect, "px": n, "files": files, "clipExpression": CLIP_EXPR[char],
                      "default": EXPRS[char][0],
                      "layers": "eye whites, irises, pupils, highlights, lids, brows, mouth (closed line or open with interior); "
                                "NOT nose/ears/cheeks/lips volume (modelled)"}
@@ -1006,25 +1160,38 @@ def render_expressions():
     write_svg_png("expressions", W, Hh, "\n".join(body))
 
 
-# ---------------------------------------------------------------------------------------------- desert set (§12)
-# CONTRACT §12 (desert boost, 2026-10-27). Two kinds of desert pieces:
-#   FRONT pieces (upright scenery: far hills with the camps, dunes, rocks, shrub) are drawn on the sheet as SIDE VIEWS,
-#   like the characters, and wear the scan by FRONT projection:  u = x / scale + sheetX + 0.5,
-#   v = (y / scale + sheetY) / artHeightUnits, for a 3D point (x, y, z) (page x, height), whatever its z.
-#   The characters are the case scale = 1 (with character-local x). Far panorama: scale 2.5, sheetY 1.000.
-#   Midground pieces: scale 1, sheetY = their front foot (they stand on their own drawing).
-#   GROUND pieces (brook, five stones) stay top-down, as in §11.9.
+# ---------------------------------------------------------------------------------------------- desert set (§12, §14)
+# CONTRACT §14 (2026-12-05 Valley of Elah rebuild; supersedes the sand desert of §12 where they differ). The set is a
+# sunlit ROCKY GRASSY valley: pale limestone ledges and rounded boulders, grass tufts with a few flowers, two grassy camp
+# hills with the armies (Israel left, blue banners; Philistines right, red banners and red tents), lavender mountains far
+# away, and at the front left a little waterfall dropping over a limestone ledge into a clear pool with the five stones.
+# Two kinds of piece, as §12:
+#   FRONT pieces (upright scenery) are drawn on the sheet as SIDE VIEWS, like the characters, and wear the scan by FRONT
+#   projection:  u = x / scale + sheetX + 0.5,  v = (y / scale + sheetY) / artHeightUnits, for a 3D point (x, y, z)
+#   (page x, height), whatever its z. A GROUP of pieces shares one mapping, so overlaps in the drawing are overlaps in 3D:
+#     far panorama  scale 2.5, sheetY 1.000 (drawn small at the top, built 2.5x across the back of the page)
+#     midground     scale 1, sheetY = the group's front foot (each group stands on its own drawing)
+#     waterfall     scale 0.5, sheetX 0.640, sheetY 0.365: the ledge stands at the FRONT LEFT beside the pool, where
+#                   David's drawing fills the sheet, so its drawing sits in the free left column (twice the size)
+#   GROUND pieces (the pool and the five stones) stay top-down below the art rect, as §11.9.
+# Each 3D vertex samples the part of its OWN piece's drawing that stays visible on the print (desert.print order).
 # 3D coordinates here: x (page x), y (height), d = -z (distance behind the art rect's bottom edge, = sheet ys).
 PANO = {"scale": 2.5, "sheetX": 0.0, "sheetY": 1.000}
-PANO_DEPTH = {"front": 0.98, "crestFrom": 1.28, "crestTo": 1.42, "back": 1.475}
-TENT = {"w": 0.110, "h": 0.095, "skirt": 0.012, "depth": [1.300, 1.410], "doorW": 0.044, "doorH": 0.052}
-BANNER = {"pole": 0.140, "poleD": 1.360, "clothW": 0.090, "clothH": 0.060}
+PANO_DEPTH = {"front": 0.98, "crestFrom": 1.25, "crestTo": 1.40, "back": 1.476}     # footprint of the panorama
+HILL_DEPTH = {"front": 0.98, "crestFrom": 1.32, "crestTo": 1.40, "back": 1.44}
+MOUNT_DEPTH = {"front": 1.405, "crestFrom": 1.445, "crestTo": 1.46, "back": 1.476}
+TENT = {"w": 0.090, "h": 0.100, "skirt": 0.014, "depth": [1.300, 1.390], "doorW": 0.040, "doorH": 0.052}
+BANNER = {"pole": 0.190, "poleD": 1.345, "clothW": 0.100, "clothH": 0.085}
+ARMY = {"depth": [1.292, 1.318], "pitch": 0.044, "skirt": 0.012, "spear": 0.050, "bevel": 0.004}
+FALL_UV = {"scale": 0.5, "sheetX": 0.640, "sheetY": 0.365}
+FRONT_ZONE_EXEMPT = ("fallLedge", "fallGrass", "waterfall")   # front-left corner, left of David's stage band (x < -0.43)
 EDGE_MIN_PX = 6.0 / 25.4 * 150            # 6 mm at 150 dpi: lowest / outermost ink (markers excepted)
+STONES_SHEET = [(-0.4292, -0.100), (-0.4173, -0.122), (-0.4056, -0.143), (-0.3955, -0.164), (-0.4125, -0.152)]   # §12.5, fixed
 
 
 def sil_from_top(pts, n=10):
-    """(n = 1: straight segments, for angular rocks)"""
-    """Front silhouette from a list of top points (x, y), first and last on the ground (y = 0).
+    """(n = 1: straight segments)
+    Front silhouette from a list of top points (x, y), first and last on the ground (y = 0).
     Returns (polygon, (xs, ys) top curve sampled densely and sorted by x)."""
     curve = cr(pts, False, n) if n > 1 else list(pts)
     curve = [(x, max(0.0, y)) for x, y in curve]
@@ -1043,23 +1210,68 @@ def top_at(top, x):
     return 0.0
 
 
+def top_of(poly, n=48):
+    """upper envelope (xs, ys) of a polygon"""
+    x0, _, x1, y1 = poly.bounds
+    xs, ys = [], []
+    for k in range(n + 1):
+        x = x0 + (x1 - x0) * k / n
+        x = min(max(x, x0 + 1e-6), x1 - 1e-6)
+        hit = poly.intersection(LineString([(x, -1), (x, y1 + 1)]))
+        ys.append(hit.bounds[3] if not hit.is_empty else 0.0); xs.append(x)
+    return xs, ys
+
+
 def to_sheet(g, uvm):
     """3D front geometry (x, y) -> sheet (x, ys) for one front-UV mapping."""
     s = uvm["scale"]
     return affinity.translate(affinity.scale(g, 1 / s, 1 / s, origin=(0, 0)), uvm["sheetX"], uvm["sheetY"])
 
 
+def rounded(pts, r, ground=True):
+    """limestone block outline: polygon with soft rounded corners; with ground=True the bottom stays flat on y = 0"""
+    g = Polygon(pts).buffer(0).buffer(-r, 4).buffer(r, 4)
+    return g.intersection(box(-9, 0, 9, 9)) if ground else g
+
+
+def cap_band(poly, t):
+    """the grassy top of a block: the part of its outline within t below its upper envelope"""
+    xs, ys = top_of(poly, 40)
+    up = list(zip(xs, [y + 0.02 for y in ys])); dn = list(zip(xs, [y - t for y in ys]))
+    return poly.intersection(Polygon(up + dn[::-1]).buffer(0))
+
+
+def tuft(cx, base, w, h, nb=4, lean=0.0, seed=0):
+    """chunky grass tuft (3D x, y): a low clump and nb pointed blades fanning out. Returns (union, blades, clump)."""
+    import random
+    rr = random.Random(seed)
+    clump = ell(cx, base + h * 0.14, w * 0.42, h * 0.20).intersection(box(-9, base, 9, 9))
+    blades = []
+    for k in range(nb):
+        t = (k + 0.5) / nb - 0.5                                   # -0.5 .. 0.5 across the tuft
+        bx = cx + t * w * 0.62; bw = w * (0.30 if abs(t) < 0.3 else 0.26)
+        tip = (cx + t * w * 1.05 + lean * h, base + h * (1.0 - 0.28 * abs(t) * 2) * rr.uniform(0.92, 1.0))
+        mid = ((bx + tip[0]) / 2, base + (tip[1] - base) * 0.55)
+        pts = [(bx - bw / 2, base), (mid[0] - bw * 0.30, mid[1]), tip, (mid[0] + bw * 0.30, mid[1]), (bx + bw / 2, base)]
+        blades.append(Polygon(pts).buffer(0))
+    return unary_union(blades + [clump]), blades, clump
+
+
+def flower(cx, cy, r):
+    """five round petals around a centre (one colourable region)"""
+    return unary_union([Point(cx + r * 0.55 * math.cos(a), cy + r * 0.55 * math.sin(a)).buffer(r * 0.48, 8)
+                        for a in [math.pi / 2 + 2 * math.pi * k / 5 for k in range(5)]] + [Point(cx, cy).buffer(r * 0.45, 8)])
+
+
 def build_desert():
     """Returns (fig in sheet coords, pieces). Each piece keeps its 3D description (Desert role) and its print."""
+    import numpy as np, zlib
     f = Fig(); pieces = []
-    order = []                                  # print order: (region, sheet geom, piece id)
 
-    def front_piece(pid, kind, region, pts, uvm, depth, parts=None, decor=(), smooth=10, **kw):
-        sil, top = sil_from_top(pts, smooth)
+    def front_piece(pid, kind, region, sil, top, uvm, depth, group, parts=None, decor=(), **kw):
         g = to_sheet(sil, uvm)
-        hmax = round(max(top[1]), 4)
         pc = dict(id=pid, kind=kind, region=region, mapping="front", frontUV=dict(uvm), sil3d=sil, top=top,
-                  depth=dict(depth), geom=g, heightMax=hmax, parts={}, **kw)
+                  depth=dict(depth), geom=g, heightMax=round(max(top[1]) if top else sil.bounds[3], 4), parts={}, group=group, **kw)
         gs = f.s(region, g, pid)
         for preg, pg3 in (parts or {}).items():
             pg3 = pg3.intersection(sil)
@@ -1071,149 +1283,238 @@ def build_desert():
         pieces.append(pc)
         return pc
 
-    def slip_right(pts, crest_x, toe_dx):
-        """lee (slip) face of a dune whose wind blows from the left: right of a line from the crest to the toe"""
-        cy_ = max(y for _, y in pts)
-        return Polygon([(crest_x, cy_ + 0.05), (crest_x, cy_), (crest_x + toe_dx * 0.4, cy_ * 0.45), (crest_x + toe_dx, -0.01),
-                        (9, -0.01), (9, cy_ + 0.05)])
+    def field(pid, kind, region, pts, uvm, depth, group, smooth=8, **kw):
+        sil, top = sil_from_top(pts, smooth)
+        return front_piece(pid, kind, region, sil, top, uvm, depth, group, **kw)
 
-    def slip_left(pts, crest_x, toe_dx):
-        cy_ = max(y for _, y in pts)
-        return Polygon([(crest_x, cy_ + 0.05), (crest_x, cy_), (crest_x - toe_dx * 0.4, cy_ * 0.45), (crest_x - toe_dx, -0.01),
-                        (-9, -0.01), (-9, cy_ + 0.05)])
-
-    # ================= far panorama (scale 2.5): far dune in the valley mouth, two camp hills, tents, banners
-    P = PANO; DP = PANO_DEPTH
-    far_pts = [(-0.240, 0.0), (-0.170, 0.080), (-0.090, 0.160), (-0.020, 0.190), (0.050, 0.160), (0.120, 0.080), (0.190, 0.0)]
-    front_piece("duneFar", "dune", "sand", far_pts, P,
-                {"front": 1.380, "crestFrom": 1.430, "crestTo": 1.445, "back": 1.475}, group="pano",
-                decor=[([(-0.10, 0.12), (-0.03, 0.15), (0.05, 0.12)], LINE_DETAIL)],
-                note="far dune closing the valley between the two camp hills; only its middle shows")
-    hi_pts = [(-0.590, 0.0), (-0.588, 0.070), (-0.578, 0.140), (-0.555, 0.205), (-0.515, 0.255), (-0.465, 0.288), (-0.400, 0.302),
-              (-0.300, 0.306), (-0.210, 0.300), (-0.160, 0.290), (-0.122, 0.262), (-0.088, 0.200), (-0.058, 0.110), (-0.034, 0.040), (-0.018, 0.0)]
-    hp_pts = [(-0.018, 0.0), (0.000, 0.060), (0.022, 0.170), (0.050, 0.280), (0.085, 0.350), (0.135, 0.376), (0.250, 0.382),
-              (0.380, 0.378), (0.450, 0.365), (0.505, 0.330), (0.545, 0.275), (0.572, 0.200), (0.586, 0.110), (0.590, 0.0)]
-    hI = front_piece("hillIsrael", "hill", "hillIsrael", hi_pts, P, DP, group="pano", camp="Israel (left, behind David)",
-                     decor=[([(-0.55, 0.20), (-0.42, 0.235), (-0.30, 0.240), (-0.20, 0.225)], LINE_DETAIL),
-                            ([(-0.50, 0.10), (-0.38, 0.13), (-0.26, 0.12)], LINE_DETAIL)])
-    hP = front_piece("hillPhil", "hill", "hillPhil", hp_pts, P, DP, group="pano", camp="Philistines (right, behind Goliath)",
-                     decor=[([(0.10, 0.25), (0.22, 0.30), (0.36, 0.305), (0.50, 0.29)], LINE_DETAIL),
-                            ([(0.20, 0.14), (0.33, 0.17), (0.46, 0.16)], LINE_DETAIL)])
+    # ================= far panorama (scale 2.5): mountains, two grassy camp hills, the armies, Philistine tents, banners
+    P = PANO
+    mtop = cr([(-0.590, 0.360), (-0.500, 0.405), (-0.400, 0.385), (-0.270, 0.412), (-0.170, 0.365), (-0.060, 0.455),
+               (0.030, 0.405), (0.120, 0.430), (0.220, 0.372), (0.330, 0.410), (0.450, 0.352), (0.530, 0.372), (0.590, 0.330)], False, 5)
+    msil = Polygon([(-0.590, 0.0)] + mtop + [(0.590, 0.0)]).buffer(0)
+    field_m = front_piece("mountains", "mountain", "mountain", msil, ([p[0] for p in mtop], [p[1] for p in mtop]), P, MOUNT_DEPTH,
+                          "pano", decor=[([(-0.10, 0.40), (-0.06, 0.43), (-0.02, 0.41)], LINE_DETAIL),
+                                         ([(0.27, 0.36), (0.33, 0.39), (0.37, 0.375)], LINE_DETAIL)],
+                          note="lavender mountains far away; only their tops and the valley gap show over the hills")
+    hi_pts = [(-0.590, 0.0), (-0.588, 0.090), (-0.575, 0.170), (-0.545, 0.225), (-0.490, 0.258), (-0.420, 0.270), (-0.340, 0.262),
+              (-0.270, 0.272), (-0.200, 0.268), (-0.150, 0.250), (-0.110, 0.205), (-0.075, 0.140), (-0.045, 0.075), (-0.020, 0.022), (-0.008, 0.0)]
+    hp_pts = [(-0.008, 0.0), (0.010, 0.045), (0.035, 0.120), (0.065, 0.200), (0.100, 0.258), (0.150, 0.290), (0.220, 0.300),
+              (0.300, 0.294), (0.380, 0.305), (0.450, 0.312), (0.520, 0.306), (0.556, 0.282), (0.578, 0.205), (0.588, 0.100), (0.590, 0.0)]
+    hI = field("hillIsrael", "hill", "hillIsrael", hi_pts, P, HILL_DEPTH, "pano", camp="Israel (left, behind David)",
+               decor=[([(-0.52, 0.17), (-0.44, 0.195), (-0.36, 0.19)], LINE_DETAIL), ([(-0.30, 0.10), (-0.22, 0.12), (-0.15, 0.11)], LINE_DETAIL)])
+    hP = field("hillPhil", "hill", "hillPhil", hp_pts, P, HILL_DEPTH, "pano", camp="Philistines (right, behind Goliath)",
+               decor=[([(0.12, 0.17), (0.20, 0.20), (0.28, 0.195)], LINE_DETAIL), ([(0.36, 0.11), (0.44, 0.13), (0.52, 0.12)], LINE_DETAIL)])
+    A = ARMY
+    for camp, hill, reg, xs_, side in (("Israel", hI, "armyIsrael", [-0.505 + k * A["pitch"] for k in range(8)], 1),
+                                       ("Phil", hP, "armyPhil", [0.100 + k * A["pitch"] for k in range(7)], -1)):
+        shapes, soldiers, spears = [], [], []
+        for cx in xs_:
+            y0 = round(top_at(hill["top"], cx), 4)
+            body = rrect(cx, y0 + 0.024, 0.030, 0.048 + 2 * A["skirt"], 0.008).intersection(box(-9, y0 - A["skirt"], 9, 9))
+            head = Point(cx, y0 + 0.066).buffer(0.0125, 12)
+            shield = ell(cx + side * 0.011, y0 + 0.030, 0.0135, 0.0165)
+            shapes += [body, head, shield]
+            sx = cx - side * 0.0165
+            spears.append([round(sx, 4), round(y0 + 0.030, 4), round(y0 + 0.030 + A["spear"] + 0.050, 4)])
+            soldiers.append({"x": round(cx, 4), "base": y0, "shieldSide": "+x" if side > 0 else "-x"})
+        band = Polygon([(x, top_at(hill["top"], x) + 0.040) for x in np.linspace(xs_[0], xs_[-1], 12)] +
+                       [(x, top_at(hill["top"], x) - A["skirt"]) for x in np.linspace(xs_[-1], xs_[0], 12)]).buffer(0)
+        sil = unary_union(shapes + [band]).buffer(0.002, 4).buffer(-0.002, 4).simplify(0.0008)
+        dec = [([(c["x"] + side * 0.011 - 0.006, c["base"] + 0.030), (c["x"] + side * 0.011 + 0.006, c["base"] + 0.030)], LINE_DETAIL)
+               for c in soldiers]
+        front_piece(f"army{camp}", "army", reg, sil, top_of(sil, 60), P,
+                    {"front": A["depth"][0], "crestFrom": A["depth"][0], "crestTo": A["depth"][1], "back": A["depth"][1]}, "pano",
+                    decor=dec, onHill=hill["id"], army={"soldiers": soldiers, "spears": spears, "bevel": A["bevel"],
+                                                        "spearUV": "constant: Goliath's printed spear shaft (wood)",
+                                                        "note": "one chunky cut-out per army: helmets, bodies and round shields fused"})
+        pieces[-1]["heightMax"] = round(max(s_[2] for s_ in spears), 4)
+        for sx, sy0, sy1 in spears:                               # printed spears: thin lines above the soldiers
+            f.d([(sx / P["scale"], (sy1 - 0.050) / P["scale"] + P["sheetY"]), (sx / P["scale"], sy1 / P["scale"] + P["sheetY"])],
+                LINE_DETAIL, None, smooth=False)
     T = TENT
-    for camp, hill, reg, cxs in (("Israel", hI, "tentIsrael", (-0.430, -0.315, -0.200)), ("Phil", hP, "tentPhil", (0.135, 0.255, 0.395))):
-        for k, cx in enumerate(cxs):
-            w, th, sk = T["w"], T["h"], T["skirt"]
-            base = round(min(top_at(hill["top"], cx + dx) for dx in (-w / 2, 0, w / 2)), 4)
-            sag = 0.006
-            tpts = [(cx - w / 2, base - sk), (cx + w / 2, base - sk), (cx + w / 2, base), (cx + w / 4 + sag * 0.3, base + th / 2 - sag),
-                    (cx, base + th), (cx - w / 4 - sag * 0.3, base + th / 2 - sag), (cx - w / 2, base)]
-            tri = Polygon(tpts).buffer(0)
-            door = Polygon([(cx - T["doorW"] / 2, base), (cx + T["doorW"] / 2, base), (cx, base + T["doorH"])])
-            pid = f"tent{camp}{k + 1}"
-            g = to_sheet(tri, P)
-            gs = f.s(reg, g, pid)
-            f.s("tentDoor", to_sheet(door, P), pid)
-            f.d([(cx / P["scale"], (base + T["doorH"] + 0.004) / P["scale"] + P["sheetY"]),
-                 (cx / P["scale"], (base + th - 0.006) / P["scale"] + P["sheetY"])], LINE_DETAIL, gs, smooth=False)
-            pieces.append(dict(id=pid, kind="tent", region=reg, mapping="front", frontUV=dict(P), sil3d=tri, group="pano",
-                               top=([cx - w / 2, cx, cx + w / 2], [base, base + th, base]), geom=g, heightMax=round(base + th, 4),
-                               parts={"tentDoor": door}, onHill=hill["id"],
-                               tent={"centreX": cx, "baseY": base, "width": w, "height": th, "skirt": sk,
-                                     "zGable": -T["depth"][0], "zBack": -T["depth"][1], "ridge": "along z (gable faces +Z)",
-                                     "door": {"width": T["doorW"], "height": T["doorH"], "recess": 0.012}},
-                               depth={"front": T["depth"][0], "crestFrom": T["depth"][0], "crestTo": T["depth"][1], "back": T["depth"][1]}))
+    for k, cx in enumerate((0.445, 0.505)):
+        w, th, sk = T["w"], T["h"], T["skirt"]
+        base = round(min(top_at(hP["top"], cx + dx) for dx in (-w / 4, 0, w / 4)), 4)
+        sag = 0.006
+        tpts = [(cx - w / 2, base - sk), (cx + w / 2, base - sk), (cx + w / 2, base), (cx + w / 4 + sag * 0.3, base + th / 2 - sag),
+                (cx, base + th), (cx - w / 4 - sag * 0.3, base + th / 2 - sag), (cx - w / 2, base)]
+        tri = Polygon(tpts).buffer(0)
+        door = Polygon([(cx - T["doorW"] / 2, base), (cx + T["doorW"] / 2, base), (cx, base + T["doorH"])])
+        pid = f"tentPhil{k + 1}"
+        g = to_sheet(tri, P)
+        gs = f.s("tentPhil", g, pid)
+        f.s("tentDoor", to_sheet(door, P), pid)
+        pieces.append(dict(id=pid, kind="tent", region="tentPhil", mapping="front", frontUV=dict(P), sil3d=tri, group="pano",
+                           top=([cx - w / 2, cx, cx + w / 2], [base, base + th, base]), geom=g, heightMax=round(base + th, 4),
+                           parts={"tentDoor": door}, onHill="hillPhil",
+                           tent={"centreX": cx, "baseY": base, "width": w, "height": th, "skirt": sk,
+                                 "zGable": -T["depth"][0], "zBack": -T["depth"][1], "ridge": "along z (gable faces +Z)",
+                                 "door": {"width": T["doorW"], "height": T["doorH"], "recess": 0.010}},
+                           depth={"front": T["depth"][0], "crestFrom": T["depth"][0], "crestTo": T["depth"][1], "back": T["depth"][1]}))
     B = BANNER
-    for camp, hill, reg, px, flip in (("Israel", hI, "flagIsrael", -0.148, 1), ("Phil", hP, "flagPhil", 0.080, -1)):
+    for pid, hill, reg, px, flip in (("bannerIsrael", hI, "flagIsrael", -0.540, 1), ("bannerIsrael2", hI, "flagIsrael", -0.351, 1),
+                                     ("bannerPhil", hP, "flagPhil", 0.075, -1), ("bannerPhil2", hP, "flagPhil", 0.395, -1)):
         base = round(top_at(hill["top"], px), 4)
         ty = base + B["pole"]
         cw, ch = B["clothW"], B["clothH"]
         cloth = blob([(px + flip * 0.004, ty - 0.002), (px + flip * cw, ty - 0.008), (px + flip * cw * 0.74, ty - ch * 0.5),
                       (px + flip * cw, ty - ch + 0.004), (px + flip * 0.004, ty - ch)], 6)
         g = to_sheet(cloth, P)
-        f.s(reg, g, f"banner{camp}")
+        f.s(reg, g, pid)
         f.d([(px / P["scale"], base / P["scale"] + P["sheetY"]), (px / P["scale"], (ty + 0.006) / P["scale"] + P["sheetY"])],
             LINE_DETAIL, None, smooth=False)
-        pieces.append(dict(id=f"banner{camp}", kind="banner", region=reg, mapping="front", frontUV=dict(P), sil3d=cloth,
+        pieces.append(dict(id=pid, kind="banner", region=reg, mapping="front", frontUV=dict(P), sil3d=cloth,
                            group="pano", top=None, geom=g, heightMax=round(ty + 0.006, 4), parts={}, onHill=hill["id"],
                            banner={"poleBase3D": [px, base, -B["poleD"]], "poleHeight": B["pole"], "poleDiameter": 0.006,
-                                   "cloth": f"{cw} x {ch}, swallow tail, flies toward {'+X (the Philistines)' if flip > 0 else '-X (Israel)'}",
+                                   "cloth": f"{cw} x {ch}, swallow tail, flies toward {'+X' if flip > 0 else '-X'}",
                                    "poleUV": "constant: Goliath's printed spear shaft (wood), as §11.9"},
                            depth={"front": B["poleD"], "crestFrom": B["poleD"], "crestTo": B["poleD"], "back": B["poleD"]}))
 
-    # ================= midground (scale 1, each stands on its own drawing: sheetY = its front foot)
-    def mid(pid, kind, region, pts, d0, dc, dp, d1, **kw):
-        return front_piece(pid, kind, region, pts, {"scale": 1.0, "sheetX": 0.0, "sheetY": d0},
-                           {"front": d0, "crestFrom": dc, "crestTo": dp, "back": d1}, group=pid, **kw)
+    # ================= rock groups: limestone blocks with grassy tops, rounded boulders, grass tufts and tiny flowers
+    def rock_group(gid, uvm, blocks, tufts=(), flowers=(), cracks=()):
+        """blocks: (pts, front, back, bevel, dome, base, region); pts = 3D outline (x, y). Ledge pieces get a grassy
+        top band (part 'grass') on every block whose top shows; tufts + flowers form the group's grass piece."""
+        sils, b3, parts = [], [], []
+        order = sorted(range(len(blocks)), key=lambda k: -blocks[k][1])            # back blocks print first
+        for k in order:
+            pts, d0, d1, bev, dome, base, reg = blocks[k]
+            poly = max(polys(rounded(pts, min(0.012, bev * 1.3), ground=base <= 1e-6)), key=lambda q: q.area)
+            sils.append(poly)
+            vis = poly.difference(unary_union([rounded(q[0], 0.001, q[5] <= 1e-6) for j, q in enumerate(blocks) if q[1] < d0]))
+            capg = cap_band(poly, 0.018).intersection(vis) if reg == "rock" and dome < 0.5 else None
+            b3.append({"ring": [[round(x, 4), round(y, 4)] for x, y in ring(poly, 4, 0.0004)], "front": d0, "back": d1,
+                       "bevel": bev, "dome": dome, "base": base, "region": reg, "grassTop": bool(capg and not capg.is_empty)})
+            parts.append((reg, poly, capg))
+        sil = unary_union(sils)
+        d0s = [b[1] for b in blocks]; d1s = [b[2] for b in blocks]
+        pc = dict(id=gid, kind="ledge", region="rock", mapping="front", frontUV=dict(uvm), sil3d=sil, top=top_of(sil, 60),
+                  depth={"front": min(d0s), "crestFrom": min(d0s) + 0.01, "crestTo": max(d1s) - 0.01, "back": max(d1s)},
+                  geom=to_sheet(sil, uvm), heightMax=round(sil.bounds[3], 4), parts={}, group=gid if uvm["scale"] == 1 else "fall",
+                  blocks=b3, note="limestone ledge: bevelled blocks (grassy tops) and rounded boulders")
+        gl = []
+        for reg, poly, capg in parts:
+            gs = f.s(reg, to_sheet(poly, uvm), gid); gl.append(gs)
+            if capg is not None and not capg.is_empty:
+                for cp in polys(capg):
+                    if inscribed_d(to_sheet(cp, uvm)) >= 0.010: f.s("grass", to_sheet(cp, uvm), gid)
+        for line in cracks:
+            sl = [(x / uvm["scale"] + uvm["sheetX"], y / uvm["scale"] + uvm["sheetY"]) for x, y in line]
+            par = max(gl, key=lambda g: g.buffer(0).intersection(LineString(sl)).length)
+            f.d(sl, LINE_DETAIL, par)
+        pieces.append(pc)
+        if tufts:
+            tg, t3 = [], []
+            for k, (cx, base, w, h, d, lean) in enumerate(tufts):
+                u, blades, clump = tuft(cx, base, w, h, 4, lean, seed=zlib.crc32(gid.encode()) % 997 + k)
+                tg.append(u)
+                t3.append({"d": d, "base": base, "lean": round(lean, 3),
+                           "blades": [[[round(x, 4), round(y, 4)] for x, y in ring(b, 4, 0.0003)] for b in blades],
+                           "clump": [[round(x, 4), round(y, 4)] for x, y in ring(clump, 4, 0.0004)]})
+            fl3 = []
+            gsil = unary_union(tg)
+            for cx, cy, r, d in flowers:
+                fl3.append({"centre": [cx, cy], "r": r, "d": d})
+            gpc = dict(id=gid + "Grass" if uvm["scale"] == 1 else "fallGrass", kind="grass", region="grass", mapping="front",
+                       frontUV=dict(uvm), sil3d=unary_union([gsil] + [flower(cx, cy, r) for cx, cy, r, _ in flowers]),
+                       top=None, depth={"front": min(t[4] for t in tufts) - 0.006, "crestFrom": 0, "crestTo": 0,
+                                        "back": max(t[4] for t in tufts) + 0.006},
+                       geom=None, heightMax=round(max([gsil.bounds[3]] + [cy + r for _, cy, r, _ in flowers]), 4),
+                       parts={}, group=pc["group"], tufts=t3, flowers=fl3,
+                       note="chunky grass tufts (4 blades and a clump each) and tiny five-petal flowers")
+            gpc["geom"] = to_sheet(gpc["sil3d"], uvm)
+            gpc["depth"]["crestFrom"] = gpc["depth"]["front"]; gpc["depth"]["crestTo"] = gpc["depth"]["back"]
+            for g in tg: f.s("grass", to_sheet(g, uvm), gpc["id"])
+            for cx, cy, r, d in flowers:
+                fg = to_sheet(flower(cx, cy, r), uvm)
+                f.s("flower", fg, gpc["id"])
+            pieces.append(gpc)
+        return pc
 
-    # one wind for the whole valley, blowing from +X: every slip face (duneShade) faces -X. The phone looks at the left
-    # dunes' gentle windward side (sand) and at dune3's slip face (the shaded valley wall on the right).
-    d1p = [(-0.470, 0.0), (-0.459, 0.055), (-0.446, 0.110), (-0.430, 0.150), (-0.412, 0.168), (-0.392, 0.172), (-0.365, 0.163),
-           (-0.335, 0.140), (-0.300, 0.105), (-0.268, 0.062), (-0.245, 0.028), (-0.228, 0.0)]
-    mid("dune1", "dune", "sand", d1p, 0.370, 0.500, 0.530, 0.600, parts={"duneShade": slip_left(d1p, -0.405, 0.040)},
-        decor=[([(-0.37, 0.120), (-0.33, 0.100), (-0.295, 0.070)], LINE_DETAIL), ([(-0.36, 0.060), (-0.32, 0.045), (-0.285, 0.022)], LINE_DETAIL)],
-        note="dune behind David, wind from +X: rounded windward back toward the valley, steep slip face (duneShade) facing -X")
-    d2p = [(-0.470, 0.0), (-0.461, 0.075), (-0.450, 0.150), (-0.436, 0.205), (-0.418, 0.236), (-0.398, 0.246), (-0.372, 0.240),
-           (-0.340, 0.218), (-0.305, 0.178), (-0.272, 0.120), (-0.248, 0.062), (-0.226, 0.0)]
-    mid("dune2", "dune", "sand", d2p, 0.600, 0.780, 0.830, 0.920, parts={"duneShade": slip_left(d2p, -0.402, 0.045)},
-        decor=[([(-0.36, 0.195), (-0.32, 0.165), (-0.285, 0.120)], LINE_DETAIL), ([(-0.35, 0.110), (-0.31, 0.085), (-0.275, 0.050)], LINE_DETAIL)],
-        note="taller dune behind dune1")
-    d3p = [(0.225, 0.0), (0.236, 0.075), (0.250, 0.150), (0.268, 0.205), (0.290, 0.232), (0.315, 0.240), (0.345, 0.232),
-           (0.380, 0.205), (0.415, 0.160), (0.442, 0.105), (0.460, 0.050), (0.470, 0.0)]
-    mid("dune3", "dune", "sand", d3p, 0.720, 0.860, 0.900, 0.980, parts={"duneShade": slip_left(d3p, 0.300, 0.040)},
-        decor=[([(0.36, 0.195), (0.40, 0.160), (0.43, 0.110)], LINE_DETAIL), ([(0.37, 0.110), (0.41, 0.080), (0.44, 0.040)], LINE_DETAIL)],
-        note="dune on the Philistine side behind Goliath; its slip face (duneShade) faces the valley (-X)")
+    def B3(x0, x1, top, base=0.0, sink=0.012):
+        """block outline from its top points (left to right); the bottom reaches below its seat (hidden)"""
+        return [(x0, base - (0.03 if base <= 0 else sink))] + list(top) + [(x1, base - (0.03 if base <= 0 else sink))]
 
-    def rock_pts(x0, x1, h, seed):
-        w = x1 - x0
-        j = 0.04 * math.sin(seed * 1.7)
-        return [(x0, 0.0), (x0 + 0.03 * w, h * 0.50), (x0 + 0.13 * w, h * (0.84 + j)), (x0 + 0.30 * w, h * 0.93), (x0 + 0.55 * w, h),
-                (x0 + 0.68 * w, h * 0.94), (x0 + 0.74 * w, h * 0.70), (x0 + 0.90 * w, h * (0.64 - j)), (x0 + 0.97 * w, h * 0.32), (x1, 0.0)]
+    def BOULDER(cx, cy, rx, ry, base=0.0, k=0):
+        pts = [(cx + rx * math.cos(a) * (1 + 0.06 * math.sin(3 * a + k)), cy + ry * math.sin(a) * (1 + 0.05 * math.cos(2 * a + k)))
+               for a in np.linspace(0, 2 * math.pi, 14, endpoint=False)]
+        return [(x, max(y, base - 0.03)) for x, y in pts]
 
-    def rock(pid, x0, x1, h, d0, d1, seed):
-        pts = rock_pts(x0, x1, h, seed); w = x1 - x0
-        crack = [(x0 + 0.42 * w, h * 0.88), (x0 + 0.50 * w, h * 0.55), (x0 + 0.46 * w, h * 0.22)]
-        return mid(pid, "rock", "rock", pts, d0, d0 + 0.012, d1 - 0.012, d1, decor=[(crack, LINE_DETAIL)], smooth=1,
-                   note="sandstone block: steep walls, flat tilted top (front view = this outline)")
+    # --- the waterfall ledge (front left, scale 0.5 drawing in the left column)
+    F = FALL_UV
+    rock_group("fallLedge", F,
+               [(B3(-0.556, -0.434, [(-0.556, 0.044), (-0.530, 0.050), (-0.500, 0.048), (-0.474, 0.047), (-0.446, 0.047),
+                                     (-0.434, 0.040)]), -0.006, 0.078, 0.005, 0.0, 0.0, "rock"),
+                (B3(-0.552, -0.486, [(-0.552, 0.072), (-0.535, 0.082), (-0.505, 0.080), (-0.486, 0.068)], base=0.048), 0.024, 0.078,
+                 0.006, 0.0, 0.048, "rock")],
+               tufts=[(-0.528, 0.080, 0.030, 0.020, 0.030, 0.0), (-0.537, 0.0, 0.034, 0.026, -0.012, -0.10),
+                      (-0.437, 0.046, 0.010, 0.016, 0.006, 0.10)],
+               flowers=[(-0.521, 0.094, 0.0055, 0.028), (-0.546, 0.017, 0.0055, -0.016)],
+               cracks=[[(-0.545, 0.022), (-0.518, 0.026), (-0.490, 0.020)], [(-0.540, 0.062), (-0.515, 0.066)]])
+    wf = Polygon([(-0.4745, 0.047), (-0.4455, 0.047), (-0.4425, 0.0), (-0.4775, 0.0)])
+    gw = f.s("water", to_sheet(wf, F), "fallLedge")          # printed as part of the ledge: the face behind the falling
+                                                              # water wears the child's blue
+    for xx in (-0.468, -0.460, -0.452):
+        f.d([(xx / F["scale"] + F["sheetX"], 0.040 / F["scale"] + F["sheetY"]), ((xx - 0.001) / F["scale"] + F["sheetX"], 0.010 / F["scale"] + F["sheetY"])],
+            LINE_DETAIL, gw, smooth=False)
+    pieces.append(dict(id="waterfall", kind="fall", region="water", mapping="flow", frontUV=dict(F), sil3d=wf, top=None,
+                       group="fall", geom=to_sheet(wf, F), heightMax=0.050, parts={},
+                       depth={"front": -0.030, "crestFrom": -0.030, "crestTo": 0.070, "back": 0.070},
+                       fall={"x": [-0.4745, -0.4455], "lip": [0.047, -0.008], "pool": [0.004, -0.030], "source": 0.070,
+                             "foam3D": [-0.460, 0.004, 0.028], "foamScale": 0.30,
+                             "uv": "flow: u 0..1 across, v = distance along the flow (art units) x 10, growing downstream; "
+                                   "material dg_waterfall (scrolling streaks); the printed band is the child's guide only"},
+                       note="the stream runs over the ledge top and drops over the lip into the pool"))
+    # --- behind David (left): two stepped ledges with boulders
+    rock_group("ledgeL1", {"scale": 1.0, "sheetX": 0.0, "sheetY": 0.600},
+               [(B3(-0.470, -0.330, [(-0.470, 0.088), (-0.440, 0.095), (-0.400, 0.092), (-0.360, 0.096), (-0.330, 0.086)]), 0.600, 0.780, 0.008, 0.0, 0.0, "rock"),
+                (B3(-0.462, -0.372, [(-0.462, 0.150), (-0.440, 0.160), (-0.410, 0.158), (-0.385, 0.150), (-0.372, 0.135)], base=0.088), 0.640, 0.780, 0.009, 0.0, 0.088, "rock"),
+                (BOULDER(-0.291, 0.040, 0.046, 0.044), 0.605, 0.690, 0.016, 1.0, 0.0, "rock")],
+               tufts=[(-0.352, 0.0, 0.040, 0.044, 0.594, 0.05), (-0.247, 0.0, 0.030, 0.034, 0.598, 0.10), (-0.420, 0.158, 0.030, 0.022, 0.690, 0.0)],
+               flowers=[(-0.360, 0.040, 0.0085, 0.590), (-0.414, 0.172, 0.0075, 0.686)],
+               cracks=[[(-0.455, 0.050), (-0.420, 0.056), (-0.385, 0.048)], [(-0.450, 0.120), (-0.415, 0.125)], [(-0.305, 0.058), (-0.288, 0.040)]])
+    rock_group("ledgeL2", {"scale": 1.0, "sheetX": 0.0, "sheetY": 0.800},
+               [(B3(-0.470, -0.300, [(-0.470, 0.118), (-0.430, 0.128), (-0.380, 0.122), (-0.330, 0.126), (-0.300, 0.112)]), 0.800, 0.980, 0.009, 0.0, 0.0, "rock"),
+                (BOULDER(-0.414, 0.150, 0.054, 0.062, base=0.115, k=1), 0.845, 0.975, 0.020, 1.0, 0.115, "rock"),
+                (BOULDER(-0.283, 0.034, 0.033, 0.036, k=2), 0.805, 0.870, 0.014, 1.0, 0.0, "rock")],
+               tufts=[(-0.330, 0.124, 0.032, 0.030, 0.880, 0.0), (-0.392, 0.0, 0.040, 0.040, 0.794, -0.05)],
+               flowers=[(-0.330, 0.150, 0.0085, 0.876), (-0.398, 0.034, 0.0085, 0.790)],
+               cracks=[[(-0.455, 0.070), (-0.410, 0.078), (-0.360, 0.068)], [(-0.440, 0.030), (-0.400, 0.034)]])
+    # --- behind Goliath (right): a ledge with a boulder, the valley wall
+    rock_group("ledgeR", {"scale": 1.0, "sheetX": 0.0, "sheetY": 0.720},
+               [(B3(0.300, 0.470, [(0.300, 0.105), (0.340, 0.122), (0.390, 0.118), (0.440, 0.128), (0.470, 0.118)]), 0.720, 0.950, 0.008, 0.0, 0.0, "rock"),
+                (B3(0.352, 0.466, [(0.352, 0.172), (0.380, 0.190), (0.420, 0.186), (0.466, 0.176)], base=0.120), 0.780, 0.950, 0.009, 0.0, 0.120, "rock"),
+                (BOULDER(0.272, 0.036, 0.040, 0.038, k=3), 0.725, 0.800, 0.016, 1.0, 0.0, "rock")],
+               tufts=[(0.322, 0.110, 0.030, 0.028, 0.760, 0.0), (0.312, 0.0, 0.034, 0.034, 0.716, 0.08)],
+               flowers=[(0.318, 0.133, 0.0085, 0.756)],
+               cracks=[[(0.330, 0.060), (0.380, 0.066), (0.430, 0.058)], [(0.385, 0.150), (0.430, 0.155)]])
+    # --- valley floor between the actors, and the two small boulders right of Goliath's feet (front zone: low)
+    rock_group("rocksM", {"scale": 1.0, "sheetX": 0.0, "sheetY": 0.740},
+               [(BOULDER(-0.058, 0.032, 0.047, 0.040, k=4), 0.740, 0.800, 0.014, 1.0, 0.0, "rock"),
+                (BOULDER(0.026, 0.018, 0.020, 0.022, k=5), 0.755, 0.790, 0.010, 1.0, 0.0, "rock")],
+               tufts=[(-0.006, 0.0, 0.026, 0.028, 0.736, 0.0)], flowers=[])
+    rock_group("rockFR1", {"scale": 1.0, "sheetX": 0.0, "sheetY": 0.060},
+               [(BOULDER(0.442, 0.022, 0.028, 0.030, k=6), 0.060, 0.130, 0.012, 1.0, 0.0, "rock")],
+               tufts=[(0.414, 0.0, 0.020, 0.024, 0.056, -0.08)], flowers=[])
+    rock_group("rockFR2", {"scale": 1.0, "sheetX": 0.0, "sheetY": 0.160},
+               [(BOULDER(0.444, 0.013, 0.022, 0.022, k=7), 0.160, 0.210, 0.010, 1.0, 0.0, "rock")])
 
-    rock("rockL1", -0.470, -0.366, 0.098, 0.935, 1.000, 1)
-    rock("rockL2", -0.276, -0.234, 0.036, 0.950, 0.985, 2)
-    rock("rockM1", -0.105, -0.006, 0.072, 0.740, 0.800, 3)
-    rock("rockM2", 0.008, 0.045, 0.038, 0.760, 0.795, 4)
-    rock("rockFR1", 0.405, 0.470, 0.050, 0.060, 0.130, 5)
-    rock("rockFR2", 0.420, 0.468, 0.033, 0.160, 0.210, 6)
-    sh = unary_union([Point(-0.322 + dx, dy).buffer(r, 16) for dx, dy, r in
-                      ((0, 0.024, 0.016), (-0.015, 0.016, 0.012), (0.015, 0.016, 0.012), (0.004, 0.036, 0.011))]).intersection(box(-1, 0, 1, 1))
-    shp = [(x, y) for x, y in sh.exterior.coords]
-    sh_poly = Polygon(shp).buffer(0)
-    uvm = {"scale": 1.0, "sheetX": 0.0, "sheetY": 0.940}
-    g = to_sheet(sh_poly, uvm); gs = f.s("bush", g, "shrubL")
-    f.d([(-0.322, 0.944), (-0.326, 0.962), (-0.334, 0.972)], LINE_DETAIL, gs)
-    xs_ = sorted(set(round(x, 4) for x, _ in shp)); top = (xs_, [max(y for x, y in shp if abs(x - xx) < 0.003) for xx in xs_])
-    pieces.append(dict(id="shrubL", kind="shrub", region="bush", mapping="front", frontUV=uvm, sil3d=sh_poly, top=top, group="shrubL",
-                       geom=g, heightMax=round(sh_poly.bounds[3], 4), parts={},
-                       depth={"front": 0.940, "crestFrom": 0.950, "crestTo": 0.965, "back": 0.975}, note="dry desert shrub"))
-
-    # ================= ground (top-down, §11.9 rule): the brook and the five smooth stones, >= 6 mm from the page edge
-    cl = cr([(-0.452, -0.012), (-0.433, -0.050), (-0.440, -0.090), (-0.422, -0.128), (-0.402, -0.165), (-0.392, -0.200)], False, 8)
-    brook = LineString(cl).buffer(0.017, cap_style=1).intersection(box(-0.5, -0.190, 0.5, -0.012))
-    wg = f.s("water", brook, "brook")
-    for k in range(4):
-        y = -0.035 - k * 0.042
-        x = -0.437 + 0.010 * math.sin(k)
-        f.d([(x - 0.006, y), (x, y - 0.003), (x + 0.007, y)], LINE_DETAIL * 0.9, wg)
-    def cl_x(ys):
-        hit = LineString(cl).intersection(LineString([(-0.6, ys), (-0.2, ys)]))
-        return hit.x if hit.geom_type == "Point" else min(p.x for p in hit.geoms)
-    stones = [(round(cl_x(y) + dx, 4), y) for y, dx in ((-0.100, 0.008), (-0.122, 0.008), (-0.143, 0.008), (-0.164, 0.007), (-0.152, -0.004))]
-    for k, (sx_, sy_) in enumerate(stones):
+    # ================= ground (top-down, §11.9 rule): the pool and the five smooth stones, >= 6 mm from the page edge
+    pool = blob([(-0.500, -0.014), (-0.455, -0.010), (-0.412, -0.022), (-0.384, -0.058), (-0.372, -0.108), (-0.374, -0.158),
+                 (-0.396, -0.190), (-0.432, -0.200), (-0.468, -0.194), (-0.490, -0.165), (-0.498, -0.120), (-0.497, -0.065)], 6)
+    pool = pool.intersection(box(-0.501, -0.204, 0.5, -0.008))
+    wg = f.s("water", pool, "brook")
+    for (x, y) in ((-0.470, -0.050), (-0.450, -0.165), (-0.395, -0.075)):
+        f.d([(x - 0.008, y), (x, y - 0.004), (x + 0.009, y)], LINE_DETAIL * 0.9, wg)
+    for k, (sx_, sy_) in enumerate(STONES_SHEET):
         f.s("pebbles", ell(sx_, sy_, 0.0068, 0.0056, 15 * k), "fiveStones")
-    pieces.append(dict(id="brook", kind="water", region="water", mapping="none", geom=brook, heightMax=0.004, group="brook",
-                       note="water film over the printed brook; the ground has a HOLE here (ground.mask 255) so the real paper "
-                            "(the child's colour) shows through, as §11.9; outside the scanned art rectangle"))
+    pieces.append(dict(id="brook", kind="water", region="water", mapping="none", geom=pool, heightMax=0.004, group="brook",
+                       note="the POOL under the waterfall (node keeps the old name 'brook'): clear water film over the printed "
+                            "pool; the ground has a HOLE here (ground.mask 255) so the real paper (the child's colour) shows "
+                            "through; a low limestone rim and rim boulders (constant UV) around it; outside the scanned art rectangle"))
     pieces.append(dict(id="fiveStones", kind="stones", region="pebbles", mapping="constant",
-                       geom=unary_union([ell(x, y, 0.0068, 0.0056) for x, y in stones]), heightMax=0.008, group="brook",
-                       stonesSheet=[[x, y] for x, y in stones],
-                       note="five smooth stones (1 Sam 17:40) in the water by the right bank; constant UV = desert.stoneUV"))
+                       geom=unary_union([ell(x, y, 0.0068, 0.0056) for x, y in STONES_SHEET]), heightMax=0.008, group="brook",
+                       stonesSheet=[[x, y] for x, y in STONES_SHEET],
+                       note="five smooth stones (1 Sam 17:40) in the pool; constant UV = desert.stoneUV"))
     return f, pieces
 
 
@@ -1234,7 +1535,7 @@ def stage_band(sheetx):
 
 def footprint(pc):
     """3D ground footprint of a raised piece, in sheet coords (x, ys = -z)."""
-    if pc.get("mapping") != "front": return pc["geom"]
+    if pc.get("mapping") not in ("front", "flow"): return pc["geom"]
     x0, _, x1, _ = pc["sil3d"].bounds
     d = pc["depth"]
     if pc["kind"] == "banner":
@@ -1251,14 +1552,22 @@ def heightfield(pieces, X, Dd):
     for k, pc in enumerate(pieces):
         if pc.get("mapping") != "front" or pc["kind"] == "banner": continue
         d = pc["depth"]
-        if pc["kind"] == "tent":
+        if pc["kind"] == "ledge":                       # each block: its own outline and depth band, steep walls
+            h = np.zeros_like(H)
+            for b in pc["blocks"]:
+                bp = Polygon(b["ring"]); bt = top_of(bp, 40)
+                topx = np.interp(xx, bt[0], bt[1], left=0, right=0)
+                e = np.minimum(dd - b["front"], b["back"] - dd)
+                h = np.maximum(h, topx * np.clip(e / max(0.004, b["bevel"]), 0, 1) ** 0.5)
+        elif pc["kind"] == "tent":
             t = pc["tent"]; cx, w = t["centreX"], t["width"]
             a = np.clip(1 - np.abs(xx - cx) / (w / 2), 0, 1)
             inside = (np.abs(xx - cx) <= w / 2) & (dd >= d["front"]) & (dd <= d["back"])
             h = np.where(inside, t["baseY"] - t["skirt"] + t["skirt"] + t["height"] * a, 0)
         else:
-            topx = np.interp(xx, pc["top"][0], pc["top"][1], left=0, right=0)
-            if pc["kind"] == "rock":
+            tp = pc["top"] if pc.get("top") else top_of(pc["sil3d"], 40)
+            topx = np.interp(xx, tp[0], tp[1], left=0, right=0)
+            if pc["kind"] in ("rock", "army", "grass"):
                 e = np.minimum(dd - d["front"], d["back"] - dd)
                 prof = np.clip(e / 0.012, 0, 1) ** 0.5
             else:
@@ -1436,7 +1745,7 @@ def render_sheet(davS, golS, desert, design, name, colours, annotate=False, stag
         body.append(f'<path d="{path_d(pb, SHEET_T)}" fill="none" stroke="{Gg}" stroke-width="2"/>')
         body.append(text(ART[0] + 500, ART[1] - 6, "far panorama drawing (FRONT, scale 2.5, sheetY 1.000) - stands 3D at z -0.98...-1.475", 15, fill=Gg))
         for pc in pieces:
-            if pc["kind"] in ("tent", "banner") or pc["id"] in ("hillIsrael", "hillPhil", "duneFar"): continue
+            if pc["kind"] in ("tent", "banner", "army", "grass", "fall") or pc["id"] in ("hillIsrael", "hillPhil", "mountains"): continue
             b = pc["geom"].bounds; X, Y = SHEET_T((b[0] + b[2]) / 2, b[1])
             if pc["group"] == "brook": X, Y = SHEET_T(b[2] + 0.075, (b[1] + b[3]) / 2 - (0.03 if pc["kind"] == "stones" else -0.05))
             lab = f'{pc["id"]} h{pc["heightMax"]:.2f}' + (f' z{-pc["depth"]["front"]:+.2f}..{-pc["depth"]["back"]:+.2f}' if pc.get("mapping") == "front" else "")
@@ -1493,7 +1802,7 @@ def render_palette():
     rows = [(c, r, v) for c in PALETTE for r, v in PALETTE[c].items()]
     W = 1640; rowh = 50; per = (len(rows) + 2) // 3; Hh = 110 + rowh * per
     body = [text(40, 56, "示范调色板 Demo palette — 每个区域一种蜡笔色（都通过 App 的去线规则）", 28, "start", weight="bold")]
-    who = {"david": "大卫", "goliath": "歌利亚", "desert": "沙漠"}
+    who = {"david": "大卫", "goliath": "歌利亚", "desert": "以拉谷"}
     for i, (c, r, (hx, zh, en)) in enumerate(rows):
         col, rr = i // per, i % per
         x = 40 + col * 540; y = 86 + rr * rowh
@@ -1503,8 +1812,9 @@ def render_palette():
 
 
 # ---------------------------------------------------------------------------------------------- ground + AR mock (§12)
-GROUND = {"sand": "#E3C38C", "rippleWavelength": 0.020, "rippleWarpAmp": 0.45, "rippleWarpPeriod": 0.23,
-          "rippleNoiseAmp": 0.25, "noisePeriod": 0.12, "rippleContrast": 0.04, "patchPeriod": 0.30, "patchContrast": 0.05,
+GROUND = {"stone": "#E9DDBF", "grass": "#9CC46A", "finePeriod": 0.05, "fineContrast": 0.03, "patchPeriod": 0.30,
+          "patchContrast": 0.06, "slabPeriod": 0.11, "slabJitter": 0.9, "seamWidth": [0.015, 0.07], "seamDark": 0.035,
+          "grassPeriod": 0.14, "grassEdge": [0.18, 0.55], "grassBreakup": 0.30, "grassAmt": 0.70, "grassTone": 0.08,
           "paperLo": 0.60, "paperHi": 0.86, "maskDilate": 0.008}
 WORK = os.environ.get("DG_WORK", "/tmp/dg_work")
 
@@ -1525,17 +1835,37 @@ def value_noise(x, y, seed):
     return (g(xi, yi) * (1 - fx) * (1 - fy) + g(xi + 1, yi) * fx * (1 - fy) + g(xi, yi + 1) * (1 - fx) * fy + g(xi + 1, yi + 1) * fx * fy)
 
 
-def sand_rgb(x, d):
-    """The ground sand of §12.4 (page units): ripples across the valley + low-frequency patches."""
+def voronoi_f1f2(x, y, seed, jitter):
+    """distances to the nearest and second-nearest jittered cell point (period-1 cells, 64 x 64 hashed lattice)"""
+    import numpy as np
+    lat = np.random.default_rng(seed).uniform(0, 1, (64, 64, 2)).astype(np.float32)
+    xi, yi = np.floor(x).astype(int), np.floor(y).astype(int)
+    f1 = np.full(x.shape, 9.0, np.float32); f2 = np.full(x.shape, 9.0, np.float32)
+    for dy in (-1, 0, 1):
+        for dx in (-1, 0, 1):
+            cx, cy = xi + dx, yi + dy
+            o = lat[cy % 64, cx % 64]
+            px = cx + 0.5 + jitter * (o[..., 0] - 0.5); py = cy + 0.5 + jitter * (o[..., 1] - 0.5)
+            dd = np.hypot(px - x, py - y)
+            f2 = np.where(dd < f1, f1, np.minimum(f2, dd)); f1 = np.minimum(f1, dd)
+    return f1, f2
+
+
+def ground_rgb(x, d):
+    """The valley ground of §14.4 (page units): warm cream limestone slabs with soft patches of grass."""
     import numpy as np
     G = GROUND
-    base = np.array([int(G["sand"][i:i + 2], 16) for i in (1, 3, 5)], np.float32)
-    n1 = value_noise(x / G["noisePeriod"], d / G["noisePeriod"], 11)
+    hexc = lambda h: np.array([int(h[i:i + 2], 16) for i in (1, 3, 5)], np.float32)
+    n1 = value_noise(x / G["finePeriod"], d / G["finePeriod"], 11)
     n2 = value_noise(x / G["patchPeriod"] + 7.3, d / G["patchPeriod"], 12)
-    ph = 2 * math.pi * (d / G["rippleWavelength"] + G["rippleWarpAmp"] * np.sin(2 * math.pi * x / G["rippleWarpPeriod"])
-                        + G["rippleNoiseAmp"] * n1)
-    k = 1 + G["rippleContrast"] * np.sin(ph) + G["patchContrast"] * n2
-    return np.clip(base[None, None, :] * k[..., None], 0, 255)
+    n3 = value_noise(x / G["grassPeriod"] + 3.1, d / G["grassPeriod"] + 1.7, 13)
+    f1, f2 = voronoi_f1f2(x / G["slabPeriod"], d / G["slabPeriod"], 14, G["slabJitter"])
+    lo, hi = G["seamWidth"]; t = np.clip((f2 - f1 - lo) / (hi - lo), 0, 1); seam = 1 - t * t * (3 - 2 * t)
+    stone = hexc(G["stone"])[None, None] * ((1 + G["patchContrast"] * n2 + G["fineContrast"] * n1) * (1 - G["seamDark"] * seam))[..., None]
+    lo, hi = G["grassEdge"]; t = np.clip((n3 + G["grassBreakup"] * n1 - lo) / (hi - lo), 0, 1)
+    g = (t * t * (3 - 2 * t) * G["grassAmt"])[..., None]
+    grass = hexc(G["grass"])[None, None] * (1 + G["grassTone"] * n1)[..., None]
+    return np.clip(stone * (1 - g) + grass * g, 0, 255)
 
 
 def erase_lines(rgb, markers=True):
@@ -1562,7 +1892,7 @@ def ground_mask(chars, pieces):
     dr.rectangle([ART[0], ART[1], ART[0] + ART[2] - 1, ART[1] + ART[3] - 1], fill=128)
     sand = [chars.buffer(GROUND["maskDilate"])]
     for pc in pieces:
-        if pc.get("mapping") == "front":
+        if pc.get("mapping") in ("front", "flow"):
             sand.append(pc["geom"].buffer(GROUND["maskDilate"]))
     sand = unary_union(sand).intersection(box(-0.5, 0, 0.5, ART_H))
     for p in polys(sand):
@@ -1585,7 +1915,7 @@ def render_ar_mock(pieces, mask, stage_pos, shots):
     Hp, Wp, _ = demo.shape
     er = erase_lines(demo)
     x, d = page_xd(Wp, Hp)
-    sand = sand_rgb(x, d)
+    sand = ground_rgb(x, d)
     M = np.asarray(mask)
     lo, hi = GROUND["paperLo"], GROUND["paperHi"]
     t = np.clip((er.min(2) / 255 - lo) / (hi - lo), 0, 1); paper = (t * t * (3 - 2 * t))[..., None]
@@ -1597,7 +1927,7 @@ def render_ar_mock(pieces, mask, stage_pos, shots):
         ground[st] = (201, 195, 182)
     Image.fromarray(ground.astype(np.uint8)).save(os.path.join(WORK, "ar_ground.png"))
     Image.fromarray(ground.astype(np.uint8)).resize((Wp // 2, Hp // 2), Image.LANCZOS).save(os.path.join(HERE, "ground-sand-demo.png"))
-    sandF = np.array([int(PALETTE["desert"]["sand"][0][i:i + 2], 16) for i in (1, 3, 5)], np.float32)
+    sandF = np.array([int(PALETTE["desert"]["rock"][0][i:i + 2], 16) for i in (1, 3, 5)], np.float32)
     Image.fromarray((er * (1 - paper) + sandF * paper).astype(np.uint8)).save(os.path.join(WORK, "ar_front.png"))
     Image.fromarray(er.astype(np.uint8)).save(os.path.join(WORK, "ar_chars.png"))
     STEP = 0.0025
@@ -1659,8 +1989,9 @@ def scan_sim():
 
 
 # ---------------------------------------------------------------------------------------------- main
-HEIGHT_CAP = {"hill": 0.40, "tent": 0.50, "banner": 0.53, "dune": 0.30, "duneFar": 0.20, "rock": 0.10, "shrub": 0.06,
-              "rockFR1": 0.06, "rockFR2": 0.06, "water": 0.004, "stones": 0.008}
+HEIGHT_CAP = {"mountain": 0.50, "hill": 0.40, "army": 0.46, "tent": 0.50, "banner": 0.53, "ledge": 0.26, "grass": 0.20,
+              "fall": 0.06, "rocksM": 0.10, "rocksMGrass": 0.06, "rockFR1": 0.06, "rockFR1Grass": 0.06, "rockFR2": 0.06,
+              "fallLedge": 0.10, "fallGrass": 0.10, "water": 0.004, "stones": 0.008}
 FRONT_ZONE_D = 0.30          # 3D footprints reaching closer than z = -0.30 stand beside / in front of the actors ...
 FRONT_ZONE_CAP = 0.06        # ... and stay this low
 GROUP_GAP = 0.012            # printed drawings with different UV mappings never share a texel
@@ -1670,6 +2001,8 @@ PLACE_MARGIN = 0.0305
 def main():
     report = {}; fails = []
     dav, darms, dfist = build_david(); davB, _, _ = build_david(back=True)
+    D["tunicHemY"] = round(david_warp_xy(0.030, D0["tunicHemY"])[1], 4)
+    D["beltY"] = (round(david_warp_xy(0.0, D0["beltY"][0])[1], 4), round(david_warp_xy(0.0, D0["beltY"][1])[1], 4))
     gol, garms, ggrip, glgrip = build_goliath(); golB, *_ = build_goliath(back=True)
     # sheet placement: David at the left margin, Goliath at the right margin
     dx0, _, dx1, _ = dav.silhouette().bounds; gx0, _, gx1, _ = gol.silhouette().bounds
@@ -1716,7 +2049,7 @@ def main():
         if not paper3d.contains(fp): fails.append(f"desert {pc['id']}: 3D footprint off the paper")
         cap = HEIGHT_CAP[pc["id"]] if pc["id"] in HEIGHT_CAP else HEIGHT_CAP[pc["kind"]]
         if pc["heightMax"] > cap + 1e-9: fails.append(f"desert {pc['id']}: height {pc['heightMax']} > cap {cap}")
-        if pc["group"] != "brook" and fp.bounds[1] < FRONT_ZONE_D and pc["heightMax"] > FRONT_ZONE_CAP + 1e-9:
+        if pc["group"] != "brook" and pc["id"] not in FRONT_ZONE_EXEMPT and fp.bounds[1] < FRONT_ZONE_D and pc["heightMax"] > FRONT_ZONE_CAP + 1e-9:
             fails.append(f"desert {pc['id']}: {pc['heightMax']} tall in front of / beside the actors (cap {FRONT_ZONE_CAP})")
         dchk[pc["id"]] = r
     groups = {}
@@ -1743,16 +2076,15 @@ def main():
 
     # ---- bones
     hd = {"david": 0.046, "goliath": 0.092}
-    cx_, cy_ = dfist
-    d_extra = {"slingCord1": ((cx_, cy_ - 0.008), (cx_, 0.110), "handR", 0, 0),
-               "slingCord2": ((cx_, 0.110), (cx_, 0.0855), "slingCord1", 0, 0),
-               "slingPouch": ((cx_, 0.0855), (cx_, 0.0685), "slingCord2", 0, 0),
-               "stone": ((cx_, 0.0780), (cx_, 0.0980), "root", 0.004, 0.004)}
+    dB0, dB, _ = david_rig()                      # sculpt skeleton (2026-10-27) and the new 6.5-head skeleton
+    cx_, stone_y = dB["stone"]["head"][0], dB["stone"]["head"][1]
     sc = G["shieldCentre"]
     g_extra = {"spear": (ggrip, (ggrip[0], 0.955), "handR", 0, 0),
                "shield": (tuple(sc), tuple(sc), "handL", 0.010, 0.060),
-               "helmet": ((0, 0.713), (0, 0.800), "head", 0, 0)}
-    dB = bones_for(D, darms, {-1: True, 1: False}, d_extra, hd["david"])
+               "helmet": ((0, 0.713), (0, 0.800), "head", 0, 0),
+               # 2026-12-05: the lower cloak hangs on this hinge (child of hips, at the back of the belt); the
+               # animation swings it back so the legs never cut through it (pipeline/dg_animate.py cloak_clear)
+               "cloak": ((0, 0.400), (0, 0.150), "hips", -0.075, -0.135)}
     gB = bones_for(G, garms, {-1: True, 1: True}, g_extra, hd["goliath"])
 
     def region_info(fig, char):
@@ -1777,42 +2109,55 @@ def main():
 
     common = ("height", "skullTop", "chin", "headHalfW", "eyeY", "browY", "noseY", "mouthY", "earY", "neckBase", "shoulder",
               "upperArm", "forearm", "hand", "chestY", "waistY", "hip", "crotch", "knee", "ankle", "footLen")
-    stone_sheet = [round(cx_ + D["sheetX"], 4), round(0.0780 + SHEET_Y, 4)]
+    stone_sheet = [round(cx_ + D["sheetX"], 4), round(stone_y + SHEET_Y, 4)]
     stone_uv = [round(stone_sheet[0] + 0.5, 4), round(stone_sheet[1] / ART_H, 4)]
     def piece_json(pc):
         out = {"id": pc["id"], "kind": pc["kind"], "region": pc["region"], "mapping": pc["mapping"], "group": pc["group"],
                "heightMax": pc["heightMax"], "bboxSheet": bbox(pc["geom"]), "footprintSheet": bbox(footprint(pc))}
         gp = polys(pc["geom"])
         out["geomSheet"] = coords_all(pc["geom"]) if len(gp) > 1 else [coords(pc["geom"])]
-        if pc["mapping"] == "front":
+        if pc["mapping"] in ("front", "flow"):
             out["frontUV"] = pc["frontUV"]
-            out["silhouette3D"] = ring(pc["sil3d"], 4, 0.0004)
+            out["silhouette3D"] = coords(pc["sil3d"]) if len(polys(pc["sil3d"])) > 1 else ring(pc["sil3d"], 4, 0.0004)
+            if len(polys(pc["sil3d"])) > 1: out["silhouettes3D"] = coords_all(pc["sil3d"], 4, 0.0004)
             if pc.get("top"): out["topProfile3D"] = [[round(x, 4), round(y, 4)] for x, y in zip(*pc["top"])][::2] if len(pc["top"][0]) > 6 else [[round(x, 4), round(y, 4)] for x, y in zip(*pc["top"])]
             d = pc["depth"]
             out["depthZ"] = {"front": round(-d["front"], 4), "crestFrom": round(-d["crestFrom"], 4), "crestTo": round(-d["crestTo"], 4),
                              "back": round(-d["back"], 4)}
-            out["parts3D"] = {k: ring(v, 4, 0.0004) for k, v in pc["parts"].items() if not v.is_empty}
-        for k in ("tent", "banner", "onHill", "camp", "note", "stonesSheet"):
+            out["parts3D"] = {k: coords(v) for k, v in pc["parts"].items() if not v.is_empty}
+        for k in ("tent", "banner", "army", "blocks", "tufts", "flowers", "fall", "onHill", "camp", "note", "stonesSheet"):
             if k in pc: out[k] = pc[k]
         return out
 
     desert_json = {
-        "contract": "CONTRACT §12 (desert boost 2026-10-27); supersedes §11.9 where they differ",
+        "contract": "CONTRACT §14 (Valley of Elah rebuild 2026-12-05: rocky grassy valley, waterfall and pool); §12 rules where §14 is silent",
+        "sceneVersion": 4,
         "uvRule": {"front": "u = x / scale + sheetX + 0.5, v = (y / scale + sheetY) / artHeightUnits, for a 3D vertex (x, y, z) "
                             "(x = page x, y = height); z is ignored. Characters are the case scale = 1 (character-local x).",
                    "pageTopDown": "u = x + 0.5, v = -z / artHeightUnits (ground pieces, §11.9)",
-                   "constant": "one UV for the whole piece", "none": "no texture (water film)"},
-        "layers": {"pano": "far panorama: duneFar, hillIsrael, hillPhil, tents, banners; one mapping scale 2.5, sheetX 0, sheetY 1.000; "
-                           "drawn at sheet x -0.236..0.236, ys 1.000..1.207; stands at z -0.98..-1.475 across x -0.59..0.59",
-                   "midground": "dune1 dune2 dune3 rockL1 rockL2 rockM1 rockM2 shrubL rockFR1 rockFR2; scale 1, sheetX 0, sheetY = "
-                                "its front foot (-zFront): each stands on its own drawing",
-                   "ground": "brook (hole in the ground, water film) and fiveStones (constant UV), top-down"},
-        "depthProfile": "front pieces: h(x, z) = top(x) * p(z); p rises with smoothstep from depthZ.front to depthZ.crestFrom, "
+                   "constant": "one UV for the whole piece", "none": "no texture (water film)",
+                   "flow": "waterfall strip: u 0..1 across the strip, v = distance along the flow x 10 (scrolling shader); no scan",
+                   "visible": "every front vertex samples the part of its OWN piece's drawing that stays visible on the print "
+                              "(desert.print order), inset 0.004"},
+        "layers": {"pano": "far panorama: mountains, hillIsrael, hillPhil, armyIsrael, armyPhil, tentPhil1-2, bannerIsrael(2), "
+                           "bannerPhil(2); one mapping scale 2.5, sheetX 0, sheetY 1.000; drawn at sheet x -0.236..0.236, ys 1.000..1.2; "
+                           "stands at z -0.98..-1.476 across x -0.59..0.59",
+                   "midground": "groups ledgeL1 ledgeL2 ledgeR rocksM rockFR1 rockFR2 (ledge = limestone blocks + boulders, "
+                                "<id>Grass = tufts + flowers); scale 1, sheetX 0, sheetY = the group's front foot: each group "
+                                "stands on its own drawing",
+                   "fall": "fallLedge + fallGrass + waterfall at the FRONT LEFT (x -0.556..-0.432, z -0.078..+0.03), drawn in the "
+                           "left column at scale 0.5 (sheetX 0.640, sheetY 0.365); exempt from the front-zone cap (stands left "
+                           "of David's stage band; the cameras see it from the right or behind David in S06)",
+                   "ground": "brook = the pool (hole in the ground, water film, limestone rim) and fiveStones (constant UV), top-down"},
+        "depthProfile": "ledges: every block of blocks[] is its outline extruded from front to back with a rounded bevel (dome: "
+                        "boulders bulge forward); grass: tufts[] blades are flat prisms at their own d, leaning back; "
+                        "mountains and hills: h(x, z) = top(x) * p(z); p rises with smoothstep from depthZ.front to depthZ.crestFrom, "
                         "stays 1 to crestTo, then falls as 1 - t^2 to back (back slope steeper than 35 deg: hidden from the "
                         "viewer). rocks: p = sqrt(clamp(min(z - back, front - z) / 0.012, 0, 1)). tents: A-frame, ridge along z, "
                         "gable at depthZ.front faces +Z. The front orthographic silhouette of the 3D equals silhouette3D.",
         "heightCap": HEIGHT_CAP, "frontZone": {"zBeyond": -FRONT_ZONE_D, "cap": FRONT_ZONE_CAP,
-                                               "rule": "a raised footprint reaching z > -0.30 stays <= 0.06 (actors stay visible)"},
+                                               "rule": "a raised footprint reaching z > -0.30 stays <= 0.06 (actors stay visible)",
+                                               "exempt": list(FRONT_ZONE_EXEMPT)},
         "stageBand": {"polygonsSheet": coords_all(stage, 3), "rule": "no desert geometry higher than 0.010 inside ANY part; every "
                       "acting.to position and walk path from timeline.json buffered by David 0.075 / Goliath 0.170",
                       "note": "all parts (QA T12): David's and Goliath's; polygonSheet (largest part only) is removed"},
@@ -1824,10 +2169,11 @@ def main():
                           "around every shape, decor lines at their width",
                   "shapes": [{"region": r, "piece": t, "rings": coords_all(g, 4, 0.0005)} for r, g, t in desert.shapes],
                   "decor": [{"widthPx": round(w * PX, 1), "points": [[round(x, 4), round(y, 4)] for x, y in l.coords]} for l, w, _ in desert.decor]},
-        "ground": {"rule": "§12.4", "maskPng": "docs/david-goliath/design/ground-mask.png", "maskValues": {"0": "sand", "128": "scan colour where painted, else sand", "255": "hole: render nothing (real paper shows: the brook)"},
+        "ground": {"rule": "§14.4 (limestone and grass; replaces the sand of §12.4)", "maskPng": "docs/david-goliath/design/ground-mask.png",
+                   "maskValues": {"0": "ground (stone + grass)", "128": "scan colour where painted, else ground", "255": "hole: render nothing (real paper shows: the pool)"},
                    "maskFrame": "page pixels 1240 x 1754 (= design.json sheet.page), whole sheet; outside the art rect only 0 or 255",
-                   "params": GROUND, "demo": "docs/david-goliath/design/ground-sand-demo.png (half size)"},
-        "budget": {"maxTris": 20000, "note": "raised from 15,000: the set is 3-4x larger; hills ~3,000 each, midground dunes ~1,500, rocks ~150, tents ~120"},
+                   "params": GROUND, "demo": "docs/david-goliath/design/ground-sand-demo.png (half size; historic file name)"},
+        "budget": {"maxTris": 15000, "note": "2026-12-05 rebuild: back to 15,000 (bevelled blocks and low hills are cheaper than the dunes)"},
         "camera": "phone eye about (-0.08, 0.95, +1.15) looking at (-0.08, 0.05, -0.50), 55 deg vertical FOV (DGPreview phone view)",
     }
     design = {
@@ -1858,7 +2204,14 @@ def main():
                                 "tunicHem": [-0.022, 0.0235], "upperArm": 0.014, "forearm": 0.012, "thigh": 0.022, "calf": [-0.0095, 0.0060],
                                 "foot": [-0.010, 0.034], "hairBackZ": -0.0275, "bag": [0.000, 0.016]},
                       "bonesLocal": dB, "bonesSheet": sheet_bones(dB, D["sheetX"]),
-                      "props": {"sling": {"cordLength": round(cy_ - 0.008 - 0.0855, 4), "cordBandWidth": [0.004, 0.0136], "pouch": [0.024, 0.018, 0.010],
+                      "sculpt": {"note": "2026-12-05: the meshes (pipeline/dg_build.py) and the 2D figure are sculpted on "
+                                         "this 2026-10-27 skeleton (5.55 heads) and retargeted to bonesLocal by linear blend "
+                                         "skinning: per bone p' = newHead + R1 diag(newLen/oldLen, perp[0], perp[1]) R0^T (p - oldHead), "
+                                         "frame = (bone axis a, a x z', z' = depth axis made perpendicular; y axis when a ~ z)",
+                                 "bonesLocal": dB0, "perp": {k: [round(a, 4), round(b, 4)] for k, (a, b) in RETARGET_PERP.items()},
+                                 "proportions": flat_props(D0, common) | {"tunicHemY": D0["tunicHemY"], "beltY": list(D0["beltY"])},
+                                 "headScale": round(HEAD_K, 4)},
+                      "props": {"sling": {"cordLength": round(dB["slingCord1"]["head"][1] - dB["slingPouch"]["head"][1], 4), "cordBandWidth": [0.004, 0.0136], "pouch": [0.024, 0.018, 0.010],
                                           "note": "two cords as one colourable band, from the bottom of the right fist; pouch below"},
                                 "stone": {"diameter": 0.011, "restCentre": stone_sheet + [0.004], "note": "smooth stone in the pouch (17:40)"},
                                 "bag": {"size": [0.026, 0.024, 0.016], "centreLocal": [0.030, 0.153, 0.016], "strap": "right shoulder -> front of left hip, 0.0048 wide", "follows": "hips"}},
@@ -1877,7 +2230,10 @@ def main():
                                              "centreSheet": [round(sc[0] + G["sheetX"], 4), round(sc[1] + SHEET_Y, 4), 0.035],
                                              "note": "round bronze shield on the left fist/forearm, face toward +Z; fist hidden behind it"},
                                   "helmet": {"dome": [0.096, 0.055], "rimBand": 0.0105, "neckGuard": "flares to x ±0.053 down to y 0.680",
-                                             "crest": "transverse fan, 0.104 wide, 0.037 tall", "noFaceGuard": True}},
+                                             "cheekGuards": "x ±0.029..0.048, y 0.670..0.716", "noFaceGuard": True,
+                                             "crest": "front-to-back fan along the centre line (2026-12-05), 0.036 thick, top 0.800"},
+                                  "cloak": {"from": "shoulders", "hemY": 0.150, "follows": "chest, spine, hips (rigid-ish)",
+                                            "note": "long rough wool cloak at the back, front edges visible beside the torso and legs"}},
                         "regions": region_info(golS, "goliath"), "defaultExpression": "grumpy"},
         },
         "palette": {c: {r: v[0] for r, v in PALETTE[c].items()} for c in PALETTE},
@@ -1902,9 +2258,9 @@ def main():
 
     # ---- pictures
     render_turnaround("turnaround-david", dav, side_david(), davB, "david", "大卫 David",
-                      f"写实比例卡通 · {D['headsTall']} 头身 · 高 0.30 · 箱体建模 + 细分 · 四指 + 拇指", 2600, 0.0022)
+                      f"手游品质卡通 · {D['headsTall']} 头身（头高 = 身高 / 6.5）· 高 0.30 · 侧分黑发 · C 款凉鞋", 2600, 0.0022)
     render_turnaround("turnaround-goliath", gol, side_goliath(), golB, "goliath", "歌利亚 Goliath",
-                      f"写实比例卡通 · {G['headsTall']} 头身 · 高 0.80（含盔缨）· 鳞甲、护胫、铜盔、圆盾、长枪", 1000, 0.0055)
+                      f"手游品质卡通 · {G['headsTall']} 头身 · 高 0.80（含盔缨）· 皮甲、斗篷、铁盔纵向盔缨、护胫、圆盾、长枪", 1000, 0.0055)
     render_lineup(davS, golS)
     render_palette()
     render_sheet(davS, golS, desert, design, "sheet-mock-lineart", colours=False)

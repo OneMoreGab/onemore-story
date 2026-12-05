@@ -8,16 +8,21 @@ using System;
 
 namespace DoodLive.DavidGoliath
 {
-    public static class DGFxPaint
+    public static partial class DGFxPaint
     {
-        public const int Size = 1024;
+        public const int Size = 1024;     // atlas width (px)
+        public const int Height = 1792;   // atlas height: rows 0..1023 crayon cells (all stories), 1024..1791 cartoon cells (DGFxPaintToon.cs)
 
         // Cell ids. Rects are {x, y, w, h} in pixels, origin bottom-left (Texture2D.SetPixels order).
         public const int SoftDot = 0, Dust = 1, Star = 2, Sparkle = 3,
                          Ring = 4, ConfettiRect = 5, ConfettiDot = 6, Streak = 7,
                          Ribbon = 8, Pebble = 9, GlowDisc = 10, Puff = 11,
                          Lion = 12, Bear = 13, Bubble = 14;
-        public const int CellCount = 15;
+        // 2026-12-05 soft-cartoon cells (design sheet 特效设计-12种): painted in DGFxPaintToon.cs
+        public const int BubbleGold = 15, MemoryPic = 16, Cloud = 17, Burst = 18, SoftRing = 19, Beam = 20,
+                         Foam = 21, StarToon = 22, Bird = 23, BirdFlap = 24, Drop = 25, GoldBall = 26,
+                         PebbleSoft = 27, PaperRect = 28, PaperCurl = 29, Swirl = 30;
+        public const int CellCount = 31;
 
         public static readonly int[][] Cells =
         {
@@ -25,6 +30,13 @@ namespace DoodLive.DavidGoliath
             new[] {   0, 512, 256, 256 }, new[] { 256, 512, 256, 256 }, new[] { 512, 512, 256, 256 }, new[] { 768, 512, 256, 256 },
             new[] {   0, 256, 256, 256 }, new[] { 256, 256, 256, 256 }, new[] { 512, 256, 256, 256 }, new[] { 768, 256, 256, 256 },
             new[] {   0,   0, 256, 256 }, new[] { 256,   0, 256, 256 }, new[] { 512,   0, 512, 256 },
+            // cartoon rows
+            new[] {   0, 1024, 512, 256 }, new[] { 512, 1024, 512, 256 },                                   // BubbleGold, MemoryPic
+            new[] {   0, 1280, 256, 256 }, new[] { 256, 1280, 256, 256 }, new[] { 512, 1280, 256, 256 }, new[] { 768, 1280, 256, 256 },   // Cloud Burst SoftRing Beam
+            new[] {   0, 1536, 256, 256 },                                                                  // Foam
+            new[] { 256, 1664, 128, 128 }, new[] { 384, 1664, 128, 128 }, new[] { 256, 1536, 128, 128 }, new[] { 384, 1536, 128, 128 },   // StarToon Bird BirdFlap Drop
+            new[] { 512, 1664, 128, 128 }, new[] { 640, 1664, 128, 128 }, new[] { 512, 1536, 128, 128 }, new[] { 640, 1536, 128, 128 },   // GoldBall PebbleSoft PaperRect PaperCurl
+            new[] { 768, 1536, 256, 256 },                                                                  // Swirl
         };
 
         // Paper & Crayon palette (DESIGN-DIRECTION / DesignTokens), sRGB 0..1.
@@ -36,7 +48,7 @@ namespace DoodLive.DavidGoliath
         /// <summary>RGBA, straight (not premultiplied) alpha, sRGB, row-major from the bottom row up.</summary>
         public static float[] Build()
         {
-            var px = new float[Size * Size * 4];
+            var px = new float[Size * Height * 4];
             for (int id = 0; id < CellCount; id++) PaintCell(px, id);
             return px;
         }
@@ -227,6 +239,7 @@ namespace DoodLive.DavidGoliath
                 }
                 case Lion: PaintLion(px, i, x, y, g, aa); break;
                 case Bear: PaintBear(px, i, x, y, g, aa); break;
+                default: PaintToon(px, i, id, x, y, aa, gx, gy); break;
             }
         }
 

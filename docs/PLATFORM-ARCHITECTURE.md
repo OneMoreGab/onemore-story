@@ -1,6 +1,6 @@
 # Platform architecture — one Unity app, many stores
 
-Status: **v2, 2026-11-22** — reviewed by the owner (Chinese review page in Hours: `30-项目/doodlive-跨平台架构/`) and
+Status: **v2, 2026-11-22** — reviewed by the owner (Chinese review page in Hours: `30-项目/onestoryalive-跨平台架构/`) and
 partly built. v1 was the 2026-11-14 proposal. Owner of this file: platform architect role.
 
 ### What changed in v2 (2026-11-22)

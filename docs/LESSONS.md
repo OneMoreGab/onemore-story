@@ -662,3 +662,31 @@ Mark how sure we are: **confirmed** (reproduced/fixed here) or **suspected** (li
   measured with the old code are dropped.
 - **Prevention:** a fix measured in one orientation is tested in all four before it ships (iPad: portrait, both
   landscapes, upside down).
+
+## 2026-12-05 — L69 · Dark costume colours erased as ink; pale rims after line erase (David & Goliath redesign)
+- **Symptom:** the new Goliath sheet wanted black iron, near-black leather and dark hair; in the line-erased texture
+  those regions came out patchy or skin-coloured, and open hems or gaps printed beside a dark region left pale rims
+  on the model. Two sash ends drawn close together merged with their outlines into a black block wider than 7 px,
+  which the eraser keeps.
+- **Cause:** `PageWarp.EraseLines` / `IsInk` treats dark low-saturation pixels as ink (L8, L54). A gap between two
+  outlines is filled from the brightest neighbour, which is the paper.
+- **Fix:** demo palette in mid tones only (helmet and greaves steel grey `#AEB3B8`, leather `#8B5A35`, cloak
+  `#8E7558`, David's hair `#4A2A14` = the darkest brown that survives); hair, sandals, crest, beard and face skin each
+  one flat region; sash ends drawn apart.
+- **Prevention:** when a design sheet is dark, translate it to mid tones before modelling and run
+  `tools/audit/linefree.py` on the demo colouring before calling a character done.
+
+## 2026-12-05 — L70 · Set faces inside out only in Unity; erased lines on small parts; preview baked face textures
+- **Symptom:** boulders of the new valley set rendered hollow in Unity but looked right in Blender. A thin banner
+  pole printed over a soldier's head turned the head the wrong colour. After `DGPreview.Render` the materials
+  `dg_david.mat` / `dg_goliath.mat` kept the last face texture, and the other 20 stories at the scene origin filled
+  the preview.
+- **Cause:** Blender draws both sides by default, so flipped normals are invisible there. The line eraser fills a
+  small part's colour from its neighbour when a line crosses it, and flat tops sample next to the erased outline.
+  The preview writes runtime textures into the shared materials.
+- **Fix:** recalculated normals outward in `dg_desert.py`; sample colours further inside each print region; no lines
+  over small parts. `DGPreview.RenderFx` restores the materials before quitting and hides the other stories
+  (`Render` still needs the same restore).
+- **Prevention:** check every new set in a Unity preview with back-face culling, not only in Blender; after any
+  editor preview, `git diff --stat unity/Assets/**/*.mat` must be empty. `dg_animate.py` only prints lines that
+  start with `DG_`: prefix debug prints or they vanish.

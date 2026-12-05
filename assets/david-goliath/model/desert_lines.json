@@ -1,79 +1,108 @@
 {
  "generatedBy": "pipeline/dg_desert.py",
- "contract": "CONTRACT \u00a712",
+ "contract": "CONTRACT \u00a714 (Valley of Elah, 2026-12-05)",
  "units": "art-width units. Front pieces: 3D (x, h, z); sheet = (x / scale + sheetX, h / scale + sheetY). Ground pieces: sheet (x, ys), 3D (x, h, -ys).",
  "uv": {
   "rule": {
    "front": "u = x / scale + sheetX + 0.5, v = (y / scale + sheetY) / artHeightUnits, for a 3D vertex (x, y, z) (x = page x, y = height); z is ignored. Characters are the case scale = 1 (character-local x).",
    "pageTopDown": "u = x + 0.5, v = -z / artHeightUnits (ground pieces, \u00a711.9)",
    "constant": "one UV for the whole piece",
-   "none": "no texture (water film)"
+   "none": "no texture (water film)",
+   "flow": "waterfall strip: u 0..1 across the strip, v = distance along the flow x 10 (scrolling shader); no scan",
+   "visible": "every front vertex samples the part of its OWN piece's drawing that stays visible on the print (desert.print order), inset 0.004"
   },
   "inset": 0.004,
-  "sandBankUV": [
-   0.10725000000000007,
-   0.3345558272208639
+  "rimUV": [
+   0.08120000000000005,
+   0.4987775061124694
   ],
-  "sandBankSheet": [
-   -0.3927,
-   0.4105
+  "rimSheet": [
+   -0.4188,
+   0.612
   ],
-  "sandBankClearance": 0.0355,
+  "rimClearance": 0.0436,
   "poleUV": [
    0.33999999999999997,
    0.40749796251018744
   ],
   "stoneUV": [
-   0.043,
-   0.0758
+   0.046,
+   0.0743
   ]
  },
+ "nodes": {
+  "waterfall": "flow-UV strip, material dg_waterfall",
+  "waterfallFoam": "empty at the foot of the fall (scale = DGFx size): DGFx.Play('waterfall_foam', it)",
+  "brook": "pool water film (dg_water)",
+  "poolRim": "child of brook",
+  "poolBoulders": "child of brook"
+ },
  "tris": {
-  "bannerIsrael_cloth": 300,
+  "armyIsrael": 836,
+  "armyIsrael_relief": 448,
+  "armyIsrael_spears": 96,
+  "armyPhil": 740,
+  "armyPhil_relief": 392,
+  "armyPhil_spears": 84,
+  "bannerIsrael2_cloth": 188,
+  "bannerIsrael2_pole": 18,
+  "bannerIsrael_cloth": 188,
   "bannerIsrael_pole": 18,
-  "bannerPhil_cloth": 296,
+  "bannerPhil2_cloth": 188,
+  "bannerPhil2_pole": 18,
+  "bannerPhil_cloth": 188,
   "bannerPhil_pole": 18,
-  "brook": 227,
-  "brookBank": 522,
-  "dune1": 1484,
-  "dune2": 2698,
-  "dune3": 1890,
-  "duneFar": 1044,
-  "hillIsrael": 4368,
-  "hillPhil": 4760,
-  "rockFR1": 144,
-  "rockFR2": 108,
-  "rockL1": 216,
-  "rockL2": 108,
-  "rockM1": 180,
-  "rockM2": 108,
-  "shrubL": 276,
+  "brook": 278,
+  "fallGrass": 416,
+  "fallLedge": 284,
+  "hillIsrael": 1392,
+  "hillPhil": 1536,
+  "ledgeL1": 712,
+  "ledgeL1Grass": 498,
+  "ledgeL2": 880,
+  "ledgeL2Grass": 380,
+  "ledgeR": 738,
+  "ledgeRGrass": 324,
+  "mountains": 936,
+  "poolBoulders": 100,
+  "poolRim": 468,
+  "rockFR1": 152,
+  "rockFR1Grass": 112,
+  "rockFR2": 102,
+  "rocksM": 366,
+  "rocksMGrass": 122,
   "stone1": 100,
   "stone2": 100,
   "stone3": 100,
   "stone4": 100,
   "stone5": 100,
-  "tentIsrael1": 46,
-  "tentIsrael2": 46,
-  "tentIsrael3": 46,
   "tentPhil1": 46,
   "tentPhil2": 46,
-  "tentPhil3": 46
+  "waterfall": 80
  },
- "trisTotal": 19541,
+ "trisTotal": 13888,
+ "trisByGroup": {
+  "pano": 7376,
+  "fall": 780,
+  "ledgeL1": 1210,
+  "ledgeL2": 1260,
+  "ledgeR": 1062,
+  "rocksM": 488,
+  "rockFR1": 264,
+  "rockFR2": 102,
+  "brook": 278
+ },
  "pieces": {
-  "duneFar": {
-   "kind": "dune",
-   "brinkX": -0.0202,
-   "brinkH": 0.19,
-   "slipFace": "-x (wind from +X)",
+  "mountains": {
+   "kind": "mountain",
    "mapping": "front",
    "frontUV": {
     "scale": 2.5,
     "sheetX": 0.0,
     "sheetY": 1.0
    },
-   "region": "sand"
+   "region": "mountain",
+   "group": "pano"
   },
   "hillIsrael": {
    "kind": "hill",
@@ -83,7 +112,8 @@
     "sheetX": 0.0,
     "sheetY": 1.0
    },
-   "region": "hillIsrael"
+   "region": "hillIsrael",
+   "group": "pano"
   },
   "hillPhil": {
    "kind": "hill",
@@ -93,346 +123,155 @@
     "sheetX": 0.0,
     "sheetY": 1.0
    },
-   "region": "hillPhil"
+   "region": "hillPhil",
+   "group": "pano"
   },
-  "tentIsrael1": {
-   "kind": "tent",
-   "gableSheet": [
-    [
-     -0.194,
-     1.1064
-    ],
-    [
-     -0.194,
-     1.1112
-    ],
-    [
-     -0.1837,
-     1.1278
-    ],
-    [
-     -0.172,
-     1.1492
-    ],
-    [
-     -0.1603,
-     1.1278
-    ],
-    [
-     -0.15,
-     1.1112
-    ],
-    [
-     -0.15,
-     1.1064
-    ]
-   ],
-   "doorSheet": [
-    [
-     -0.1808,
-     1.1112
-    ],
-    [
-     -0.1632,
-     1.1112
-    ],
-    [
-     -0.172,
-     1.132
-    ]
-   ],
-   "skirtBottom3D": 0.2659,
+  "armyIsrael": {
+   "kind": "army",
+   "soldiers": 8,
+   "spears": 8,
    "mapping": "front",
    "frontUV": {
     "scale": 2.5,
     "sheetX": 0.0,
     "sheetY": 1.0
    },
-   "region": "tentIsrael"
+   "region": "armyIsrael",
+   "group": "pano"
   },
-  "tentIsrael2": {
-   "kind": "tent",
-   "gableSheet": [
-    [
-     -0.148,
-     1.117
-    ],
-    [
-     -0.148,
-     1.1218
-    ],
-    [
-     -0.1377,
-     1.1384
-    ],
-    [
-     -0.126,
-     1.1598
-    ],
-    [
-     -0.1143,
-     1.1384
-    ],
-    [
-     -0.104,
-     1.1218
-    ],
-    [
-     -0.104,
-     1.117
-    ]
-   ],
-   "doorSheet": [
-    [
-     -0.1348,
-     1.1218
-    ],
-    [
-     -0.1172,
-     1.1218
-    ],
-    [
-     -0.126,
-     1.1426
-    ]
-   ],
-   "skirtBottom3D": 0.2924,
+  "armyPhil": {
+   "kind": "army",
+   "soldiers": 7,
+   "spears": 7,
    "mapping": "front",
    "frontUV": {
     "scale": 2.5,
     "sheetX": 0.0,
     "sheetY": 1.0
    },
-   "region": "tentIsrael"
-  },
-  "tentIsrael3": {
-   "kind": "tent",
-   "gableSheet": [
-    [
-     -0.102,
-     1.1082
-    ],
-    [
-     -0.102,
-     1.113
-    ],
-    [
-     -0.0917,
-     1.1296
-    ],
-    [
-     -0.08,
-     1.151
-    ],
-    [
-     -0.0683,
-     1.1296
-    ],
-    [
-     -0.058,
-     1.113
-    ],
-    [
-     -0.058,
-     1.1082
-    ]
-   ],
-   "doorSheet": [
-    [
-     -0.0888,
-     1.113
-    ],
-    [
-     -0.0712,
-     1.113
-    ],
-    [
-     -0.08,
-     1.1338
-    ]
-   ],
-   "skirtBottom3D": 0.2705,
-   "mapping": "front",
-   "frontUV": {
-    "scale": 2.5,
-    "sheetX": 0.0,
-    "sheetY": 1.0
-   },
-   "region": "tentIsrael"
+   "region": "armyPhil",
+   "group": "pano"
   },
   "tentPhil1": {
    "kind": "tent",
    "gableSheet": [
     [
-     0.032,
-     1.1327
+     0.16,
+     1.1185
     ],
     [
-     0.032,
-     1.1375
+     0.16,
+     1.1241
     ],
     [
-     0.0423,
-     1.1541
+     0.1683,
+     1.1417
     ],
     [
-     0.054,
-     1.1755
+     0.178,
+     1.1641
     ],
     [
-     0.0657,
-     1.1541
+     0.1877,
+     1.1417
     ],
     [
-     0.076,
-     1.1375
+     0.196,
+     1.1241
     ],
     [
-     0.076,
-     1.1327
+     0.196,
+     1.1185
     ]
    ],
    "doorSheet": [
     [
-     0.0452,
-     1.1375
+     0.17,
+     1.1241
     ],
     [
-     0.0628,
-     1.1375
+     0.186,
+     1.1241
     ],
     [
-     0.054,
-     1.1583
+     0.178,
+     1.1449
     ]
    ],
-   "skirtBottom3D": 0.3318,
+   "skirtBottom3D": 0.2963,
    "mapping": "front",
    "frontUV": {
     "scale": 2.5,
     "sheetX": 0.0,
     "sheetY": 1.0
    },
-   "region": "tentPhil"
+   "region": "tentPhil",
+   "group": "pano"
   },
   "tentPhil2": {
    "kind": "tent",
    "gableSheet": [
     [
-     0.08,
-     1.1477
+     0.184,
+     1.1159
     ],
     [
-     0.08,
-     1.1525
+     0.184,
+     1.1215
     ],
     [
-     0.0903,
-     1.1691
+     0.1923,
+     1.1391
     ],
     [
-     0.102,
-     1.1905
+     0.202,
+     1.1615
     ],
     [
-     0.1137,
-     1.1691
+     0.2117,
+     1.1391
     ],
     [
-     0.124,
-     1.1525
+     0.22,
+     1.1215
     ],
     [
-     0.124,
-     1.1477
+     0.22,
+     1.1159
     ]
    ],
    "doorSheet": [
     [
-     0.0932,
-     1.1525
+     0.194,
+     1.1215
     ],
     [
-     0.1108,
-     1.1525
+     0.21,
+     1.1215
     ],
     [
-     0.102,
-     1.1733
+     0.202,
+     1.1423
     ]
    ],
-   "skirtBottom3D": 0.3693,
+   "skirtBottom3D": 0.2844,
    "mapping": "front",
    "frontUV": {
     "scale": 2.5,
     "sheetX": 0.0,
     "sheetY": 1.0
    },
-   "region": "tentPhil"
-  },
-  "tentPhil3": {
-   "kind": "tent",
-   "gableSheet": [
-    [
-     0.136,
-     1.1412
-    ],
-    [
-     0.136,
-     1.146
-    ],
-    [
-     0.1463,
-     1.1626
-    ],
-    [
-     0.158,
-     1.184
-    ],
-    [
-     0.1697,
-     1.1626
-    ],
-    [
-     0.18,
-     1.146
-    ],
-    [
-     0.18,
-     1.1412
-    ]
-   ],
-   "doorSheet": [
-    [
-     0.1492,
-     1.146
-    ],
-    [
-     0.1668,
-     1.146
-    ],
-    [
-     0.158,
-     1.1668
-    ]
-   ],
-   "skirtBottom3D": 0.353,
-   "mapping": "front",
-   "frontUV": {
-    "scale": 2.5,
-    "sheetX": 0.0,
-    "sheetY": 1.0
-   },
-   "region": "tentPhil"
+   "region": "tentPhil",
+   "group": "pano"
   },
   "bannerIsrael": {
    "kind": "banner",
    "poleBase3D": [
-    -0.148,
-    0.2842,
-    -1.36
+    -0.54,
+    0.2298,
+    -1.345
    ],
-   "poleTop": 0.4302,
+   "poleTop": 0.4258,
    "clothSide": "+x",
    "mapping": "front",
    "frontUV": {
@@ -440,16 +279,35 @@
     "sheetX": 0.0,
     "sheetY": 1.0
    },
-   "region": "flagIsrael"
+   "region": "flagIsrael",
+   "group": "pano"
+  },
+  "bannerIsrael2": {
+   "kind": "banner",
+   "poleBase3D": [
+    -0.351,
+    0.2624,
+    -1.345
+   ],
+   "poleTop": 0.4584,
+   "clothSide": "+x",
+   "mapping": "front",
+   "frontUV": {
+    "scale": 2.5,
+    "sheetX": 0.0,
+    "sheetY": 1.0
+   },
+   "region": "flagIsrael",
+   "group": "pano"
   },
   "bannerPhil": {
    "kind": "banner",
    "poleBase3D": [
-    0.08,
-    0.3438,
-    -1.36
+    0.075,
+    0.2204,
+    -1.345
    ],
-   "poleTop": 0.4898,
+   "poleTop": 0.4164,
    "clothSide": "-x",
    "mapping": "front",
    "frontUV": {
@@ -457,295 +315,338 @@
     "sheetX": 0.0,
     "sheetY": 1.0
    },
-   "region": "flagPhil"
+   "region": "flagPhil",
+   "group": "pano"
   },
-  "dune1": {
-   "kind": "dune",
-   "brinkX": -0.3966,
-   "brinkH": 0.1723,
-   "slipFace": "-x (wind from +X)",
+  "bannerPhil2": {
+   "kind": "banner",
+   "poleBase3D": [
+    0.395,
+    0.3069,
+    -1.345
+   ],
+   "poleTop": 0.5029,
+   "clothSide": "-x",
    "mapping": "front",
    "frontUV": {
-    "scale": 1.0,
+    "scale": 2.5,
     "sheetX": 0.0,
-    "sheetY": 0.37
+    "sheetY": 1.0
    },
-   "region": "sand"
+   "region": "flagPhil",
+   "group": "pano"
   },
-  "dune2": {
-   "kind": "dune",
-   "brinkX": -0.3958,
-   "brinkH": 0.2461,
-   "slipFace": "-x (wind from +X)",
+  "fallLedge": {
+   "kind": "ledge",
+   "blocks": 2,
+   "mapping": "front",
+   "frontUV": {
+    "scale": 0.5,
+    "sheetX": 0.64,
+    "sheetY": 0.365
+   },
+   "region": "rock",
+   "group": "fall"
+  },
+  "fallGrass": {
+   "kind": "grass",
+   "tufts": 3,
+   "flowers": 2,
+   "mapping": "front",
+   "frontUV": {
+    "scale": 0.5,
+    "sheetX": 0.64,
+    "sheetY": 0.365
+   },
+   "region": "grass",
+   "group": "fall"
+  },
+  "waterfall": {
+   "kind": "fall",
+   "uv": "flow: u 0..1 across, v = distance along the flow (art units) x 10, growing downstream; material dg_waterfall (scrolling streaks); the printed band is the child's guide only",
+   "foam3D": [
+    -0.46,
+    0.004,
+    0.028
+   ],
+   "foamScale": 0.3,
+   "lengthArt": 0.1237,
+   "mapping": "flow",
+   "frontUV": {
+    "scale": 0.5,
+    "sheetX": 0.64,
+    "sheetY": 0.365
+   },
+   "region": "water",
+   "group": "fall"
+  },
+  "ledgeL1": {
+   "kind": "ledge",
+   "blocks": 3,
    "mapping": "front",
    "frontUV": {
     "scale": 1.0,
     "sheetX": 0.0,
     "sheetY": 0.6
    },
-   "region": "sand"
+   "region": "rock",
+   "group": "ledgeL1"
   },
-  "dune3": {
-   "kind": "dune",
-   "brinkX": 0.3195,
-   "brinkH": 0.2397,
-   "slipFace": "-x (wind from +X)",
+  "ledgeL1Grass": {
+   "kind": "grass",
+   "tufts": 3,
+   "flowers": 2,
+   "mapping": "front",
+   "frontUV": {
+    "scale": 1.0,
+    "sheetX": 0.0,
+    "sheetY": 0.6
+   },
+   "region": "grass",
+   "group": "ledgeL1"
+  },
+  "ledgeL2": {
+   "kind": "ledge",
+   "blocks": 3,
+   "mapping": "front",
+   "frontUV": {
+    "scale": 1.0,
+    "sheetX": 0.0,
+    "sheetY": 0.8
+   },
+   "region": "rock",
+   "group": "ledgeL2"
+  },
+  "ledgeL2Grass": {
+   "kind": "grass",
+   "tufts": 2,
+   "flowers": 2,
+   "mapping": "front",
+   "frontUV": {
+    "scale": 1.0,
+    "sheetX": 0.0,
+    "sheetY": 0.8
+   },
+   "region": "grass",
+   "group": "ledgeL2"
+  },
+  "ledgeR": {
+   "kind": "ledge",
+   "blocks": 3,
    "mapping": "front",
    "frontUV": {
     "scale": 1.0,
     "sheetX": 0.0,
     "sheetY": 0.72
    },
-   "region": "sand"
+   "region": "rock",
+   "group": "ledgeR"
   },
-  "rockL1": {
-   "kind": "rock",
+  "ledgeRGrass": {
+   "kind": "grass",
+   "tufts": 2,
+   "flowers": 1,
    "mapping": "front",
    "frontUV": {
     "scale": 1.0,
     "sheetX": 0.0,
-    "sheetY": 0.935
+    "sheetY": 0.72
    },
-   "region": "rock"
+   "region": "grass",
+   "group": "ledgeR"
   },
-  "rockL2": {
-   "kind": "rock",
-   "mapping": "front",
-   "frontUV": {
-    "scale": 1.0,
-    "sheetX": 0.0,
-    "sheetY": 0.95
-   },
-   "region": "rock"
-  },
-  "rockM1": {
-   "kind": "rock",
+  "rocksM": {
+   "kind": "ledge",
+   "blocks": 2,
    "mapping": "front",
    "frontUV": {
     "scale": 1.0,
     "sheetX": 0.0,
     "sheetY": 0.74
    },
-   "region": "rock"
+   "region": "rock",
+   "group": "rocksM"
   },
-  "rockM2": {
-   "kind": "rock",
+  "rocksMGrass": {
+   "kind": "grass",
+   "tufts": 1,
+   "flowers": 0,
    "mapping": "front",
    "frontUV": {
     "scale": 1.0,
     "sheetX": 0.0,
-    "sheetY": 0.76
+    "sheetY": 0.74
    },
-   "region": "rock"
+   "region": "grass",
+   "group": "rocksM"
   },
   "rockFR1": {
-   "kind": "rock",
+   "kind": "ledge",
+   "blocks": 1,
    "mapping": "front",
    "frontUV": {
     "scale": 1.0,
     "sheetX": 0.0,
     "sheetY": 0.06
    },
-   "region": "rock"
+   "region": "rock",
+   "group": "rockFR1"
+  },
+  "rockFR1Grass": {
+   "kind": "grass",
+   "tufts": 1,
+   "flowers": 0,
+   "mapping": "front",
+   "frontUV": {
+    "scale": 1.0,
+    "sheetX": 0.0,
+    "sheetY": 0.06
+   },
+   "region": "grass",
+   "group": "rockFR1"
   },
   "rockFR2": {
-   "kind": "rock",
+   "kind": "ledge",
+   "blocks": 1,
    "mapping": "front",
    "frontUV": {
     "scale": 1.0,
     "sheetX": 0.0,
     "sheetY": 0.16
    },
-   "region": "rock"
-  },
-  "shrubL": {
-   "kind": "shrub",
-   "mapping": "front",
-   "frontUV": {
-    "scale": 1.0,
-    "sheetX": 0.0,
-    "sheetY": 0.94
-   },
-   "region": "bush"
+   "region": "rock",
+   "group": "rockFR2"
   },
   "brook": {
    "kind": "water",
    "footprintSheet": [
     [
-     -0.4322,
-     -0.012
+     -0.5,
+     -0.014
     ],
     [
-     -0.469,
-     -0.012
+     -0.501,
+     -0.0166
     ],
     [
-     -0.4676,
-     -0.0189
+     -0.501,
+     -0.0377
     ],
     [
-     -0.4541,
-     -0.0418
+     -0.497,
+     -0.065
     ],
     [
-     -0.4499,
-     -0.0524
+     -0.498,
+     -0.12
+    ],
+    [
+     -0.494,
+     -0.1516
+    ],
+    [
+     -0.4873,
+     -0.171
+    ],
+    [
+     -0.4808,
+     -0.1819
+    ],
+    [
+     -0.4726,
+     -0.1907
+    ],
+    [
+     -0.468,
+     -0.194
     ],
     [
      -0.457,
-     -0.0826
+     -0.1983
     ],
     [
-     -0.4569,
-     -0.092
+     -0.4445,
+     -0.2
     ],
     [
-     -0.455,
-     -0.1004
+     -0.4258,
+     -0.1995
     ],
     [
-     -0.4478,
-     -0.1171
+     -0.4131,
+     -0.1974
     ],
     [
-     -0.4194,
-     -0.1678
+     -0.4012,
+     -0.1931
+    ],
+    [
+     -0.3913,
+     -0.1861
+    ],
+    [
+     -0.3793,
+     -0.1708
+    ],
+    [
+     -0.374,
+     -0.158
+    ],
+    [
+     -0.3713,
+     -0.1427
+    ],
+    [
+     -0.3713,
+     -0.1165
+    ],
+    [
+     -0.3744,
+     -0.0908
+    ],
+    [
+     -0.3809,
+     -0.0655
+    ],
+    [
+     -0.3876,
+     -0.0509
+    ],
+    [
+     -0.3961,
+     -0.0376
+    ],
+    [
+     -0.4063,
+     -0.0264
     ],
     [
      -0.412,
-     -0.19
+     -0.022
     ],
     [
-     -0.377,
-     -0.19
+     -0.4251,
+     -0.0156
     ],
     [
-     -0.3824,
-     -0.1694
+     -0.44,
+     -0.0119
     ],
     [
-     -0.3885,
-     -0.1535
+     -0.4716,
+     -0.0084
     ],
     [
-     -0.4178,
-     -0.101
+     -0.4885,
+     -0.0086
     ],
     [
-     -0.4226,
-     -0.0903
-    ],
-    [
-     -0.4227,
-     -0.0835
-    ],
-    [
-     -0.4167,
-     -0.0623
-    ],
-    [
-     -0.4162,
-     -0.0476
-    ],
-    [
-     -0.4211,
-     -0.032
-    ],
-    [
-     -0.4307,
-     -0.0144
+     -0.4953,
+     -0.0104
     ]
    ],
-   "banks": [
-    [
-     [
-      -0.469,
-      -0.012
-     ],
-     [
-      -0.4676,
-      -0.0189
-     ],
-     [
-      -0.4541,
-      -0.0418
-     ],
-     [
-      -0.4499,
-      -0.0524
-     ],
-     [
-      -0.457,
-      -0.0826
-     ],
-     [
-      -0.4569,
-      -0.092
-     ],
-     [
-      -0.455,
-      -0.1004
-     ],
-     [
-      -0.4478,
-      -0.1171
-     ],
-     [
-      -0.4194,
-      -0.1678
-     ],
-     [
-      -0.412,
-      -0.19
-     ]
-    ],
-    [
-     [
-      -0.377,
-      -0.19
-     ],
-     [
-      -0.3824,
-      -0.1694
-     ],
-     [
-      -0.3885,
-      -0.1535
-     ],
-     [
-      -0.4178,
-      -0.101
-     ],
-     [
-      -0.4226,
-      -0.0903
-     ],
-     [
-      -0.4227,
-      -0.0835
-     ],
-     [
-      -0.4167,
-      -0.0623
-     ],
-     [
-      -0.4162,
-      -0.0476
-     ],
-     [
-      -0.4211,
-      -0.032
-     ],
-     [
-      -0.4307,
-      -0.0144
-     ],
-     [
-      -0.4322,
-      -0.012
-     ]
-    ]
-   ]
+   "rim": "poolRim (0.0058 high, dips under the fall)",
+   "rimBoulders": 5
   },
   "fiveStones": {
    "kind": "stones",

@@ -1,10 +1,10 @@
 {
- "modelPixels": 178817,
- "interiorPixels": 83823,
- "interiorMeanAbsDiff": 0.467,
- "interiorPctOver24": 0.706,
- "allModelMeanAbsDiff": 22.21,
- "allModelPctOver24": 20.916,
+ "modelPixels": 256387,
+ "interiorPixels": 149085,
+ "interiorMeanAbsDiff": 0.146,
+ "interiorPctOver24": 0.28,
+ "allModelMeanAbsDiff": 15.38,
+ "allModelPctOver24": 15.773,
  "texture": "demo-colored.png",
  "note": "interior = model pixels farther than 4 px from any ink; near outlines the UV inset (4 px) deliberately samples the colour inside the line instead of the line itself"
 }

@@ -11,8 +11,8 @@
    "loop": false,
    "oneShot": false,
    "lufs": -20.0,
-   "truePeak": -2.2,
-   "samplePeak": -2.3
+   "truePeak": -2.1,
+   "samplePeak": -2.1
   },
   {
    "cue": "theme_shepherd",
@@ -22,8 +22,8 @@
    "loop": false,
    "oneShot": false,
    "lufs": -20.0,
-   "truePeak": -4.2,
-   "samplePeak": -4.2
+   "truePeak": -2.1,
+   "samplePeak": -2.1
   },
   {
    "cue": "theme_faith",
@@ -33,8 +33,8 @@
    "loop": false,
    "oneShot": false,
    "lufs": -20.0,
-   "truePeak": -3.5,
-   "samplePeak": -3.5
+   "truePeak": -4.1,
+   "samplePeak": -4.1
   },
   {
    "cue": "theme_battle",
@@ -44,8 +44,8 @@
    "loop": false,
    "oneShot": false,
    "lufs": -20.0,
-   "truePeak": -2.9,
-   "samplePeak": -2.9
+   "truePeak": -3.8,
+   "samplePeak": -3.8
   },
   {
    "cue": "sting_hit",
@@ -66,8 +66,8 @@
    "loop": false,
    "oneShot": false,
    "lufs": -20.0,
-   "truePeak": -2.1,
-   "samplePeak": -2.1
+   "truePeak": -1.2,
+   "samplePeak": -1.2
   }
  ]
 }

@@ -585,7 +585,7 @@ namespace DoodLive.EditorTools
 
         // ---------------- app icon + launch image ----------------
         // OneStoryAlive logo v2 (owner 2026-12-02). Sources and the script that makes these files: Hours
-        // 附件/doodlive-logo/ (src/make_app_assets.py). Branding/: icon-1024 (default icon: iOS, Android legacy),
+        // 附件/onestoryalive-logo/ (src/make_app_assets.py). Branding/: icon-1024 (default icon: iOS, Android legacy),
         // icon-round-1024, adaptive-bg-432 + adaptive-fg-432 (Android 8+ launcher layers), splash-2048 (static launch image).
         const string Brand = "Assets/DoodLive/Branding/";
 

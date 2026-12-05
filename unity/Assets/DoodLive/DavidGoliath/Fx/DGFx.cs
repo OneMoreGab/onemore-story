@@ -47,6 +47,9 @@ namespace DoodLive.DavidGoliath
 
         public static bool Has(string id) => FxLibrary.Get(id) != null;
 
+        /// <summary>Ids of the effects playing now (logs, previews).</summary>
+        public static IEnumerable<string> LiveIds { get { foreach (var i in DGFxInstance.Live) if (i) yield return i.Id; } }
+
         /// <summary>CONTRACT §8 entry point. Unknown ids log a warning and do nothing (never throw mid-performance).
         /// dur &lt;= 0 uses the effect's designed duration.</summary>
         public static void Play(string id, Transform at, float dur) => Spawn(id, at, dur);
@@ -97,11 +100,18 @@ namespace DoodLive.DavidGoliath
         /// <summary>Destroy every running effect and reset shake / flash (on replay, seek, or leaving the sheet).</summary>
         public static void StopAll()
         {
-            foreach (var i in DGFxInstance.Live.ToArray()) if (i) Object.Destroy(i.gameObject);
+            foreach (var i in DGFxInstance.Live.ToArray()) if (i) { if (Application.isPlaying) Object.Destroy(i.gameObject); else Object.DestroyImmediate(i.gameObject); }
             DGFxInstance.Live.Clear();
             DGFxRunner.ClearShake();
             FlashAlpha = 0;
             StoryLight.Reset();   // Esther stage light: drop tension_dim / truth_flash at once
+        }
+
+        /// <summary>Edit-mode previews only (no player loop): advance every running effect by dt and rebuild its mesh
+        /// against the current camera. dt = 0 just rebuilds (after the preview moved its camera).</summary>
+        public static void EditorTick(float dt)
+        {
+            foreach (var i in DGFxInstance.Live.ToArray()) if (i) i.Tick(dt, true);
         }
 
         /// <summary>Build the atlas and materials now (about 1M pixel evaluations) instead of on the first Play.</summary>

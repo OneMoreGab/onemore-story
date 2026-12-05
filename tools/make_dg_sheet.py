@@ -46,8 +46,8 @@ SS = 2                                       # everything is drawn at 2x, then a
 INK = (0x26, 0x20, 0x19)
 LINE_PX = DESIGN["lines"]["outerPx"]         # 4.5 px outlines / region borders
 DETAIL_PX = DESIGN["lines"]["detailPx"]      # 3 px decorative lines
-MUST_COLOUR = {"stone", "pebbles", "flagIsrael", "flagPhil", "sand", "duneShade", "rock", "hillIsrael", "hillPhil",
-               "tentIsrael", "tentPhil", "tentDoor", "water", "bush"}   # regions whose colour is sampled by a constant UV or the desert
+MUST_COLOUR = {"stone", "pebbles", "flagIsrael", "flagPhil", "rock", "grass", "mountain", "hillIsrael", "hillPhil",
+               "armyIsrael", "armyPhil", "tentPhil", "tentDoor", "water"}   # regions whose colour is sampled by a constant UV or the desert
 DECOR_GAP_PX = 4                             # decorative lines stop >= 4 px inside their region (never split it)
 
 
@@ -145,23 +145,21 @@ def value_noise(u, v, seed):
 
 
 def bake_ground(scan, real_page, m):
-    """CONTRACT §12.4 sand ground for the demo, baked at page resolution: what the app's ground layer shows (sand
-    outside the art rect and on the flat copies of the characters / front pieces; the scan where the child painted
-    the ground; the real page through the brook hole). Only for the textured renders; the app runs this as a shader."""
+    """CONTRACT §14.4 valley ground for the demo, baked at page resolution: what the app's ground layer shows (limestone
+    and grass outside the art rect and on the flat copies of the characters / front pieces; the scan where the child
+    painted the ground; the real page through the pool hole). Only for the textured renders; the app runs this as a shader.
+    The ground formula is make_design.ground_rgb (design.json desert.ground.params)."""
     import numpy as np
     from PIL import Image
+    sys.path.insert(0, str(ROOT / "docs/david-goliath/design"))
+    import make_design as md                       # noqa: E402
     gp = DESIGN["desert"]["ground"]["params"]
     Y, X = np.mgrid[0:PH, 0:PW].astype(float) + 0.5
     x, d = (X - (AX + AW / 2)) / AW, ((AY + AH) - Y) / AW
-    n1 = value_noise(x / gp["noisePeriod"], d / gp["noisePeriod"], 1)
-    n2 = value_noise(x / gp["patchPeriod"] + 7.3, d / gp["patchPeriod"], 2)
-    phi = 2 * np.pi * (d / gp["rippleWavelength"] + gp["rippleWarpAmp"] * np.sin(2 * np.pi * x / gp["rippleWarpPeriod"])
-                       + gp["rippleNoiseAmp"] * n1)
-    h = gp["sand"].lstrip("#"); base = np.array([int(h[i:i + 2], 16) for i in (0, 2, 4)], float)
-    sand = base * (1 + gp["rippleContrast"] * np.sin(phi) + gp["patchContrast"] * n2)[..., None]
+    ground = md.ground_rgb(x, d)
     sc = scan / 255.0
     t = np.clip((sc.min(axis=-1) - gp["paperLo"]) / (gp["paperHi"] - gp["paperLo"]), 0, 1); paper = t * t * (3 - 2 * t)
-    out = np.where((m < 64)[..., None], sand, scan * (1 - paper[..., None]) + sand * paper[..., None])
+    out = np.where((m < 64)[..., None], ground, scan * (1 - paper[..., None]) + ground * paper[..., None])
     out = np.where((m > 191)[..., None], real_page, out)
     return Image.fromarray(np.clip(out, 0, 255).round().astype(np.uint8))
 
@@ -411,7 +409,7 @@ def build():
     # constant-UV samples used by desert.glb must sit on clean colour, away from ink
     dink = ndimage.distance_transform_edt(a1[art_sl] < 0.5)
     uvs = json.load(open(MODEL / "desert_lines.json"))["uv"]
-    samples = {"sandBank": (uvs["sandBankUV"], "sand"), "stone": (DESIGN["desert"]["stoneUV"], "stone"),
+    samples = {"poolRim": (uvs["rimUV"], "rock"), "stone": (DESIGN["desert"]["stoneUV"], "stone"),
                "pole": (uvs["poleUV"], "spearShaft")}
     us = {}
     for k, (uv, want) in samples.items():

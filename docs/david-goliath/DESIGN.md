@@ -1,6 +1,6 @@
 # David & Goliath — art bible (Design role), redraw 2026-10-27
 
-Owner: Design. Binding contract: [CONTRACT.md](CONTRACT.md) §11 (redraw) and §12 (desert boost, 2026-10-27); later sections win.
+Owner: Design. Binding contract: [CONTRACT.md](CONTRACT.md) §11 (redraw), §12 (desert boost, 2026-10-27) and §14 (Valley of Elah scene, 2026-12-05); later sections win.
 House style for UI: [../DESIGN-DIRECTION.md](../DESIGN-DIRECTION.md) (Paper & Crayon).
 
 **Why a redraw.** The owner rejected the first build: "最好不要吹气模型，要有沙漠，要有骨骼动画建模，重新画一下". The models were
@@ -36,6 +36,28 @@ It writes `design.json` and every picture below, runs the checks in §8, and exi
 | What the models wear after the app's line-erase | `design/scan-sim-texture.png` |
 
 The sheet PNGs are mocks. The printable sheet is made by the Sheet role from the real rest-pose models plus the desert polygons.
+
+## 0. Redesign 2026-12-05 (this section wins where it disagrees with §1-§5)
+
+Approved design sheets (Hours `附件/onestoryalive-设计图/2026-12-05/`): `david-定稿-6.5头身-C凉鞋.png`,
+`david-照头像-头部-v3-大眼.png`, `goliath-三视图-v3.png`, sandals `鞋子-古代三选一.png` column C. Mobile-game cartoon.
+
+- **David:** young East Asian man (~18), total height 0.300 = top of the hair. Second pass (same night): cranium 0.044
+  (chin 0.245, skull 0.289) so the comb-over stands 0.012 above the skull: 6.8 skull-heads, 5.45 heads with the hair. Broad shoulders (joint x 0.034), heroic chest, thick muscular limbs (retarget scales in `design.json characters.david.sculpt.perp`), big hands (0.034). Black side-part comb-over
+  (part on his right), big friendly decal eyes with two catch-lights, a mole beside the nostril on his right. Sky-blue
+  tunic with rolled sleeves and hem, red sash wrapped twice (knot + two wide ends at the front of his left hip), bag at the
+  side of the left hip on a wide strap, sandals C (thick sole, toe loop, crossing straps, heel strap, cord twice round the
+  ankle). Sheet x moved −0.350 → **−0.344** (automatic left-margin placement; gap to Goliath 0.049).
+- **How:** the 2026-10-27 sculpt is kept and **retargeted** by linear blend skinning to the new skeleton
+  (`design.json characters.david.sculpt`: old bones, per-bone perpendicular scales). `make_design.py` warps the 2D
+  figure with the same maps; `pipeline/dg_build.py` warps the meshes.
+- **Goliath:** dark iron bowl helmet with cheek and neck guards, dark-red horsehair crest **front-to-back**, long grey-brown
+  beard and wisps of hair, leather cuirass with diagonal strap, shoulder guards, wide belt, leather strips (pteruges)
+  over trousers, long bracers, iron greaves, boots, long wool **cloak** (new region `cloak`, new bone `cloak`, child of
+  `hips`: the lower cloak hangs on it and `dg_animate.py cloak_clear` swings it back so no clip cuts the legs).
+- **Demo palette:** mid-tones only (LineMask/L54): David hair `#4A2A14`; Goliath helmet/greaves steel `#8AA0B8`,
+  cuirass `#A8693A`, strips `#B07A48`, trousers slate `#6F87A8`, cloak taupe `#A08A6E`, beard `#9A7656`, crest `#B8392F`.
+- **Not updated:** the side views in `turnaround-*.png` (still the 2026-10-27 profiles) and `lineup-scale.png` labels.
 
 ## 1. Look
 
@@ -108,8 +130,9 @@ Side depths: `design.json characters.<id>.depth`. Bones (head, tail, parent; loc
 `armour #C8873A` (coat + scale sleeves), `belt #9C5B2E`, `bracers #B5733C` (new), `kilt #8A6FD1`, `greaves #E3B04B`, `feet #A8693A`
 (boots), `spearShaft #B07A45`, `spearHead #BFC7CF` (head + butt spike), `shieldRim #C8873A`, `shield #E3B04B`, `shieldBoss #FFC93C`.
 
-**Desert:** `sand #F3D58E` (dune backs), `duneShade #E3A857` (slip faces), `rock #B99B7A`, `hillIsrael #D9B77A`, `hillPhil #CFA36B`,
-`tentIsrael #F4EEDC`, `tentPhil #E07B5A`, `flagIsrael #4B7BE5`, `flagPhil #C0392B`, `water #6EC1E4`, `pebbles #C9C3B6`, `bush #9BBF5A`.
+**Scene (2026-12-05, §6):** `rock #E3CB98`, `grass #8DC45A`, `flower #FFD54A`, `mountain #B6A6DE`, `hillIsrael #A9D46B`,
+`hillPhil #C9D86A`, `armyIsrael #6E9BEF`, `armyPhil #E0685E`, `tentPhil #E07B5A`, `tentDoor #7A4E2D`, `flagIsrael #2F62D6`,
+`flagPhil #C0392B`, `water #4CC3D6`, `pebbles #C9C3B6` (the sand, dune-shade, shrub and Israel-tent regions are gone).
 
 Region bounding boxes on the sheet: `characters.<id>.regions.<region>.bboxSheet`. Hidden surfaces take the colour of what is in front
 of them in the front projection (thighs under the tunic and kilt, Goliath's left fist behind the shield, backs and sides): the same
@@ -132,48 +155,53 @@ is only for the child to colour around.
 victory → victory, pray → pray; Goliath: idle/walk/talk → grumpy, taunt, laugh, roar, charge → roar, hit_react/fall → dizzy,
 down → down).
 
-## 6. The desert on the paper (§12, replaces the plan-view desert of §11.9)
+## 6. The scene on the paper: the Valley of Elah (2026-12-05, CONTRACT §14; replaces the sand desert of §12)
 
-**Idea.** The sheet shows the Valley of Elah **from the front, like the characters**: behind David two big sand dunes, at the top
-a horizon with two camp hills (Israel left, Philistines right) with A-frame tents and banners on top, a far dune in the valley
-between them, a few rocks, a shrub, and the brook with five stones at David's feet. A child sees "sand hills with tents" at once.
-In AR every piece **stands up as a 3D volume behind the actors** and the whole page turns to sand.
+**Idea.** The owner approved a new set today (Hours `附件/onestoryalive-设计图/2026-12-05/场景-以拉谷-全景-v2.png`,
+`场景-道具-河水石头-v2.png`, storyboard `分镜v3`): a sunlit **rocky grassy valley**, not sand. Pale cream limestone
+ledges with grassy tops and rounded boulders, chunky grass tufts with a few tiny yellow flowers, two grassy camp hills
+with the armies on top (Israel left: blue soldiers and blue banners; Philistines right: red soldiers, red banners, red
+tents), lavender mountains far away, and at the **front left a little waterfall** dropping over a limestone ledge into a
+clear turquoise pool with the five smooth stones (David kneels there in S06, the waterfall behind him as in the frame).
 
-**Why front view (and why the v2 plan view failed).** v2 drew dunes from above (horseshoe blobs) next to upright characters; on the
-phone they rose 12 mm and the page stayed white. A side-view drawing is what a child recognises, and front projection
-(`u = x / scale + sheetX + 0.5`, `v = (y / scale + sheetY) / 1.227`) puts the colour of every drawn spot on the 3D surface behind it,
-exactly as for the characters (they are the case scale = 1). Two scales:
+**How it sits on the sheet.** Still the front-view method of §12 (each drawing is the front of its 3D piece; front
+projection puts every drawn colour on the surface behind it), now with one mapping per **group** and one extra scale:
 
-- **Far panorama, scale 2.5** (`duneFar`, `hillIsrael`, `hillPhil`, `tent*`, `banner*`): drawn small at the top of the art rect
-  (sheet x −0.236…0.236, ys 1.000…1.196), built 2.5× bigger across the back of the page (x −0.59…0.59, z −0.98…−1.475, up to 0.49
-  tall). It must be big in 3D (tents at 0.37–0.48) to show above Goliath's shoulders, and there is only a 0.2-tall strip of free
-  paper above his spear; scale 2.5 is the smallest that does both.
-- **Midground, scale 1** (`dune1..3`, rocks, `shrubL`): each stands on its own drawing (`sheetY` = its front foot), so its 3D front
-  is the drawing at real size.
+- **Far panorama, scale 2.5**: mountains, the two hills, two army lines (one fused row of soldiers per side, ≥ 6 mm
+  tall on the print), two Philistine tents, four banners (≈ 7 × 6 mm each). Drawn small at the top (x ±0.236, ys
+  1.000…1.200), built across the back of the page (z −0.98…−1.476, up to 0.50 tall). Soldiers stand in a fused row up to
+  the shoulders, so no 1 mm slot of mountain is left between them (a sliver a child cannot colour).
+- **Midground groups, scale 1**: `ledgeL1`, `ledgeL2` (behind David, where the dunes were), `ledgeR` (behind Goliath),
+  `rocksM` (valley floor), `rockFR1/2` (right of Goliath's feet, ≤ 0.05). Each block is its own region with a grassy top
+  band; tufts and flowers are separate regions on top.
+- **Waterfall group, scale 0.5**: the ledge stands at the front left (x −0.556…−0.432, just behind the pool), but the
+  bottom-left of the sheet is David. Its drawing therefore sits in the free left column, **twice the size** (x
+  −0.472…−0.223, ys 0.365…0.565), with the waterfall drawn as a blue band down the ledge. It is the only piece whose
+  drawing is not at its 3D place; it is drawn as "a waterfall rock" so a child still knows what it is.
+- **Pool** (top-down, below the art rect, where the brook was): a rounder pool x −0.501…−0.371, the five stones at the
+  same places as before (§12.5), so `kneel_pick` is unchanged.
 
-The brook and the five stones stay on the ground (top-down) at the front.
+All layout rules hold (characters' positions untouched, art inset, 0.030 from the characters, 0.012 between groups,
+closed regions, no sliver under 6 px, ink ≥ 6 mm from every page edge: left 116.8 px, right 147.8, bottom 41.6).
 
-**Layout and heights** (`sheet-layout-annotated.png`; numbers in `design.json desert.pieces`, CONTRACT §12):
-
-| Piece | Drawn (sheet x / ys) | 3D footprint x / z | Height |
+| Group | Drawn (sheet x / ys) | 3D footprint x / z | Height |
 |---|---|---|---|
-| `hillIsrael` + `tentIsrael1..3` + `bannerIsrael` | −0.236…−0.007 / 1.000…1.170 | −0.59…−0.02 / −0.98…−1.475 | hill 0.306, tents to 0.40, banner 0.43 |
-| `hillPhil` + `tentPhil1..3` + `bannerPhil` | −0.007…0.236 / 1.000…1.196 | −0.02…0.59 / −0.98…−1.475 | hill 0.382, tents to 0.48, banner 0.49 |
-| `duneFar` | −0.096…0.076 / 1.000…1.076 | −0.24…0.19 / −1.38…−1.475 | 0.19 |
-| `dune1`, `dune2` (behind David) | −0.47…−0.23 / 0.37…0.54, 0.60…0.85 | same x / −0.37…−0.60, −0.60…−0.92 | 0.17, 0.25 |
-| `dune3` (Philistine side) | 0.225…0.47 / 0.72…0.96 | same x / −0.72…−0.98 | 0.24 |
-| `rockL1`, `rockL2`, `shrubL` | top-left corner, ys 0.935…1.033 | z −0.935…−1.00 | 0.098, 0.036, 0.047 |
-| `rockM1`, `rockM2` (valley) | −0.105…0.045 / 0.74…0.81 | z −0.74…−0.80 | 0.072, 0.038 |
-| `rockFR1`, `rockFR2` (right of Goliath's feet) | 0.405…0.47 / 0.06…0.19 | z −0.06…−0.21 | 0.050, 0.033 |
-| `brook`, `fiveStones` (ground) | −0.469…−0.377 / −0.190…−0.012 | z +0.012…+0.190 | film 0.004, stones 0.008 |
+| pano: `mountains` `hillIsrael` `hillPhil` `armyIsrael` `armyPhil` `tentPhil1-2` `banner*` | −0.236…0.236 / 1.000…1.200 | −0.59…0.59 / −0.98…−1.476 | mountains 0.455, hills 0.27 / 0.31, spears to 0.43, banners to 0.50 |
+| `fall`: `fallLedge` `fallGrass` `waterfall` | −0.472…−0.223 / 0.365…0.565 (scale 0.5) | −0.556…−0.432 / −0.078…+0.030 | 0.082 (tufts 0.10; front-zone exception) |
+| `ledgeL1` | −0.47…−0.23 / 0.600…0.780 | same x / −0.59…−0.78 | 0.16 (tufts 0.18) |
+| `ledgeL2` | −0.47…−0.25 / 0.800…1.010 | same x / −0.79…−0.98 | 0.21 |
+| `ledgeR` | 0.23…0.47 / 0.720…0.910 | same x / −0.71…−0.95 | 0.19 |
+| `rocksM` | −0.106…0.045 / 0.740…0.813 | same x / −0.73…−0.80 | 0.073 |
+| `rockFR1`, `rockFR2` | 0.404…0.469 / 0.060…0.110, 0.160…0.194 | same x / −0.05…−0.21 | 0.050, 0.034 |
+| `brook` (pool), `fiveStones` (ground) | −0.501…−0.371 / −0.200…−0.008 | z +0.008…+0.200 | film 0.004, rim 0.006 |
 
-One wind (from +X) for the valley: every slip face (`duneShade`) faces −X. From the phone you see the gentle sand-coloured backs of
-David's dunes and the shaded slip face of `dune3` (the valley wall on the right).
+**Colours (demo palette `desert`)**: limestone `#E3CB98`, grass `#8DC45A`, flowers `#FFD54A`, mountains `#B6A6DE`, hills
+`#A9D46B` / `#C9D86A`, armies `#6E9BEF` / `#E0685E`, banners `#2F62D6` / `#C0392B`, tents `#E07B5A`, water `#4CC3D6`.
 
-**Sand ground.** In AR the paper becomes sand: a ground layer over the whole page shows a warm sand with fine wind ripples wherever
-the scan is unpainted, keeps the child's colour where the child painted the ground, turns the flat copies of the characters and
-the scenery to sand (their 3D stands up instead), and leaves a hole over the brook so the real painted paper shows under the water
-film. Numbers: CONTRACT §12.4; picture: `ground-sand-demo.png`.
+**Ground.** In AR the unpainted paper becomes warm cream limestone slabs with soft patches of grass (CONTRACT §14.4),
+the child's paint wins where painted, the flat copies of the drawings turn into ground (their 3D stands up instead),
+and the pool is a hole so the painted paper shows under the clear turquoise water. Picture: `ground-sand-demo.png`
+(historic file name).
 
 ## 7. A4 sheet
 
@@ -195,14 +223,14 @@ What to print, in order: `design.json desert.print` (shapes + decor lines). Page
 | Palette survives line-erase | not `max < 175 && chroma < 45` | ✔ all 36 colours (new `tentDoor`) |
 | Desert drawings | ≥ 0.030 from the characters, ≥ 0.020 inside the art rect (brook excepted), off the markers; drawings with different UV mappings ≥ 0.012 apart | ✔ 25 pieces |
 | Desert 3D | footprints on the paper; nothing > 0.010 in either part of the stage band; anything reaching z > −0.30 ≤ 0.06; height caps | ✔ |
-| Page edges | desert ink ≥ 35.4 px (6 mm) | left/right 147.8, top 313.7, bottom 51.8 px ✔ |
+| Page edges | desert ink ≥ 35.4 px (6 mm) | 2026-12-05 scene: left 116.8, right 147.8, top 307.5, bottom 41.6 px ✔ |
 | Stones | inside the brook | ✔ |
 | Ink left on the model after line-erase | measured | see `checks.scanSim` |
 
 ## 9. Notes for each role
 
 - **Blender (characters):** unchanged (turnarounds, `bonesSheet`, ≤ 20k triangles).
-- **Desert:** rebuild from `design.json desert.pieces` (version 3): front pieces from `silhouette3D` + `depthZ` + `depthProfile`, tents
+- **Desert (2026-12-05: scene version 4, see `DESERT.md`; the rest of this bullet is the §12 history):** rebuild from `design.json desert.pieces` (version 3): front pieces from `silhouette3D` + `depthZ` + `depthProfile`, tents
   and banners from their blocks, front UVs with `frontUV`; ≤ 20,000 triangles; node names = ids (`rockL2`, `rockM2` kept; `dune3`,
   `duneFar` new). The stage band is now `stageBand.polygonsSheet` (two parts).
 - **Sheet:** print `desert.print` in order (shapes + decor lines), regions get `tentDoor` from the palette; title `cy` 100; footer rect.

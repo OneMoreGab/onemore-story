@@ -1,7 +1,7 @@
 # Look audit
 
 Same camera, same light, every character: does a story match the David & Goliath standard?
-Made 2026-11-30 for the status report in Hours (`30-项目/doodlive-跨平台架构/07-现状分析-按大卫的方式-2026-11-30.html`).
+Made 2026-11-30 for the status report in Hours (`30-项目/onestoryalive-跨平台架构/07-现状分析-按大卫的方式-2026-11-30.html`).
 
 ```bash
 # 1. what the app does to the demo colouring (Python copy of PageWarp.EraseLines / IsInk)

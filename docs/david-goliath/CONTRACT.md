@@ -6,7 +6,7 @@ effects, and voice in Chinese or English (following the app's language setting).
 ("David vs Goliath inside the state machine"). The older web-only theatre (`web/battle*`, procedural humanoids,
 English-only) stays untouched; it is a reference for pacing, not a dependency.
 
-Paths below are relative to the repo root (`4-business/doodlive`). Change this file only by agreement; if a role
+Paths below are relative to the repo root (`4-business/onestoryalive`). Change this file only by agreement; if a role
 needs a contract change, it writes the request into its report instead of editing other roles' files.
 
 ## 1. Roles and file ownership
@@ -466,3 +466,76 @@ From the DGPreview phone view: the whole page reads as sand (no white paper left
 child's painted water shows), dunes rise to 0.17–0.25 behind David, the two camp hills fill the back with visible tents (gables with dark doors) and
 banners above Goliath's shoulders, and nothing stands between the viewer and the actors above 0.06. A child shown
 `sheet-mock-lineart.png` names the shapes as sand hills, tents and flags.
+
+## 13. Redesign 2026-12-05 (characters only)
+
+David 6.5 heads (height 0.300 kept), Goliath new costume with a cloak; numbers in `design.json` (`characters.david.sculpt`
+records the retarget), rationale in `DESIGN.md` §0. Contract changes: (1) Goliath gains one bone, **`cloak`** (child of
+`hips`, head (0, 0.400, −0.075), tail (0, 0.150, −0.135)); it is keyed in every Goliath clip by `dg_animate.py`
+(`cloak_clear`), so runtimes need nothing new. Goliath now has 33 bones. (2) David's `sheetX` is −0.344 (was −0.350);
+`DGDirector` takes it from `design.json` at Setup. (3) Face decal rect David `[-0.0158, 0.2462, 0.0158, 0.2753]` (second pass; read it from `design.json faceDecals`).
+Bone names, clip names, timeline and UV0 rule unchanged.
+
+
+## 14. Valley of Elah rebuild 2026-12-05 (scene only)
+
+The owner approved a new look for the set (Hours `附件/onestoryalive-设计图/2026-12-05/场景-以拉谷-全景-v2.png`,
+`场景-道具-河水石头-v2.png`, storyboard `分镜v3/S01–S11`): no more sand desert. The valley is a sunlit **rocky grassy
+valley**: pale limestone ledges and rounded boulders, grass tufts with a few flowers, two grassy camp hills with the
+armies (Israel left, blue banners; Philistines right, red banners and red tents), lavender mountains far away, and at the
+**front left a little waterfall** dropping over a limestone ledge into a clear turquoise **pool** with the five stones.
+**Where §14 disagrees with §12, §14 wins.** Characters, rig, clips and the acting/line/sfx timeline are unchanged; the
+timeline gains one fx cue (14.5). Numbers: `design.json desert` (`sceneVersion` 4, written by the scene section of
+`make_design.py`). How it is built: `DESERT.md`. Rationale: `DESIGN.md` §6.
+
+### 14.1 Pieces and UV mappings (front projection as §12.1, one mapping per group)
+
+| Group (mapping) | Pieces (glTF node = id) | 3D place | Height |
+|---|---|---|---|
+| `pano` (scale 2.5, sheetY 1.000; drawn x ±0.236, ys 1.000…1.200) | `mountains`, `hillIsrael`, `hillPhil`, `armyIsrael` (8 soldiers), `armyPhil` (7), `tentPhil1-2`, `bannerIsrael`, `bannerIsrael2`, `bannerPhil`, `bannerPhil2` | x ±0.59, z −0.98…−1.476 | mountains 0.455, hills 0.27 / 0.31, armies to 0.40 / 0.43 (spears), tents 0.41, banner tips 0.43–0.50 |
+| `fall` (scale **0.5**, sheetX 0.640, sheetY 0.365; drawn in the left column x −0.472…−0.223, ys 0.365…0.565) | `fallLedge`, `fallGrass`, `waterfall` | front left: x −0.556…−0.432, z −0.078…+0.030 | ledge 0.082, tufts 0.10 |
+| `ledgeL1` / `ledgeL2` (scale 1, sheetY 0.600 / 0.800) | `ledgeL1` + `ledgeL1Grass`, `ledgeL2` + `ledgeL2Grass` | behind David, x −0.47…−0.23, z −0.59…−0.98 | 0.16 / 0.21 |
+| `ledgeR` (scale 1, sheetY 0.720) | `ledgeR` + `ledgeRGrass` | behind Goliath, x 0.23…0.47, z −0.71…−0.95 | 0.19 |
+| `rocksM` (sheetY 0.740), `rockFR1` (0.060), `rockFR2` (0.160) | `rocksM` + `rocksMGrass`, `rockFR1` + `rockFR1Grass`, `rockFR2` | valley floor; right of Goliath's feet | 0.073; ≤ 0.05 (front zone) |
+| ground (top-down) | `brook` (= the **pool**; child nodes `poolRim`, `poolBoulders`), `fiveStones/stone1..5` | x −0.501…−0.371, z +0.008…+0.200 | film 0.004, rim 0.006, rim boulders ≤ 0.022 |
+
+- A *ledge* piece is a list of limestone blocks (`blocks[]`: outline, front, back, bevel, dome); each block is drawn as
+  its own region, with a grassy top band (`grass`) where its top shows. A *grass* piece is tufts (`tufts[]`: four
+  pointed blades and a clump each) and five-petal flowers (`flowers[]`).
+- **Visible-print UV rule (new):** every front vertex takes the front projection and is then snapped into the part of
+  its **own piece's drawing that stays visible on the print** (its shapes minus every later shape of another piece),
+  inset 0.004 (ledges 0.008, because their flat tops sample one row next to the outline). This replaces the §12 tent /
+  hill special cases. Verify: 0 % of UVs outside; the Sheet check `desertPrintVs3D_precision` ≥ 0.996 for every piece.
+- **Front-zone exception:** `fallLedge`, `fallGrass`, `waterfall` may rise to 0.10 at z > −0.30 (cap 0.06 elsewhere).
+  They stand left of David's stage band (x < −0.43); every shot camera sees them from the right, or behind David in S06,
+  so they never hide an actor. Stage band, paper and caps as §12.2. Budget **≤ 15,000 triangles** (built: 13,888).
+- The sheet keeps every layout rule of §12.3 (characters' positions, art inset 0.020, ≥ 0.030 from character drawings,
+  ≥ 0.012 between groups, ink ≥ 6 mm from the page edges, closed regions). Regions (palette `desert`): `rock grass flower
+  mountain hillIsrael hillPhil armyIsrael armyPhil tentPhil tentDoor flagIsrael flagPhil water pebbles`; `sand duneShade
+  bush tentIsrael` are gone.
+
+### 14.4 Ground (replaces the sand of §12.4)
+
+Same layer, mask and rules as §12.4 (0 = ground, 128 = scan where painted else ground, 255 = hole over the pool), only
+the unpainted colour changes: **warm cream limestone with soft patches of grass**.
+
+```
+stone = #E9DDBF · (1 + 0.06·n2 + 0.03·n1) · (1 − 0.035·seam)      seam: slab joints, Voronoi cells of 0.11 (jitter 0.9)
+grass = #9CC46A · (1 + 0.08·n1);  g = 0.70 · smoothstep(0.18, 0.55, n3 + 0.30·n1);  ground = lerp(stone, grass, g)
+n1 = noise(x/0.05, d/0.05), n2 = noise(x/0.30 + 7.3, d/0.30), n3 = noise(x/0.14 + 3.1, d/0.14 + 1.7)
+```
+
+Unpainted set pieces: `dg_desert` `_BaseColor` = limestone `#E3CB98` (was sand `#F3D58E`). Parameters:
+`design.json desert.ground.params`; shader `DGGround`; numpy twin `make_design.ground_rgb`.
+
+### 14.5 Waterfall and pool
+
+- `waterfall`: a ribbon 0.03 wide that runs over the ledge top and drops 0.045 into the pool; material `dg_waterfall`
+  (`DoodLive/DGWaterfall`: scrolling white streaks over turquoise, fades in at the source, foam at the foot, both
+  sides, no shadow). UV0 = flow coordinates (u 0…1 across, v = distance along the flow × 10); it does not read the scan.
+  The printed water band on the ledge drawing is part of `fallLedge` (the ledge face behind the water wears it).
+- `waterfallFoam`: an empty node at the foot of the fall, (x −0.460, y 0.004, z +0.028), scale 0.30 (= foam 0.09 wide).
+  Timeline fx cue `{t 0, id waterfall_foam, at desert.waterfallFoam, dur 600}`; `DGDirector.Fx` resolves `desert.<node>`.
+- `brook` (the pool): DGWater film, now clear turquoise with crossing ripples, caustic lines and rings spreading from
+  `_RingCentre` (DGSetup sets it from `waterfallFoam`). Five stones unchanged (§12.5 positions; `kneel_pick` and
+  `clips.json desertEvents` need no change).

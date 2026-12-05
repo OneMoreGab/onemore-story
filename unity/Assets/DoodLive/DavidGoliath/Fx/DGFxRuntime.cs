@@ -45,11 +45,25 @@ namespace DoodLive.DavidGoliath
         void OnDestroy()
         {
             Live.Remove(this);
-            if (mesh) Destroy(mesh);
+            if (mesh) { if (Application.isPlaying) Destroy(mesh); else DestroyImmediate(mesh); }
+        }
+
+        /// <summary>The anchor's size relative to the stage (1 for bones; a placed marker, e.g. a waterfall, may be scaled).</summary>
+        float AnchorScale()
+        {
+            if (!at) return 1f;
+            float s = at.lossyScale.x, p = transform.parent ? transform.parent.lossyScale.x : 1f;
+            return p > 1e-6f && s > 1e-6f ? s / p : 1f;
         }
 
         // Bones are posed by the Animator after Update, so sample them in LateUpdate.
         void LateUpdate()
+        {
+            if (Application.isPlaying) Tick(DGFx.Paused ? 0f : Time.deltaTime * DGFx.TimeScale, !DGFx.Paused);
+        }
+
+        /// <summary>Advance by dt seconds and rebuild the mesh. Edit-mode previews call this through DGFx.EditorTick.</summary>
+        internal void Tick(float dt, bool advance)
         {
             if (def == null) return;
             if (!started)
@@ -58,13 +72,18 @@ namespace DoodLive.DavidGoliath
                 ctx.start = ctx.anchor = AnchorLocal();
                 ctx.track.Add(0, ctx.anchor);
             }
-            else if (!DGFx.Paused)
+            else if (advance)
             {
-                ctx.t += Time.deltaTime * DGFx.TimeScale;
+                ctx.t += dt;
                 if (def.Follow && at) ctx.anchor = AnchorLocal();
                 if (at) ctx.track.Add(ctx.t, AnchorLocal());   // trails always record the moving bone
             }
-            if (ctx.t >= ctx.dur) { Destroy(gameObject); return; }
+            ctx.scale = AnchorScale();
+            if (ctx.t >= ctx.dur)
+            {
+                if (Application.isPlaying) Destroy(gameObject); else DestroyImmediate(gameObject);
+                return;
+            }
 
             UpdateCamera();
             batch.Clear();
@@ -124,22 +143,23 @@ namespace DoodLive.DavidGoliath
             if (Atlas && AlphaMat && AddMat) return;
             Linear = QualitySettings.activeColorSpace == ColorSpace.Linear;
 
-            int n = DGFxPaint.CellCount, S = DGFxPaint.Size;
+            int n = DGFxPaint.CellCount, S = DGFxPaint.Size, H = DGFxPaint.Height;
             CellMin = new Vector2[n]; CellSize = new Vector2[n];
             for (int i = 0; i < n; i++)
             {
                 var c = DGFxPaint.Cells[i];
-                CellMin[i] = new Vector2(c[0] / (float)S, c[1] / (float)S);
-                CellSize[i] = new Vector2(c[2] / (float)S, c[3] / (float)S);
+                CellMin[i] = new Vector2(c[0] / (float)S, c[1] / (float)H);
+                CellSize[i] = new Vector2(c[2] / (float)S, c[3] / (float)H);
             }
 
             if (!Atlas)
             {
                 var px = DGFxPaint.Build();
-                var data = new Color32[S * S];
+                AddMemoryPicture(px);
+                var data = new Color32[S * H];
                 for (int i = 0; i < data.Length; i++)
                     data[i] = new Color32(B(px[i * 4]), B(px[i * 4 + 1]), B(px[i * 4 + 2]), B(px[i * 4 + 3]));
-                Atlas = new Texture2D(S, S, TextureFormat.RGBA32, true, false)   // sRGB colour data
+                Atlas = new Texture2D(S, H, TextureFormat.RGBA32, true, false)   // sRGB colour data
                 {
                     name = "DGFxAtlas", wrapMode = TextureWrapMode.Clamp, filterMode = FilterMode.Trilinear, anisoLevel = 2,
                 };
@@ -157,6 +177,29 @@ namespace DoodLive.DavidGoliath
             }
             AlphaMat = Make(shader, own, BlendMode.SrcAlpha, BlendMode.OneMinusSrcAlpha, "DGFx_Alpha", 3010);
             AddMat = Make(shader, own, BlendMode.SrcAlpha, BlendMode.One, "DGFx_Add", 3020);
+        }
+
+        /// <summary>S05 memory picture (a small JPEG stored as Resources/DGFx/memory_s05.bytes, cropped from the approved
+        /// storyboard frame) composited into the MemoryPic cell. Missing file: the bubble falls back to drawn lion / bear faces.</summary>
+        static void AddMemoryPicture(float[] px)
+        {
+            var ta = Resources.Load<TextAsset>("DGFx/memory_s05");
+            if (!ta) return;
+            var tex = new Texture2D(2, 2, TextureFormat.RGBA32, false);
+            try
+            {
+                if (!ImageConversion.LoadImage(tex, ta.bytes, false)) return;
+                var src = tex.GetPixels32();   // bottom row first, like the atlas
+                var bytes = new byte[src.Length * 4];
+                for (int i = 0; i < src.Length; i++)
+                { bytes[i * 4] = src[i].r; bytes[i * 4 + 1] = src[i].g; bytes[i * 4 + 2] = src[i].b; bytes[i * 4 + 3] = 255; }
+                DGFxPaint.CompositePicture(px, bytes, tex.width, tex.height);
+            }
+            finally
+            {
+                if (Application.isPlaying) Object.Destroy(tex); else Object.DestroyImmediate(tex);
+                Resources.UnloadAsset(ta);
+            }
         }
 
         static Material Make(Shader sh, bool own, BlendMode src, BlendMode dst, string name, int queue)
@@ -189,7 +232,7 @@ namespace DoodLive.DavidGoliath
         {
             if (inst) return;
             var go = new GameObject("DGFxRunner") { hideFlags = HideFlags.HideInHierarchy };
-            DontDestroyOnLoad(go);
+            if (Application.isPlaying) DontDestroyOnLoad(go); else go.hideFlags = HideFlags.HideAndDontSave;   // edit-mode preview
             inst = go.AddComponent<DGFxRunner>();
         }
 

@@ -2,9 +2,10 @@ import json, sys, numpy as np
 from PIL import Image, ImageDraw, ImageFont
 out = sys.argv[1]
 S = 1024
-atlas = np.frombuffer(open(f"{out}/atlas.rgba","rb").read(), np.uint8).reshape(S, S, 4)[::-1].astype(np.float32)/255  # top row first
+_raw = open(f"{out}/atlas.rgba","rb").read(); SH = len(_raw)//(S*4)   # atlas height (1792 since the 2026-12-05 cartoon rows)
+atlas = np.frombuffer(_raw, np.uint8).reshape(SH, S, 4)[::-1].astype(np.float32)/255  # top row first
 # atlas preview over a checker
-chk = ((np.indices((S,S)).sum(0)//32)%2)[...,None]*0.15+0.75
+chk = ((np.indices((SH,S)).sum(0)//32)%2)[...,None]*0.15+0.75
 prev = atlas[...,:3]*atlas[...,3:]+chk*(1-atlas[...,3:])
 Image.fromarray((prev*255).astype(np.uint8)).save(f"{out}/atlas.png")
 d = json.load(open(f"{out}/frames.json"))
@@ -56,7 +57,7 @@ def render(fx, fr):
                 ww = np.stack([w0*iz[0],w1*iz[1],w2*iz[2]],-1); ww/=ww.sum(-1,keepdims=True)
                 attr = v[tri,3:]  # u v r g b a
                 A_ = ww@attr
-                uu = np.clip((A_[...,0]*S).astype(int),0,S-1); vv = np.clip(((1-A_[...,1])*S).astype(int),0,S-1)
+                uu = np.clip((A_[...,0]*S).astype(int),0,S-1); vv = np.clip(((1-A_[...,1])*SH).astype(int),0,SH-1)
                 tex = atlas[vv,uu]
                 col = lin(tex[...,:3])*lin(A_[...,2:5]); a = tex[...,3]*A_[...,5]
                 a = np.where(m,a,0)[...,None]
@@ -152,7 +153,7 @@ def render_ruth(fx, fr):
                 attr = v[tri,3:]
                 def fn(ww, attr=attr):
                     A_ = ww@attr
-                    uu = np.clip((A_[...,0]*S).astype(int),0,S-1); vv = np.clip(((1-A_[...,1])*S).astype(int),0,S-1)
+                    uu = np.clip((A_[...,0]*S).astype(int),0,S-1); vv = np.clip(((1-A_[...,1])*SH).astype(int),0,SH-1)
                     tex = atlas[vv,uu]
                     return lin(tex[...,:3])*lin(A_[...,2:5]), tex[...,3]*A_[...,5]
                 raster(img, zb, None, P[tri], fn, add=add, test_z=True)

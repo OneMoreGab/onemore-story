@@ -10,38 +10,46 @@ code (see "How it was verified"). The paper background, the 0.1 art-unit grid, a
 (Goliath, 0.80) bars are scale references only. The atlas is in
 [`Preview~/atlas.png`](../../unity/Assets/DoodLive/DavidGoliath/Fx/Preview~/atlas.png).*
 
-## Look
+## Look (2026-12-05 redesign)
 
-The page is a white sheet with crayon colouring. Additive glow disappears on white paper (we checked this in the first
-preview: sparkles, rays and the stone glow could not be seen). So almost every effect is **alpha-blended crayon**: waxy
-diagonal grain, pencil-ink outlines (`#2B2118`), and Paper & Crayon token colours (`DesignTokens`). The additive
-material is used only for the white core of `hit_flash`, which sits over Goliath's coloured head. Effects for ages 4–9 follow three
-rules. There is no red on impacts. There is at most one soft flash, warm white at 35 %, so no strobe. Nothing covers David's
-face during his key line in S07.
+Target: the owner-approved design sheet (Hours `附件/onestoryalive-设计图/2026-12-05/特效设计-12种.png`) and the
+storyboard frames `分镜v3/S01–S11.png`. Effects are **soft cartoon shapes**, not crayon and not realistic particles:
+rounded lobed clouds, smiling stars, glossy drops, glowing gold rims and ribbons, no pencil outline and no wax grain.
+The new shapes live in a second band of the atlas (`DGFxPaintToon.cs`, rows 1024–1791); the old crayon cells (rows
+0–1023) are unchanged because the other story packs still draw with them.
+
+Light effects are drawn twice: an alpha-blended gold body (so they read on the pale sand and sky) and a thin additive
+warm-white core (so they glow). Rules for ages 4–9 stay: no red on impacts, one soft flash at most (35 %), and nothing
+covers David's face (faith_glow columns on the camera side stop below his chest; motes in front of his face drop to 10 %).
+
+Comparison sheets (editor renders vs the design sheet and storyboard) are in Hours
+`30-项目/onestoryalive-跨平台架构/19-无人值守重做-2026-12-05/img/fx/`.
 
 ## Effect table
 
-Times are from `timeline.json`. Sizes are in art-width units (1.0 = art width). "Follow" means the effect tracks the bone
-every frame; otherwise it stays where it started.
+Times are from `timeline.json`. Sizes are in art-width units (1.0 = art width; David 0.30 tall, Goliath 0.80). "Follow"
+means the effect tracks the bone every frame; otherwise it stays where it started. Cells are `DGFxPaint` ids.
 
-| id | timeline t (s) @ bone | dur | look | colours | sound pairing (timeline sfx) | follow / shake |
-|---|---|---|---|---|---|---|
-| `dust_puff` | 1.30 @ goliath.footL, 2.40 @ footR, 3.50 @ footL | 0.6 | 10 lumpy crayon dust blobs push out along the page and fade, over a pencil ring that grows to 0.28 | paper deep `#E4D3AE` → soft ink `#6B5B4A` | `giant_step` (same t) | stays · shake 0.004 / 0.25 s |
-| `memory_lion_bear` | 38.80 @ david.head | 3.8 | Thought bubble 0.17 above his head with 3 puffs leading up to it. A **friendly** lion face pops in at +0.2 s and a bear face at +1.6 s. Each wiggles for 0.6 s, then everything shrinks away over the last 0.45 s | lion orange/sun, bear brown/tan, paper bubble, ink lines | `lion_roar` 39.0 (lion pop), `bear_growl` 40.4 (bear pop) | follows |
-| `brook_ripple` | 53.60 @ david.handR | 2.4 | Pale blue water patch on the page. A splash of 9 droplets, then 5 sky-blue crayon rings (≤ 0.15) at +0, 0.55, 0.95, 1.35, 1.75 s, each 0.05 s before a stone clack | sky `#4BA3E3` | `water_splash` 53.6; `stone_clack` 54.2 / 54.6 / 55.0 / 55.4 / 55.8 | stays |
-| `faith_glow` | 62.20 @ david.chest | 5.6 | Gold pool of light under him that breathes at 0.7 Hz. A soft sun glow **behind** him (pushed 0.07 away from the camera; the depth test hides it behind his body). 18 gold sparkles rise from 0 to 0.34 on a ring of radius 0.08–0.115. Sparkles in front of his face (above 0.17, on the camera side) drop to 15 % opacity | gold `#E3B04B`, sun `#FFC93C`, orange | music `theme_faith` (58.0); line dg_14 | follows |
-| `sling_trail` | 70.20 @ david.slingPouch | 2.4 | Crayon ribbon over the last 0.22 s of the pouch path (width 0.03 → 0.006), plus gold/orange twinkles dropped every 0.06 s that sink and shrink | orange → sun | `sling_whoosh` 70.2 | follows (trail) |
-| `stone_trail` | 72.60 @ david.stone | 0.5 | Orange → sun ribbon over the last 0.14 s of the stone's path, a sun-coloured glow around the stone (0.08), and two soft-ink speed lines | orange, sun, soft ink | `sling_snap` 72.6 | follows (trail) |
-| `hit_flash` | 73.05 @ goliath.head | 0.4 | Pops 0.05 in front of the forehead. A crayon star (0.17, overshoot) with 8 radial "pow" strokes, 10 twinkles flying out, and a white core glow. Screen flash 0.35 | sun, orange, warm white | `stone_hit` 73.05; music `sting_hit` | follows · shake 0.012 / 0.35 s · flash 0.35 |
-| `dizzy_stars` | 73.30 @ goliath.head | 1.0 | 4 stars (sun and pink, 0.055) circling 0.07 above the head at 1.3 rev/s, with twinkles between them. Pop in, then fade over the last 25 % | sun, pink `#F49AC1` | (rides on `sting_hit`) | follows |
-| `dust_burst` | 75.20 @ goliath.hips | 1.6 | 38 dust blobs along his body on the page (hips −0.30 … +0.35 in Z, because he falls toward +Z), 2 big pencil rings, and 10 pebbles that hop twice | paper deep → soft ink, stone `#B9B4AA` | `giant_fall` 75.2 | stays · shake 0.03 / 0.9 s |
-| `confetti` | 80.20 @ david.head | 3.0 | 64 crayon confetti pieces (rectangles and dots, 7 crayon colours) burst up to about 0.2 above his head. They flutter down (drag, terminal fall speed 0.3/s, sway, flip), then lie flat on the page and fade over the last 0.6 s | red, orange, sun, leaf, sky, pink, grape | `victory_chime` 80.0; music `theme_victory` | stays |
-| `golden_rays` | 84.30 @ david.root | 4.0 | 7 soft crayon light beams from 1.0 above and slightly behind him down onto him (width 0.09 → 0.035, each pulsing out of phase), a gold pool on the page, and 16 motes drifting down the beams. Fade in 0.7 s, out 0.9 s | gold, sun, orange | line dg_18 (moral) | follows |
+| design name | id | timeline t (s) @ bone, dur | look now | cells | follow / shake |
+|---|---|---|---|---|---|
+| DUST PUFF | `dust_puff` | 1.3 footL, 2.4 footR, 3.5 footL · 0.6 | 7 cream lobed clouds roll out low from the foot (0.04 → 0.11), plus 6 sand grains | Cloud, PebbleSoft | stays · shake 0.004 / 0.25 s |
+| GROUND SHAKE (new id) | `ground_shake` | 1.3 / 2.4 / 3.5 (with dust_puff), 71.2 / 72.2 / 73.2 (charge), 77.7 @ goliath.hips · 0.8 (step) or 1.6 (landing: 2× wide, more pebbles) | pressed-sand dent, two turning dust-swirl rings, a cream shock ring, 4–8 small clouds on the ring, 7–12 pebbles that hop once | SoftDot, Swirl, SoftRing, Cloud, PebbleSoft | stays · shake 0.006 / 0.3 s |
+| MEMORY BUBBLE | `memory_lion_bear` | 41.0 @ david.head · 3.8 | cream cloud bubble 0.30 × 0.15 with a glowing warm-gold rim, **beside his head on the screen-left** (just above it, face clear), 3 glossy gold bubbles leading to it, warm glow behind, rim twinkles. Inside: the sepia S05 picture (David, lion, lamb, bear) develops when the lion roars (+0.2 s); the bubble bounces when the bear growls (+1.6 s) | BubbleGold, MemoryPic, GoldBall, SoftDot, Sparkle | follows |
+| WATER RIPPLE | `brook_ripple` | 55.8 @ david.handR · 2.4 | turquoise pool 0.30 × 0.22, 5 turquoise rings each with a white inner ring (to 0.25) timed to the stone clacks, a crown of drops per ring, 10 teardrop droplets in the first splash | SoftDot, SoftRing, Drop | stays |
+| WATERFALL FOAM (new id) | `waterfall_foam` | 0.0 @ `desert.waterfallFoam` · 600 (the whole story; the set has a waterfall since CONTRACT §14) · default 8 s, loops for any dur | chunky white foam (11 churning blobs), spray drops, mist, pool + rings. Place: `DGFx.Play("waterfall_foam", marker, seconds)` with the marker where the water meets the pool; scale the marker to scale the foam | Foam, Drop, SoftDot, SoftRing | follows the marker |
+| FAITH GLOW | `faith_glow` | 64.4 @ david.chest · 5.6 | gold pool + gold light ring at his feet (breathing) and a second ring that expands every 1.6 s; 10 soft light columns rising round him (camera-side ones stop at 0.12); sun glow behind him; 18 rising motes | SoftDot, SoftRing, Beam, Sparkle | follows |
+| SLING TRAIL | `sling_trail` | 72.4 @ david.slingPouch · 2.4 | a glowing white-gold ring: the last 0.42 s of the pouch path (≈ 300° of the 0.5 s windup) as gold glow + white core ribbons, sparkles shed along it | Beam, Sparkle | follows (trail) |
+| STONE STREAK | `stone_trail` | 75.1 @ david.stone · 0.5 | comet: gold tail 0.06 → 0.006 over 0.2 s with a white core, warm head glow round the stone, sparkles shed behind | Beam, SoftDot, Sparkle | follows (trail) |
+| HIT FLASH | `hit_flash` | 75.55 @ goliath.head · 0.4 | 12-spike cartoon starburst (white-hot centre, yellow, orange tips) pops with overshoot, white shock ring (0.08 → 0.48), 10 white light needles, hot core, 8 sparks | Burst, SoftRing, Beam, SoftDot, Sparkle | follows · shake 0.012 / 0.35 s · flash 0.35 |
+| DIZZY STARS | `dizzy_stars` | 75.8 @ goliath.head · 1.0, **and 78.4 · 3.0 (S10, lying down; added)** | ring (r 0.10, 1 rev/s) of 4 smiling yellow stars and 2 flapping blue birds (mirrored to face their way), each with a short gold swoosh; fades over the last 0.3 s | StarToon, Bird, BirdFlap, Beam | follows |
+| (giant lands) | `dust_burst` | 77.7 @ goliath.hips · 1.6 | 34 cream clouds along his body, a sand swirl and a cream ring, 10 pebbles (ground_shake at the same t adds the shock ring) | Cloud, Swirl, SoftRing, PebbleSoft | stays · shake 0.03 / 0.9 s |
+| CONFETTI | `confetti` | 82.7 @ david.head · 3.0 | 18 pieces pop up from above his head, 54 more drift down from 0.4–0.7 above over a 0.4 radius (0.17–0.27/s, sway, flip); soft paper rectangles and curls in 7 bright colours; land flat and fade | PaperRect, PaperCurl | stays |
+| GOLDEN RAYS | `golden_rays` | 87.76 @ david.root · 4.0 | bright source 1.0 above and behind him, 7 broad soft rays fanning **out** toward the ground (0.05–0.08 wide at the top, 0.11–0.17 at the ground) with warm-white cores, gold pool + ring at his feet, 22 motes drifting down | Beam, SoftDot, SoftRing, Sparkle | follows |
 
-Every id the timeline uses is implemented, and there are no extra ids (checked by script, see below). The ids in the role brief
-(`stone_glow`, `impact_burst`, `ground_shake`, `victory_rays`, `shield_clang`) are **not** in the timeline. Their jobs are done by
-`stone_trail` (glow), `hit_flash` (impact), the shake built into `dust_puff` / `hit_flash` / `dust_burst`, and `golden_rays`.
-`spear_clang` (8.3 s) is SFX-only in the timeline, so it has no fx.
+The other story packs reuse some of these ids (`golden_rays` in 21 packs, `confetti`, `dust_puff`, `faith_glow`,
+`dust_burst`, and through aliases `dizzy_stars` (babel `words_mixed`) and `hit_flash` (elijah `altar_flash`)), so they
+get the new look too. Geometry was kept close to the old footprint (same anchors, same heights) so their staging holds;
+golden_rays now widens toward the ground instead of narrowing (±0.20 at the ground instead of ±0.07).
 
 ## API (CONTRACT §8 plus the extras)
 
@@ -80,8 +88,13 @@ director may also add `ShakeOffset`, converted to world units, to its own camera
   never change the result. Trails read a recorded history of the bone (`FxTrack`).
 - `DGFxCore.cs` holds the context, sprite/ribbon batch and maths, plus `FxMeshBuilder` (camera-facing quads, ground-flat quads, and
   camera-facing ribbons). It uses only managed `Vector3`/`Color` maths, no engine calls.
-- `DGFxPaint.cs` is the procedural atlas (pure C#, signed-distance shapes with crayon grain): soft dot, dust, star,
-  sparkle, ring, confetti rectangle and dot, streak, ribbon, pebble, glow disc, puff, lion, bear, bubble.
+- `DGFxPaint.cs` is the procedural atlas (pure C#, signed-distance shapes), 1024 × 1792: crayon cells in rows 0–1023 (soft dot,
+  dust, star, sparkle, ring, confetti, streak, ribbon, pebble, glow disc, puff, lion, bear, bubble) and, from
+  `DGFxPaintToon.cs`, the cartoon cells in rows 1024–1791 (BubbleGold, MemoryPic, Cloud, Burst, SoftRing, Beam, Foam,
+  StarToon, Bird, BirdFlap, Drop, GoldBall, PebbleSoft, PaperRect, PaperCurl, Swirl).
+- `Resources/DGFx/memory_s05.bytes` is a 512 × 256 JPEG (40 KB) cropped from storyboard S05 and graded sepia;
+  `DGFxAssets` decodes it once and `DGFxPaint.CompositePicture` masks it into the MemoryPic cell. Without it the bubble
+  falls back to the drawn lion and bear faces.
 - `Resources/DGFx/DGFxUnlit.shader` is a URP unlit shader with vertex colour, depth test on and depth write off. Blend mode is set per
   material. It sits in a `Resources` folder so the player always includes it. If it is missing, the code falls back to
   `Sprites/Default` with a warning.
@@ -91,8 +104,10 @@ director may also add `ShakeOffset`, converted to world units, to its own camera
   scales with the page automatically. (The ParticleSystem module is available to the project through AR Foundation; we do not use it.)
 - Linear colour space (`m_ActiveColorSpace: 1`): vertex colours are converted sRGB → linear in C#. The atlas is
   an sRGB texture.
-- Cost: at most 64 sprites per effect and at most 3 effects at once (73.05–73.5). The atlas build is about 1M pixel evaluations,
-  done once (call `Prewarm()` while the sheet is being found).
+- Cost: at most ~75 sprites/ribbons per effect (confetti 72, golden_rays ~60), 2 draw calls per running effect (alpha +
+  additive submesh), at most 3 effects at once. The atlas is 1024 × 1792 RGBA32 with mips (≈ 9.8 MB GPU); the build is
+  about 1.4M pixel evaluations plus one JPEG decode, done once (call `Prewarm()` while the sheet is being found).
+- `DGFx.EditorTick(dt)` advances and rebuilds every running effect without a player loop (editor previews only).
 
 ## How it was verified (2026-10-27)
 
@@ -106,16 +121,33 @@ director may also add `ShakeOffset`, converted to world units, to its own camera
 3. **Coverage:** a script compared the `fx` ids in `timeline.json` with the `Id`s in `DGFxEffects.cs`. Nothing is missing and nothing is extra.
 4. A grep of the type names against `unity/Assets` found no collisions.
 
+## How it was verified (2026-12-05 redesign)
+
+1. **Unity compile:** Unity 6000.3.27f1 batch run, no `error CS` (5 runs; the first one caught an internal-access error in
+   the preview, fixed).
+2. **Unity render:** `Unity -batchmode -quit -projectPath unity -executeMethod DoodLive.EditorTools.DGPreview.RenderFx`
+   → `unity/Builds/dg-fx/`: the real scene and timeline with effects on at 12 effect moments (`t_*.png` shot camera,
+   `phone_*.png` child's phone view) and every effect alone on a cream background (`gallery_*.png`). Then
+   `git checkout unity/ProjectSettings/GraphicsSettings.asset` (L44). RenderFx also hides the other story packs (they
+   share the origin) and puts the face decals back on `dg_david.mat` / `dg_goliath.mat` before quitting.
+3. **Off-Unity harness** (`Fx/Preview~/run.sh`) updated for the taller atlas and the memory picture; it rebuilt
+   `Preview~/atlas.png` and `fx_contact.png` (13 rows).
+4. Three look rounds against the design sheet: clouds lighter, memory bubble moved beside the head (the S05 close shot
+   cut it off above), ripple larger, gold more saturated, confetti sizes.
+
 ## Weakest points (not verified)
 
 | Claim | Level | How to check |
 |---|---|---|
-| The custom shader compiles under URP 14 on Android and renders in the AR camera pass | D (written to match `PaperLit.shader`; no HLSL compiler run) | Integration: open the project, check the Console for shader errors, then play the demo run |
-| The sizes read well on a phone (art width ≈ 0.18–0.2 m, phone about 0.3 m away) | D (preview camera ≈ 1.2 art units away) | QA: screenshot S05 / S09 / S11 on the device with the SystemUI clock |
-| The sling trail shows a full arc | D. In the preview it reads as a short stroke because the synthetic path radius was 0.07; the real arc depends on the `slingPouch` path in `david_sling_windup` | Integration: watch 70.2–72.6; if it is too short, raise `span` in `SlingTrail` |
-| The bubble does not overlap Goliath's head in S05 | D (bubble at head + 0.17, drawn toward the camera's right) | QA screenshot at 40 s |
+| Looks the same on the phone / iPad over the real camera image (the editor renders use a brown clear colour, not a camera feed) | D | QA screenshots at 43 / 66.5 / 73.4 / 75.6 / 89.5 s on an Android phone and the iPad |
+| Cost is fine on the Samsung A53 (atlas 9.8 MB, ≤ 3 effects, ≤ 75 quads each) | D (counted, not profiled) | play S08–S11 on the A53 with the frame-time overlay |
+| The S06 ripple sits on the brook | D: in the render David kneels away from the painted brook, so the ripple is on sand (staging, not fx) | Integration / scene: move the kneel mark onto the brook or the brook under the mark |
+| Other packs still frame golden_rays / confetti well | D | run their DGPreview or QA shots once |
 
 ## Requests to other roles
+
+- **Scene / set:** done 2026-12-05: `desert.glb` has the empty `waterfallFoam` (scale 0.30) at the foot of the fall and the
+  timeline cue `{t 0, waterfall_foam, at desert.waterfallFoam, dur 600}`; `DGDirector.Fx` resolves `desert.<node>`.
 
 - **Integration:** set `DGFx.Stage` to the transform whose local unit is one art width with the page at local y = 0 (the
   character holder in `PlaceOnSheet`/`FitToSheet`). Insert an identity child `DGShake` between the holder and both characters

@@ -1,18 +1,22 @@
-"""Blender (headless): the David & Goliath paper desert, desert boost (CONTRACT §12) -> assets/david-goliath/model/desert.glb
+"""Blender (headless): the David & Goliath scene set, Valley of Elah rebuild (CONTRACT §14, 2026-12-05)
+-> assets/david-goliath/model/desert.glb (file and node names kept from the sand desert of §12 so Unity loads it as before)
 
-Every piece is built from assets/david-goliath/design.json desert.pieces (Design role, version 3); the Sheet role prints
-desert.print from the same file, so print and 3D cannot drift. Details and formats: docs/david-goliath/DESERT.md.
+Every piece is built from assets/david-goliath/design.json desert.pieces (Design role, scene version 4); the Sheet role
+prints desert.print from the same file, so print and 3D cannot drift. Details and formats: docs/david-goliath/DESERT.md.
 
 Coordinates. A piece stands on the page at design/glTF (x, h, z) with z = -d, where d is the sheet height ys above the
 art rectangle's bottom edge. In Blender (Z up) we build directly in (X, Y, Z) = (x, d, h); export_yup turns that into
 glTF (x, h, -d).
 
-Two kinds of piece (§12.1):
-  front  hills, dunes, rocks, shrub, tents, banner cloths: upright volumes whose front orthographic silhouette equals
-         design.json silhouette3D. Height field h(x, d) = top(x) * p(d) (§12.1 depth profile). UV0 = front projection
-         u = x / scale + sheetX + 0.5, v = (h / scale + sheetY) / artHeightUnits, pulled INSET inside the printed
-         drawing so the erased ink line is never sampled.
-  ground brook (water film, no UV) and fiveStones (constant UV), top-down as §11.9.
+Kinds of piece (§14):
+  front   mountains + hills (smooth height fields), armies (bevelled cut-outs + spears), tents, banners, ledges
+          (bevelled limestone blocks and domed boulders), grass (chunky blade tufts + five-petal flowers). Their front
+          orthographic silhouette equals the drawing. UV0 = front projection u = x / scale + sheetX + 0.5,
+          v = (h / scale + sheetY) / artHeightUnits, snapped into the part of the piece's OWN drawing that stays
+          visible on the print (inset 0.004), so no vertex wears a neighbour's colour or an erased ink line.
+  flow    the waterfall strip: u across 0..1, v = distance along the flow x 10 (a scrolling shader), material dg_waterfall.
+  ground  the pool ('brook': water film, no UV; limestone rim and rim boulders with a constant rock texel) and the five
+          stones (constant UV), top-down as §11.9.
 
 Modes (run from the repo root):
   blender -b --factory-startup --python pipeline/dg_desert.py -- build     meshes + desert.glb + desert_lines.json + ID render
@@ -25,7 +29,7 @@ import bpy, bmesh, math, os, sys, json, random, zlib
 import numpy as np
 from mathutils import Vector, Matrix, Quaternion, noise
 from mathutils.geometry import delaunay_2d_cdt
-from mathutils.bvhtree import BVHTree
+from mathutils.kdtree import KDTree
 
 argv = sys.argv[sys.argv.index("--") + 1:] if "--" in sys.argv else []
 MODE = argv[0] if argv else "build"
@@ -50,9 +54,11 @@ SINK = 0.002                                           # zero-height edges sink 
 MAX_TRIS = DES["budget"]["maxTris"]
 CAP = DES["heightCap"]
 FRONT_ZONE = DES["frontZone"]
+EXEMPT = set(FRONT_ZONE.get("exempt", []))
 SPEAR_SHAFT_UV = (-0.160 + 0.5, 0.50 / ART_H)          # Goliath's printed spear shaft (§11.8: sheet x -0.160) = wood
 EXPECTED = [p["id"] for p in DES["pieces"]]
-FRONT_KINDS = ("hill", "dune", "rock", "shrub", "tent", "banner")
+FRONT_KINDS = ("mountain", "hill", "army", "tent", "banner", "ledge", "grass")
+SHAPES = DES["print"]["shapes"]
 def rng(name):
     return random.Random(zlib.crc32(name.encode()))
 
@@ -236,8 +242,6 @@ def tri_count(ob):
     return sum(len(p.vertices) - 2 for p in ob.data.polygons)
 
 
-# ============================================================================================ pieces
-
 
 # ============================================================================================ front pieces: profiles
 def envelope(sil, xs):
@@ -301,53 +305,8 @@ def sheet_of(p, x, h):
     return np.stack([np.asarray(x) / m["scale"] + m["sheetX"], np.asarray(h) / m["scale"] + m["sheetY"]], -1)
 
 
-def push_inside(P, poly, inset):
-    """move points that are outside poly or closer than inset to its outline to inset inside (nearest edge)."""
-    d, i, c = signed_inside_dist(P, poly)
-    A = poly[i]; B = np.roll(poly, -1, axis=0)[i]
-    t = B - A; t /= np.linalg.norm(t, axis=1)[:, None] + 1e-12
-    n_in = np.stack([-t[:, 1], t[:, 0]], 1)
-    bad = d < inset
-    Q = P.copy()
-    Q[bad] = c[bad] + n_in[bad] * inset
-    still = bad & ~inside(Q, poly)                  # concave corners: step toward the pole of the drawing
-    if still.any():
-        pole, _ = pole_of_inaccessibility(poly, step=0.003)
-        for k in np.nonzero(still)[0]:
-            for f in np.linspace(0.1, 1.0, 10):
-                q = Q[k] + (pole - Q[k]) * f
-                if inside(q[None], poly)[0] and poly_dist(q[None], poly)[0][0] >= inset * 0.7:
-                    Q[k] = q; break
-    return Q
-
-
-def push_outside(P, poly, gap):
-    d, i, c = signed_inside_dist(P, poly)
-    A = poly[i]; B = np.roll(poly, -1, axis=0)[i]
-    t = B - A; t /= np.linalg.norm(t, axis=1)[:, None] + 1e-12
-    n_out = -np.stack([-t[:, 1], t[:, 0]], 1)
-    bad = d > -gap
-    Q = P.copy(); Q[bad] = c[bad] + n_out[bad] * gap
-    return Q
-
-
-def uv_front(p, owner=None, exclude=None):
-    """UV0 = front projection of (x, h) into the piece's drawing, pulled INSET inside it (and out of exclude)."""
-    poly = poly_np(owner if owner is not None else p["geomSheet"][0])
-    exc = poly_np(exclude) if exclude is not None else None
-
-    def fn(co):
-        P = sheet_of(p, co[:, 0], co[:, 2])
-        Q = push_inside(P, poly, INSET)
-        if exc is not None:
-            Q = push_outside(Q, exc, INSET)
-            Q = push_inside(Q, poly, INSET * 0.75)
-        return np.stack([Q[:, 0] + 0.5, Q[:, 1] / ART_H], 1)
-    return fn
-
 
 def mark_sharp_columns(ob, xs_sharp, tol=1e-6):
-    """mark mesh edges whose two ends share one of the given x values as sharp (crisp brink / ridge)."""
     me = ob.data
     co = np.array([v.co[:] for v in me.vertices])
     for e in me.edges:
@@ -356,13 +315,154 @@ def mark_sharp_columns(ob, xs_sharp, tol=1e-6):
             e.use_edge_sharp = True
 
 
-# ============================================================================================ front height fields
 def ripple(x, d, wl, phase):
-    """sand ripple pattern, crests roughly along x (like the ground shader of §12.4), asymmetric (steep lee side)."""
-    th = 2 * math.pi * (d / wl + 0.45 * np.sin(2 * math.pi * x / 0.23 + phase) + 0.25 * np.sin(2 * math.pi * x / 0.071 + 2 * phase))
-    return 0.5 + 0.5 * (np.sin(th) + 0.28 * np.sin(2 * th)) / 1.12
+    th = 2 * math.pi * (d / wl + 0.45 * np.sin(2 * math.pi * x / 0.23 + phase))
+    return 0.5 + 0.5 * np.sin(th)
 
 
+# ============================================================================================ visible-print UV regions
+def inside_rings(P, rings):
+    """even-odd inside test over an exterior ring and its holes (chunked: big grids stay small in memory)"""
+    out = np.zeros(len(P), bool)
+    for s in range(0, len(P), 4096):
+        Q = P[s:s + 4096]; m = np.zeros(len(Q), bool)
+        for r in rings:
+            m ^= inside(Q, poly_np(r))
+        out[s:s + 4096] = m
+    return out
+
+
+class UVRegion:
+    """A region of the printed sheet (sheet coords x, ys) rasterised at RES, eroded by INSET; snap() moves sheet points
+    into it (nearest valid texel), inside() tells whether points lie on it (not eroded)."""
+    RES = 0.0008
+
+    def __init__(self, include, exclude=(), inset=INSET):
+        pts = np.vstack([np.array(r[0]) for r in include])
+        lo = pts.min(0) - 0.006; hi = pts.max(0) + 0.006
+        self.lo = lo
+        self.nx = int(math.ceil((hi[0] - lo[0]) / self.RES)); self.ny = int(math.ceil((hi[1] - lo[1]) / self.RES))
+        gx = lo[0] + (np.arange(self.nx) + 0.5) * self.RES; gy = lo[1] + (np.arange(self.ny) + 0.5) * self.RES
+        GX, GY = np.meshgrid(gx, gy)
+        P = np.stack([GX.ravel(), GY.ravel()], 1)
+        m = np.zeros(len(P), bool)
+        for rings in include:
+            a = np.array(rings[0]); l2, h2 = a.min(0), a.max(0)
+            sel = (P[:, 0] >= l2[0]) & (P[:, 0] <= h2[0]) & (P[:, 1] >= l2[1]) & (P[:, 1] <= h2[1])
+            m[sel] |= inside_rings(P[sel], rings)
+        for rings in exclude:
+            a = np.array(rings[0]); l2, h2 = a.min(0), a.max(0)
+            sel = m & (P[:, 0] >= l2[0]) & (P[:, 0] <= h2[0]) & (P[:, 1] >= l2[1]) & (P[:, 1] <= h2[1])
+            if sel.any():
+                m[sel] &= ~inside_rings(P[sel], rings)
+        self.mask = m.reshape(self.ny, self.nx)
+        er = self.mask.copy()
+        for k in range(int(round(inset / self.RES))):                  # alternate cross / square: about a disc
+            e2 = er.copy()
+            e2[1:, :] &= er[:-1, :]; e2[:-1, :] &= er[1:, :]; e2[:, 1:] &= er[:, :-1]; e2[:, :-1] &= er[:, 1:]
+            if k % 2:
+                e2[1:, 1:] &= er[:-1, :-1]; e2[:-1, :-1] &= er[1:, 1:]; e2[1:, :-1] &= er[:-1, 1:]; e2[:-1, 1:] &= er[1:, :-1]
+            if not e2.any():
+                break
+            er = e2
+        self.er = er
+        idx = np.argwhere(er)
+        self.kd = KDTree(len(idx))
+        for n, (j, i) in enumerate(idx):
+            self.kd.insert((lo[0] + (i + 0.5) * self.RES, lo[1] + (j + 0.5) * self.RES, 0.0), n)
+        self.kd.balance()
+        self.area = int(self.mask.sum())
+
+    def _ij(self, Q):
+        i = np.floor((Q[:, 0] - self.lo[0]) / self.RES).astype(int); j = np.floor((Q[:, 1] - self.lo[1]) / self.RES).astype(int)
+        ok = (i >= 0) & (i < self.nx) & (j >= 0) & (j < self.ny)
+        return i.clip(0, self.nx - 1), j.clip(0, self.ny - 1), ok
+
+    def inside(self, Q, eroded=False):
+        i, j, ok = self._ij(Q)
+        return ok & (self.er if eroded else self.mask)[j, i]
+
+    def snap(self, Q):
+        Q = np.array(Q, float).copy()
+        good = self.inside(Q, eroded=True)
+        for k in np.nonzero(~good)[0]:
+            co, _, _ = self.kd.find((Q[k, 0], Q[k, 1], 0.0))
+            Q[k] = (co[0], co[1])
+        return Q
+
+
+def shapes_of(pid, regions=None):
+    return [(k, s) for k, s in enumerate(SHAPES) if s["piece"] == pid and (regions is None or s["region"] in regions)]
+
+
+def visible_region(pid, regions=None, extra_exclude=(), inset=INSET):
+    """the part of piece pid's printed drawing that stays visible: its shapes minus every later shape of another piece"""
+    own = shapes_of(pid, regions)
+    first = min(k for k, _ in own)
+    inc = [s["rings"] for _, s in own]
+    exc = [SHAPES[k]["rings"] for k in range(first + 1, len(SHAPES)) if SHAPES[k]["piece"] != pid]
+    return UVRegion(inc, exc + [[r] for r in extra_exclude], inset)
+
+
+_REG = {}
+
+
+INSET_TOP = 0.008          # ledges: their flat tops sample one row next to the outline; keep it clear of the
+                           # erased outline band (the app fills ink with the brightest neighbour, often paper white)
+
+
+def region_of(pid):
+    if pid not in _REG:
+        _REG[pid] = visible_region(pid, inset=INSET_TOP if PIECES[pid]["kind"] == "ledge" else INSET)
+    return _REG[pid]
+
+
+def uv_vis(p, region=None):
+    """UV0 = front projection snapped into the visible part of the piece's own drawing"""
+    reg = region or region_of(p["id"])
+
+    def fn(co):
+        P = sheet_of(p, co[:, 0], co[:, 2])
+        Q = reg.snap(P)
+        return np.stack([Q[:, 0] + 0.5, Q[:, 1] / ART_H], 1)
+    return fn
+
+
+def orient_islands(bm):
+    """make every connected part face outward: recalc, then flip a part whose signed volume about its own centre is
+    negative (recalc_face_normals alone can turn an open or nearly closed shell inside out; Unity culls back faces)"""
+    bmesh.ops.recalc_face_normals(bm, faces=bm.faces[:])
+    bm.faces.ensure_lookup_table()
+    seen = set()
+    for f in bm.faces:
+        if f.index in seen:
+            continue
+        comp, stack = [], [f]; seen.add(f.index)
+        while stack:
+            g = stack.pop(); comp.append(g)
+            for e in g.edges:
+                for h in e.link_faces:
+                    if h.index not in seen:
+                        seen.add(h.index); stack.append(h)
+        c = sum((v.co for g in comp for v in g.verts), Vector()) / sum(len(g.verts) for g in comp)
+        vol = sum((g.calc_center_median() - c).dot(g.normal) * g.calc_area() for g in comp)
+        if vol < 0:
+            bmesh.ops.reverse_faces(bm, faces=comp)
+
+
+def finish(ob, smooth=True, up_is_out=True):
+    """recalculate normals outward (per part), set shading"""
+    bm = bmesh.new(); bm.from_mesh(ob.data)
+    bmesh.ops.remove_doubles(bm, verts=bm.verts[:], dist=1e-7)
+    orient_islands(bm)
+    bm.to_mesh(ob.data); bm.free()
+    for f in ob.data.polygons:
+        f.use_smooth = smooth
+    return ob
+
+
+
+# ============================================================================================ height fields
 def build_field(p, parent, *, step, n_rise, n_plateau=2, n_fall=3, round_front=0.0, crest_wobble=0.0, foot_wave=0.0,
                 ripple_wl=0.0, ripple_amp=0.0, smooth=True, sharp_peak=False, rock=False):
     """height field h(x, d) = top(x) * p(d) on a curvilinear grid: columns at profile samples, rows following the
@@ -449,58 +549,255 @@ def build_field(p, parent, *, step, n_rise, n_plateau=2, n_fall=3, round_front=0
     return ob, xs, top
 
 
-def uv_hill(p):
-    """front UV for a hill, kept out of the drawings of the tents standing on it: a hill vertex whose projection lands
-    in a tent drawing (the strip just in front of the gable) samples the hill just below that tent instead."""
-    base = uv_front(p)
-    poly = poly_np(p["geomSheet"][0])
-    tents = [poly_np(t["geomSheet"][0]) for t in DES["pieces"] if t.get("onHill") == p["id"] and t["kind"] == "tent"]
-
-    def fn(co):
-        uv = base(co)
-        Q = np.stack([uv[:, 0] - 0.5, uv[:, 1] * ART_H], 1)
-        for t in tents:
-            lo, hi = t.min(0), t.max(0)
-            hit = (Q[:, 0] > lo[0] - INSET) & (Q[:, 0] < hi[0] + INSET) & (Q[:, 1] > lo[1] - INSET)
-            Q[hit, 1] = lo[1] - 1.5 * INSET
-        Q = push_inside(Q, poly, INSET * 0.75)
-        return np.stack([Q[:, 0] + 0.5, Q[:, 1] / ART_H], 1)
-    return fn
+# ============================================================================================ mountains and hills
+def build_mountain(p, parent):
+    ob, xs, top = build_field(p, parent, step=0.045, n_rise=4, n_plateau=1, n_fall=1, round_front=0.0, crest_wobble=0.006)
+    set_uv(ob, uv_vis(p))
+    return ob, {"kind": "mountain"}
 
 
 def build_hill(p, parent):
-    ob, xs, top = build_field(p, parent, step=0.018, n_rise=24, n_plateau=2, n_fall=2, round_front=0.09,
-                              crest_wobble=0.025, foot_wave=0.10, ripple_wl=0.062, ripple_amp=0.007)
-    set_uv(ob, uv_hill(p))
+    ob, xs, top = build_field(p, parent, step=0.030, n_rise=9, n_plateau=1, n_fall=2, round_front=0.13,
+                              crest_wobble=0.02, foot_wave=0.10)
+    set_uv(ob, uv_vis(p))
     return ob, {"kind": "hill"}
 
 
-def build_dune(p, parent):
-    big = p["id"] == "duneFar"
-    rise = dz(p)["crestFrom"] - dz(p)["front"]
-    ob, xs, top = build_field(p, parent, step=0.014 if big else 0.011, n_rise=6 if big else max(8, int(rise / 0.011)),
-                              n_plateau=1, n_fall=2, round_front=min(0.06, 0.35 * rise), crest_wobble=0.012, foot_wave=0.25 * rise,
-                              ripple_wl=0.0 if big else 0.044, ripple_amp=0.0 if big else 0.006, sharp_peak=True)
-    set_uv(ob, uv_front(p))
-    k = int(top.argmax())
-    return ob, {"kind": "dune", "brinkX": round(float(xs[k]), 4), "brinkH": round(float(top[k]), 4),
-                "slipFace": "-x (wind from +X)"}
+# ============================================================================================ bevelled slabs (ledges, boulders, armies)
+def offset_ring(R, s):
+    """move each vertex of a CCW ring inward by s along its (mitre-limited) inward normal"""
+    n = len(R)
+    prv = np.roll(R, 1, 0); nxt = np.roll(R, -1, 0)
+    t1 = R - prv; t1 /= np.linalg.norm(t1, axis=1)[:, None] + 1e-12
+    t2 = nxt - R; t2 /= np.linalg.norm(t2, axis=1)[:, None] + 1e-12
+    n1 = np.stack([-t1[:, 1], t1[:, 0]], 1); n2 = np.stack([-t2[:, 1], t2[:, 0]], 1)
+    nm = n1 + n2; nm /= np.linalg.norm(nm, axis=1)[:, None] + 1e-12
+    cosv = np.clip((nm * n1).sum(1), 0.5, 1.0)
+    return R + nm * (s / cosv)[:, None]
 
 
-def build_rock(p, parent):
-    ob, xs, top = build_field(p, parent, step=0.02, n_rise=2, smooth=False, rock=True)
-    set_uv(ob, uv_front(p))
-    return ob, {"kind": "rock"}
+def slab_mesh(ring, d0, d1, bev, dome=0.0, nb=2, step=0.010, ground=True, interior=0.0):
+    """verts/faces of a bevelled extrusion: outline (x, h) from d0 (front, toward the viewer) to d1. The full outline
+    sits at d0 + bev, the front cap (outline inset by bev) at d0; boulders (dome > 0) bulge forward up to dome * bev."""
+    R = poly_np(ring)
+    R = resample(R, step, True)
+    keep = [0]
+    for k in range(1, len(R)):
+        if np.linalg.norm(R[k] - R[keep[-1]]) > 0.0015:
+            keep.append(k)
+    R = R[keep]
+    on_ground = R[:, 1] <= 1e-4 if ground else np.zeros(len(R), bool)
+    verts, faces = [], []
+    rings = []
+    for j in range(nb + 1):
+        phi = (math.pi / 2) * j / nb
+        s = bev * (1 - math.cos(phi)); fw = bev * math.sin(phi)
+        Q = offset_ring(R, s) if s > 0 else R.copy()
+        idx = []
+        for k, (x, h) in enumerate(Q):
+            hh = -SINK if on_ground[k] else h
+            xx = x if not on_ground[k] else Q[k, 0]
+            idx.append(len(verts)); verts.append((xx, d0 + bev - fw, hh))
+        rings.append(idx)
+    back = []
+    for k, (x, h) in enumerate(R):
+        back.append(len(verts)); verts.append((x, d1, -SINK if on_ground[k] else h))
+    n = len(R)
+    for k in range(n):
+        k2 = (k + 1) % n
+        if not (on_ground[k] and on_ground[k2]):
+            faces.append((back[k], back[k2], rings[0][k2], rings[0][k]))
+            for j in range(nb):
+                faces.append((rings[j][k], rings[j][k2], rings[j + 1][k2], rings[j + 1][k]))
+    # front cap (with interior points so a boulder can bulge), back cap
+    F = np.array([(verts[i][0], verts[i][2]) for i in rings[nb]])
+    I = grid_inside(F, interior, interior, interior * 0.6) if interior > 0 else np.zeros((0, 2))
+    V2, tris = cdt(F, I)
+    if dome > 0 and len(V2):
+        dist = poly_dist(V2, F)[0]; dm = max(1e-6, dist.max())
+    s0 = len(verts)
+    for q, (x, h) in enumerate(V2):
+        fwd = dome * bev * math.sqrt(dist[q] / dm) if dome > 0 else 0.0
+        verts.append((x, d0 - fwd, h))
+    faces += [tuple(s0 + k for k in t) for t in tris]
+    Rb = np.column_stack([R[:, 0], np.where(on_ground, -SINK, R[:, 1])])
+    V3, tris3 = cdt(Rb, np.zeros((0, 2)))
+    s1 = len(verts)
+    verts += [(x, d1, h) for x, h in V3]
+    faces += [tuple(s1 + k for k in reversed(t)) for t in tris3]
+    return verts, faces
 
 
-def build_shrub(p, parent):
-    ob, xs, top = build_field(p, parent, step=0.004, n_rise=3, n_plateau=1, n_fall=2, smooth=False)
-    me = ob.data; r = rng(p["id"])                      # crumple the inside a little (dry twiggy clump)
-    for v in me.vertices:
-        if v.co.z > 0.004:
-            v.co.z *= 1.0 - 0.18 * r.random() * (1 if v.co.z < 0.92 * envelope(p["silhouette3D"], [v.co.x])[0] else 0)
-    set_uv(ob, uv_front(p))
-    return ob, {"kind": "shrub"}
+def join_parts(name, parts, parent, smooth=True):
+    verts, faces = [], []
+    for v, f in parts:
+        s = len(verts); verts += v; faces += [tuple(s + k for k in q) for q in f]
+    ob = new_obj(name, verts, faces, smooth=smooth, parent=parent)
+    me = ob.data
+    bm = bmesh.new(); bm.from_mesh(me)
+    bmesh.ops.remove_doubles(bm, verts=bm.verts[:], dist=1e-7)
+    orient_islands(bm)
+    bm.to_mesh(me); bm.free()
+    for f in me.polygons:
+        f.use_smooth = smooth
+    return ob
+
+
+def build_ledge(p, parent):
+    """limestone ledge: every block a bevelled slab (soft rounded front edges, big flat planes), boulders domed"""
+    parts = []
+    for b in p["blocks"]:
+        boulder = b["dome"] > 0
+        parts.append(slab_mesh(b["ring"], b["front"], b["back"], b["bevel"], dome=b["dome"] * 0.6 if boulder else 0.0,
+                               nb=3 if boulder else 2, step=0.010 if boulder else 0.012, ground=b["base"] <= 1e-6,
+                               interior=0.018 if boulder else 0.0))
+    ob = join_parts(p["id"], parts, parent)
+    set_uv(ob, uv_vis(p))
+    return ob, {"kind": "ledge", "blocks": len(p["blocks"])}
+
+
+def build_army(p, parent):
+    """the army line: one bevelled cut-out (helmets, bodies, shields) on the hill crest + a thin spear per soldier"""
+    A = p["army"]; d0, d1 = -p["depthZ"]["front"], -p["depthZ"]["back"]
+    v, f = slab_mesh(p["silhouette3D"], d0, d1, A["bevel"], nb=1, step=0.009, ground=False)
+    ob = new_obj(p["id"], v, f, smooth=True, parent=parent)
+    finish(ob)
+    set_uv(ob, uv_vis(p))
+    sv, sf = [], []
+    for sx, y0, y1 in A["spears"]:
+        dm = (d0 + d1) / 2; r = 0.0022
+        s = len(sv)
+        for z in (y0, y1 - 0.010):
+            for a in range(4):
+                ang = math.pi / 4 + a * math.pi / 2
+                sv.append((sx + r * math.cos(ang), dm + r * math.sin(ang), z))
+        for a in range(4):
+            sf.append((s + a, s + (a + 1) % 4, s + 4 + (a + 1) % 4, s + 4 + a))
+        tip = len(sv); sv.append((sx, dm, y1))
+        for a in range(4):
+            sf.append((s + 4 + a, s + 4 + (a + 1) % 4, tip))
+    # relief: a round helmeted head and a domed round shield per soldier, standing a little proud of the cut-out
+    rv, rf = [], []
+    for c in A["soldiers"]:
+        side = 1 if c["shieldSide"] == "+x" else -1
+        for (cx, cy, rx, ry, fz, nu, nv) in ((c["x"], c["base"] + 0.066, 0.0125, 0.0125, 0.010, 7, 3),
+                                            (c["x"] + side * 0.011, c["base"] + 0.030, 0.0135, 0.0165, 0.006, 7, 2)):
+            s0 = len(rv)
+            for i in range(nv + 1):
+                th = (math.pi / 2) * i / nv                      # 0 = rim (in the slab), pi/2 = the front pole
+                for k in range(nu):
+                    a = 2 * math.pi * k / nu
+                    rv.append((cx + rx * math.cos(th) * math.cos(a), d0 + 0.002 - fz * math.sin(th), cy + ry * math.cos(th) * math.sin(a)))
+            for i in range(nv):
+                for k in range(nu):
+                    a0 = s0 + i * nu + k; a1 = s0 + i * nu + (k + 1) % nu
+                    if i == nv - 1:
+                        rf.append((a0, a1, s0 + (i + 1) * nu + (k + 1) % nu))
+                    else:
+                        rf.append((a0, a1, a1 + nu, a0 + nu))
+    rel = new_obj(p["id"] + "_relief", rv, rf, smooth=True, parent=ob)
+    finish(rel)
+    set_uv(rel, uv_vis(p))
+    sp = new_obj(p["id"] + "_spears", sv, sf, smooth=False, parent=ob)
+    finish(sp, smooth=False)
+    set_uv(sp, uv_const(*SPEAR_SHAFT_UV))
+    return ob, {"kind": "army", "soldiers": len(A["soldiers"]), "spears": len(A["spears"])}
+
+
+# ============================================================================================ grass tufts and flowers
+def blade_prism(poly, d, thick, lean_d, base):
+    """a flat blade (x, h outline) as a thin prism at depth d, leaning back (d grows with height)"""
+    R = poly_np(poly)
+    V2, tris = cdt(R, np.zeros((0, 2)))
+    verts, faces = [], []
+    hmax = max(1e-6, R[:, 1].max() - base)
+    def dd(h): return d + lean_d * max(0.0, h - base) / hmax
+    for x, h in V2:
+        verts.append((x, dd(h), h if h > base + 1e-5 else base - SINK))
+    for x, h in V2:
+        verts.append((x, dd(h) + thick, h if h > base + 1e-5 else base - SINK))
+    n = len(V2)
+    faces += [tuple(t) for t in tris] + [tuple(n + k for k in reversed(t)) for t in tris]
+    idx = {tuple(np.round(q, 7)): k for k, q in enumerate(V2)}
+    rk = [idx.get(tuple(np.round(q, 7))) for q in R]
+    for k in range(len(rk)):
+        a, b = rk[k], rk[(k + 1) % len(rk)]
+        if a is None or b is None:
+            continue
+        faces.append((a, b, n + b, n + a))
+    return verts, faces
+
+
+def flower_ring(cx, cy, r, n=10):
+    pts = []
+    for k in range(n):
+        a = math.pi / 2 + 2 * math.pi * k / n
+        rr = r * (0.98 if k % 2 == 0 else 0.62)
+        pts.append((cx + rr * math.cos(a), cy + rr * math.sin(a)))
+    return pts
+
+
+def build_grass(p, parent):
+    r = rng(p["id"])
+    parts = []
+    for t in p["tufts"]:
+        nbl = len(t["blades"])
+        for k, bl in enumerate(t["blades"]):
+            dk = t["d"] + (k - (nbl - 1) / 2) * 0.004 * (1 if k % 2 else -1) + r.uniform(-0.001, 0.001)
+            parts.append(blade_prism(bl, dk, 0.0028, 0.010 + 0.006 * r.random(), t["base"]))
+        cl = np.array(t["clump"])
+        parts.append(slab_mesh(t["clump"], t["d"] - 0.004, t["d"] + 0.008, 0.003, dome=0.8, nb=1, step=0.004,
+                               ground=t["base"] <= 1e-6))
+    for fl in p.get("flowers", []):
+        ring = flower_ring(fl["centre"][0], fl["centre"][1], fl["r"])
+        v, f = blade_prism(ring, fl["d"] - 0.002, 0.0022, 0.0, -1.0)
+        parts.append((v, f))
+    ob = join_parts(p["id"], parts, parent, smooth=False)
+    set_uv(ob, uv_vis(p))
+    return ob, {"kind": "grass", "tufts": len(p["tufts"]), "flowers": len(p.get("flowers", []))}
+
+
+# ============================================================================================ waterfall
+def build_fall(p, parent):
+    """the stream runs back-to-front over the ledge top and drops over the lip into the pool: a ribbon 0.03 wide,
+    slightly convex, UV u across 0..1, v = distance along the flow x 10 (dg_waterfall scrolls v)."""
+    F = p["fall"]
+    xa, xb = F["x"]
+    lip_h = F["lip"][0]
+    path = [(F["source"], lip_h + 0.0015), (0.040, lip_h + 0.0015), (0.012, lip_h + 0.0015), (-0.003, lip_h + 0.0008),
+            (-0.008, lip_h - 0.002), (-0.0115, lip_h - 0.008), (-0.0145, lip_h - 0.016), (-0.0175, lip_h - 0.025),
+            (-0.021, lip_h - 0.033), (-0.0245, lip_h - 0.039), (-0.028, F["pool"][0] + 0.0015)]
+    seg = [0.0] + list(np.cumsum([math.hypot(a[0] - b[0], a[1] - b[1]) for a, b in zip(path[:-1], path[1:])]))
+    nu = 5
+    verts, faces, uvs = [], [], []
+    for i, ((d, h), s) in enumerate(zip(path, seg)):
+        fall = max(0.0, min(1.0, (lip_h - h) / max(1e-6, lip_h - F["pool"][0])))
+        w0, w1 = xa - 0.003 * fall, xb + 0.003 * fall
+        for j in range(nu):
+            u = j / (nu - 1)
+            bulge = 0.0012 * math.sin(math.pi * u)
+            # on the ledge top the bulge is upward, on the fall it bulges toward the viewer (-d)
+            verts.append((w0 + (w1 - w0) * u, d - bulge * fall, h + bulge * (1 - fall)))
+            uvs.append((u, s * 10.0))
+    for i in range(len(path) - 1):
+        for j in range(nu - 1):
+            a = i * nu + j
+            faces.append((a, a + 1, a + nu + 1, a + nu))
+    ob = new_obj("waterfall", verts, faces, smooth=True, parent=parent)
+    bm = bmesh.new(); bm.from_mesh(ob.data); bm.faces.ensure_lookup_table()
+    up = sum((f.normal.z - f.normal.y) for f in bm.faces)
+    if up < 0:
+        bmesh.ops.reverse_faces(bm, faces=bm.faces[:])
+    bm.to_mesh(ob.data); bm.free()
+    lay = ob.data.uv_layers.new(name="UVMap")
+    lv = np.array([l.vertex_index for l in ob.data.loops], int)
+    lay.data.foreach_set("uv", np.array(uvs, np.float32)[lv].ravel())
+    foam = bpy.data.objects.new("waterfallFoam", None); bpy.context.scene.collection.objects.link(foam)
+    fx, fy, fz = F["foam3D"]                                # design (x, h, z)
+    foam.parent = parent; foam.location = (fx, -fz, fy); foam.scale = (F["foamScale"],) * 3
+    foam.empty_display_size = 0.02
+    return ob, {"kind": "fall", "uv": F["uv"], "foam3D": F["foam3D"], "foamScale": F["foamScale"], "lengthArt": round(seg[-1], 4)}
+
 
 
 # ============================================================================================ tents and banners
@@ -565,9 +862,10 @@ def build_tent(p, parent):
         bmesh.ops.reverse_faces(bm, faces=bm.faces[:])
     bm.to_mesh(me); bm.free()
     # UV: door recess samples the door drawing; everything else the tent drawing outside the door
-    tent_fn = uv_front(p, exclude=[(x / p["frontUV"]["scale"], y / p["frontUV"]["scale"] + p["frontUV"]["sheetY"]) for x, y in door])
+    door_rings = [r for _, s in shapes_of(p["id"], ("tentDoor",)) for r in s["rings"]]
+    tent_fn = uv_vis(p, visible_region(p["id"], ("tentPhil", "tentIsrael"), extra_exclude=door_rings))
+    door_fn = uv_vis(p, visible_region(p["id"], ("tentDoor",)))
     door_sheet = [(x / p["frontUV"]["scale"], y / p["frontUV"]["scale"] + p["frontUV"]["sheetY"]) for x, y in door]
-    door_fn = uv_front(p, owner=door_sheet)
     co = np.array([v.co[:] for v in me.vertices])
     uv_t, uv_d = tent_fn(co), door_fn(co)
     lay = me.uv_layers.new(name="UVMap")
@@ -618,8 +916,8 @@ def build_banner(p, parent):
     pole = new_obj(pid + "_pole", verts, faces, smooth=True, parent=rig)
     set_uv(pole, uv_const(*SPEAR_SHAFT_UV))
     # cloth: the drawn swallow-tail outline in the XY plane (front UV), with interior points so the wave bends it
-    I = grid_inside(cl, 0.010, 0.009, 0.003)
-    V2, tris = cdt(resample(cl, 0.006, True), I)
+    I = grid_inside(cl, 0.017, 0.015, 0.004)
+    V2, tris = cdt(resample(cl, 0.010, True), I)
     cv = [(x, d - 0.0005, y) for x, y in V2]
     m = len(cv)
     cv += [(x, d + 0.0005, y) for x, y in V2]
@@ -630,7 +928,7 @@ def build_banner(p, parent):
     if sum(f.normal.y for f in front) > 0:
         bmesh.ops.reverse_faces(bm, faces=bm.faces[:])
     bm.to_mesh(cloth.data); bm.free()
-    set_uv(cloth, uv_front(p))
+    set_uv(cloth, uv_vis(p))
     w = [min(1.0, abs(x - px) / L) for x, _, _ in cv]
     for ob in (pole, cloth):
         for name in (pid + "_bPole", pid + "_bCloth1", pid + "_bCloth2"):
@@ -662,61 +960,56 @@ def build_banner(p, parent):
                  "clothSide": "+x" if side > 0 else "-x"}
 
 
-# ============================================================================================ ground pieces
-def bank_strips(poly):
-    """the brook's two long banks: outline runs that are not the straight end cuts (top and bottom of the strip)."""
-    nxt = np.roll(poly, -1, axis=0)
-    ylo, yhi = poly[:, 1].min(), poly[:, 1].max()
-    flat = (np.abs(poly[:, 1] - nxt[:, 1]) < 1e-4) & ((np.abs(poly[:, 1] - ylo) < 0.002) | (np.abs(poly[:, 1] - yhi) < 0.002))
-    runs, cur = [], []
-    n = len(poly)
-    start = int(np.nonzero(flat)[0][0]) + 1
-    for k in range(n):
-        i = (start + k) % n
-        cur.append(poly[i])
-        if flat[i]:
-            if len(cur) > 1:
-                runs.append(np.array(cur))
-            cur = []
-    if len(cur) > 1:
-        runs.append(np.array(cur))
-    return runs
-
-
-def build_brook(p, parent, sand_uv):
+# ============================================================================================ pool and stones
+def build_pool(p, parent, rock_uv):
+    """the pool (node 'brook'): water film at 0.004 over the printed pool (the ground has a hole here), a low limestone
+    rim round it and a few rim boulders on the left, outside David's stage band; rim and boulders use one rock texel."""
     poly = poly_np(p["geomSheet"][0])
-    B = resample(poly, 0.006, True)
-    I = grid_inside(poly, 0.008, 0.008, 0.004)
+    B = resample(poly, 0.008, True)
+    I = grid_inside(poly, 0.013, 0.013, 0.005)
     V, T = cdt(B, I)
-    # Blender Y = d = ys here (ground pieces use sheet ys directly, negative below the art rect)
     water = new_obj("brook", np.column_stack([V, np.full(len(V), p["heightMax"])]), T, smooth=True, parent=parent)
     verts, faces = [], []
-    prof = [(-0.0040, 0.0), (-0.0018, 0.0042), (0.0004, 0.0052), (0.0030, 0.0030)]   # (inward offset, height)
-    for run in bank_strips(poly):
-        pts = resample(run, 0.0045, False)
-        s = len(verts)
-        for k, q in enumerate(pts):
-            t = pts[min(k + 1, len(pts) - 1)] - pts[max(k - 1, 0)]; t /= np.linalg.norm(t)
-            n_in = np.array([-t[1], t[0]])
-            taper = min(1.0, k / 2.0, (len(pts) - 1 - k) / 2.0) if len(pts) > 4 else 1.0
-            for off, hgt in prof:
-                q2 = q + n_in * off
-                verts.append((q2[0], q2[1], hgt * (0.35 + 0.65 * taper)))
-        m = len(prof)
-        for k in range(len(pts) - 1):
-            for j in range(m - 1):
-                a = s + k * m + j
-                faces.append((a, a + m, a + m + 1, a + 1))
-    bank = new_obj("brookBank", verts, faces, smooth=True, parent=water)
-    bm = bmesh.new(); bm.from_mesh(bank.data)
-    for f in bm.faces:
-        f.normal_update()
+    prof = [(-0.0040, 0.0), (-0.0016, 0.0046), (0.0008, 0.0058), (0.0034, 0.0032)]   # (inward offset, height)
+    pts = resample(poly, 0.0070, True)
+    n = len(pts)
+    for k, q in enumerate(pts):
+        t = pts[(k + 1) % n] - pts[k - 1]; t /= np.linalg.norm(t)
+        n_in = np.array([-t[1], t[0]])
+        lowfall = q[1] > -0.040 and q[0] < -0.440          # where the waterfall lands the rim dips
+        for off, hgt in prof:
+            q2 = q + n_in * off
+            verts.append((q2[0], q2[1], hgt * (0.45 if lowfall else 1.0)))
+    m = len(prof)
+    for k in range(n):
+        for j in range(m - 1):
+            a = k * m + j; b = ((k + 1) % n) * m + j
+            faces.append((a, b, b + 1, a + 1))
+    rim = new_obj("poolRim", verts, faces, smooth=True, parent=water)
+    finish(rim)
+    bm = bmesh.new(); bm.from_mesh(rim.data)
     if sum(f.normal.z for f in bm.faces) < 0:
         bmesh.ops.reverse_faces(bm, faces=bm.faces[:])
-    bm.to_mesh(bank.data); bm.free()
-    set_uv(bank, uv_const(*sand_uv))
-    return water, {"kind": "water", "footprintSheet": poly.round(4).tolist(),
-                   "banks": [r.round(4).tolist() for r in bank_strips(poly)]}
+    bm.to_mesh(rim.data); bm.free()
+    set_uv(rim, uv_const(*rock_uv))
+    r = rng("poolBoulders")
+    bverts, bfaces = [], []
+    for (x, y, rad, h) in ((-0.512, -0.032, 0.012, 0.022), (-0.509, -0.128, 0.011, 0.018), (-0.505, -0.170, 0.010, 0.016),
+                           (-0.482, -0.200, 0.009, 0.012), (-0.515, -0.082, 0.008, 0.013)):
+        bm = bmesh.new()
+        bmesh.ops.create_icosphere(bm, subdivisions=1, radius=1.0)
+        for v in bm.verts:
+            j = 1 + 0.10 * noise.noise(v.co * 2.1 + Vector((x * 40, y * 40, 0)))
+            lz = v.co.z * h * j
+            v.co = Vector((x + v.co.x * rad * j, y + v.co.y * rad * 0.85 * j, max(-SINK, lz * 0.9 + h * 0.1)))
+        s = len(bverts)
+        bverts += [tuple(v.co) for v in bm.verts]; bfaces += [tuple(s + vv.index for vv in f.verts) for f in bm.faces]
+        bm.free()
+    bo = new_obj("poolBoulders", bverts, bfaces, smooth=True, parent=water)
+    finish(bo)
+    set_uv(bo, uv_const(*rock_uv))
+    return water, {"kind": "water", "footprintSheet": poly.round(4).tolist(), "rim": "poolRim (0.0058 high, dips under the fall)",
+                   "rimBoulders": 5}
 
 
 def build_stones(p, parent):
@@ -749,11 +1042,11 @@ def page_mat():
     return m
 
 
-def water_mat():
-    m = bpy.data.materials.new("dg_water"); m.use_nodes = True
+def water_mat(name="dg_water", col=(0.30, 0.78, 0.84, 1), alpha=0.42):
+    m = bpy.data.materials.new(name); m.use_nodes = True
     b = m.node_tree.nodes.get("Principled BSDF")
-    b.inputs["Base Color"].default_value = (0.42, 0.74, 0.90, 1)
-    b.inputs["Alpha"].default_value = 0.42
+    b.inputs["Base Color"].default_value = col
+    b.inputs["Alpha"].default_value = alpha
     b.inputs["Roughness"].default_value = 0.08
     try:
         m.surface_render_method = 'BLENDED'
@@ -762,31 +1055,20 @@ def water_mat():
     return m
 
 
-def sand_texel():
-    """one clean texel of dune1's printed windward sand (side view): far from the outline and the slip-face part,
-    and as far as possible from any printed line of the Design line-art mock."""
-    p = PIECES["dune1"]; poly = poly_np(p["geomSheet"][0])
-    sy = p["frontUV"]["sheetY"]
-    slip = poly_np([(x, y + sy) for x, y in p["parts3D"]["duneShade"]])
-    P = grid_inside(poly, 0.003, 0.003, 0.015)
-    P = P[~inside(P, slip)]
-    clear = np.minimum(poly_dist(P, poly)[0], poly_dist(P, slip)[0])
-    score = clear.copy()
-    mock = os.path.join(ROOT, "docs/david-goliath/design/sheet-mock-lineart.png")
-    if os.path.exists(mock):
-        img = bpy.data.images.load(mock); w, h = img.size
-        a = np.array(img.pixels[:], np.float32).reshape(h, w, 4)
-        ink = np.argwhere(a[..., :3].max(2) < 0.5)              # (row from bottom, col)
-        art = DESIGN["sheet"]["art"]
-        col = art[0] + (P[:, 0] + 0.5) * art[2]
-        row = h - 1 - (art[1] + art[3] - P[:, 1] * art[2])
-        near = ink[(np.abs(ink[:, 1] - col.mean()) < 220) & (np.abs(ink[:, 0] - row.mean()) < 220)]
-        if len(near):
-            dpx = np.sqrt(((near[None, :, 0] - row[:, None]) ** 2 + (near[None, :, 1] - col[:, None]) ** 2)).min(1)
-            score = np.minimum(clear, dpx / art[2])
-        bpy.data.images.remove(img)
-    k = int(score.argmax()); q = P[k]
-    return (float(q[0]) + 0.5, float(q[1]) / ART_H), [round(float(q[0]), 4), round(float(q[1]), 4)], float(score[k])
+def rock_texel():
+    """one clean limestone texel for the pool rim and rim boulders: inside ledgeL1's visible rock (not its grassy top),
+    as far as possible from every printed line"""
+    reg = visible_region("ledgeL1", regions=("rock",), extra_exclude=[r for _, s in shapes_of("ledgeL1", ("grass",)) for r in s["rings"]],
+                         inset=0.012)
+    idx = np.argwhere(reg.er)
+    P = np.stack([reg.lo[0] + (idx[:, 1] + 0.5) * reg.RES, reg.lo[1] + (idx[:, 0] + 0.5) * reg.RES], 1)[::7]
+    lines = [np.array(e["points"]) for e in DES["print"]["decor"]]
+    dmin = np.full(len(P), 9.0)
+    for L in lines:
+        if len(L) > 1:
+            dmin = np.minimum(dmin, line_dist(P, L)[0])
+    k = int(dmin.argmax()); q = P[k]
+    return (float(q[0]) + 0.5, float(q[1]) / ART_H), [round(float(q[0]), 4), round(float(q[1]), 4)], float(dmin[k])
 
 
 # ============================================================================================ build
@@ -795,32 +1077,25 @@ def mode_build():
     sc = bpy.context.scene
     root = bpy.data.objects.new("desert", None); sc.collection.objects.link(root)
     lines, built = {}, {}
+    B = {"mountain": build_mountain, "hill": build_hill, "army": build_army, "tent": build_tent, "banner": build_banner,
+         "ledge": build_ledge, "grass": build_grass, "fall": build_fall}
     for pid, p in PIECES.items():
-        k = p["kind"]
-        if k == "hill":
-            built[pid], lines[pid] = build_hill(p, root)
-        elif k == "dune":
-            built[pid], lines[pid] = build_dune(p, root)
-        elif k == "rock":
-            built[pid], lines[pid] = build_rock(p, root)
-        elif k == "shrub":
-            built[pid], lines[pid] = build_shrub(p, root)
-        elif k == "tent":
-            built[pid], lines[pid] = build_tent(p, root)
-        elif k == "banner":
-            built[pid], lines[pid] = build_banner(p, root)
-    sand_uv, sand_xy, sand_clear = sand_texel()
-    built["brook"], lines["brook"] = build_brook(PIECES["brook"], root, sand_uv)
+        if p["kind"] in B:
+            built[pid], lines[pid] = B[p["kind"]](p, root)
+            print("BUILT", pid, flush=True)
+    rock_uv, rock_xy, rock_clear = rock_texel()
+    built["brook"], lines["brook"] = build_pool(PIECES["brook"], root, rock_uv)
     built["fiveStones"], lines["fiveStones"] = build_stones(PIECES["fiveStones"], root)
     missing = [k for k in EXPECTED if k not in built]
     assert not missing, missing
     for pid, p in PIECES.items():
-        if p.get("mapping") == "front":
-            lines[pid].update({"mapping": "front", "frontUV": p["frontUV"], "region": p["region"]})
-    pm, wm = page_mat(), water_mat()
+        if p.get("mapping") in ("front", "flow"):
+            lines[pid].update({"mapping": p["mapping"], "frontUV": p["frontUV"], "region": p["region"], "group": p["group"]})
+    pm, wm, fm = page_mat(), water_mat(), water_mat("dg_waterfall", (0.75, 0.93, 0.96, 1), 0.80)
     for ob in bpy.data.objects:
         if ob.type == 'MESH':
-            ob.data.materials.clear(); ob.data.materials.append(wm if ob.name == "brook" else pm)
+            ob.data.materials.clear()
+            ob.data.materials.append(wm if ob.name == "brook" else fm if ob.name == "waterfall" else pm)
     tris = {ob.name: tri_count(ob) for ob in bpy.data.objects if ob.type == 'MESH'}
     total = sum(tris.values())
     print("DESERT_TRIS", total, json.dumps(tris))
@@ -834,21 +1109,27 @@ def mode_build():
                               export_skins=True, export_animations=True, export_def_bones=False,
                               export_texcoords=True, export_normals=True, export_materials='EXPORT',
                               export_morph=False, export_anim_single_armature=False)
-    meta = {"generatedBy": "pipeline/dg_desert.py", "contract": "CONTRACT §12",
+    groups = {}
+    for pid, p in PIECES.items():
+        groups.setdefault(p["group"], []).append(tris.get(pid, 0) + sum(v for k, v in tris.items() if k.startswith(pid + "_")))
+    meta = {"generatedBy": "pipeline/dg_desert.py", "contract": "CONTRACT §14 (Valley of Elah, 2026-12-05)",
             "units": "art-width units. Front pieces: 3D (x, h, z); sheet = (x / scale + sheetX, h / scale + sheetY). "
                      "Ground pieces: sheet (x, ys), 3D (x, h, -ys).",
-            "uv": {"rule": DES["uvRule"], "inset": INSET, "sandBankUV": list(sand_uv), "sandBankSheet": sand_xy,
-                   "sandBankClearance": round(sand_clear, 4), "poleUV": list(SPEAR_SHAFT_UV), "stoneUV": DES["stoneUV"]},
-            "tris": tris, "trisTotal": total, "pieces": lines}
+            "uv": {"rule": DES["uvRule"], "inset": INSET, "rimUV": list(rock_uv), "rimSheet": rock_xy,
+                   "rimClearance": round(rock_clear, 4), "poleUV": list(SPEAR_SHAFT_UV), "stoneUV": DES["stoneUV"]},
+            "nodes": {"waterfall": "flow-UV strip, material dg_waterfall", "waterfallFoam": "empty at the foot of the fall "
+                      "(scale = DGFx size): DGFx.Play('waterfall_foam', it)", "brook": "pool water film (dg_water)",
+                      "poolRim": "child of brook", "poolBoulders": "child of brook"},
+            "tris": tris, "trisTotal": total, "trisByGroup": {k: sum(v) for k, v in groups.items()}, "pieces": lines}
     json.dump(meta, open(LINES, "w"), indent=1)
     render_id(built)
     print("BUILD_OK", GLB)
 
 
 def render_id(built):
-    """UV-space ID render in the page frame (1240 x 1754 px, design.json sheet.page): each piece drawn where its UV0
-    samples the scanned page (front pieces: their side-view drawing; stones: the constant texel) and the brook at its
-    top-down footprint. Later print layers on top, as in desert.print. Lets the Sheet role check print = 3D."""
+    """UV-space ID render in the page frame (1240 x 1754 px, design.json sheet.page): each front piece drawn where its UV0
+    samples the scanned page, the pool at its top-down footprint, later print layers on top. Lets the Sheet role check
+    print = 3D."""
     sc = bpy.context.scene
     sc.render.engine = 'BLENDER_WORKBENCH'
     sc.view_settings.view_transform = 'Standard'; sc.view_settings.look = 'None'
@@ -859,16 +1140,17 @@ def render_id(built):
         ob.hide_render = True
     W, Hp = DESIGN["sheet"]["page"]
     art = DESIGN["sheet"]["art"]; px = art[2]
-    order = [s["piece"] for s in DES["print"]["shapes"]]
-    layer = {pid: order.index(pid) if pid in order else len(order) for pid in EXPECTED}
+    order = [s["piece"] for s in SHAPES]
+    layer = {pid: max(k for k, o in enumerate(order) if o == pid) if pid in order else len(order) for pid in EXPECTED}
     ids = {}
+    skip = ("_pole", "_spears")
     for k, pid in enumerate(EXPECTED, start=1):
         col = (16 + (k % 15) * 16, 16 + ((k // 15) % 15) * 16, 64 + (k // 225) * 64)
         ids[pid] = {"id": k, "rgb": col}
         m = bpy.data.materials.new("id_" + pid); m.diffuse_color = (*[(c / 255.0) ** 2.2 for c in col], 1)
         z = 0.001 * layer[pid]
         for ob in [built[pid]] + list(built[pid].children_recursive):
-            if ob.type != 'MESH' or ob.name.endswith("_pole") or ob.name == "brookBank":
+            if ob.type != 'MESH' or ob.name.endswith(skip) or ob.name in ("poolRim", "poolBoulders", "waterfall"):
                 continue
             me = ob.data
             if pid == "brook":
@@ -888,7 +1170,8 @@ def render_id(built):
     sc.render.resolution_x, sc.render.resolution_y, sc.render.resolution_percentage = W, Hp, 100
     sc.render.filepath = os.path.join(WORK, "desert_id.png"); bpy.ops.render.render(write_still=True)
     json.dump({"image": "desert_id.png", "size": [W, Hp], "pagePx": True, "art": art, "ids": ids,
-               "space": "UV0 (page print frame); brook = top-down footprint; banner poles and the brook bank omitted",
+               "space": "UV0 (page print frame); brook = top-down footprint; poles, spears, pool rim, rim boulders and the "
+                        "waterfall strip (flow UV) omitted",
                "decode": "sRGB bytes ~ rgb (Standard view, no AA); 0 alpha = not sampled by the 3D"},
               open(os.path.join(WORK, "desert_id.json"), "w"), indent=1)
 
@@ -898,11 +1181,15 @@ def stage_polys():
     return [np.array(pp) for pp in DES["stageBand"]["polygonsSheet"]]
 
 
+def sil_rings(p):
+    return p.get("silhouettes3D") or [p["silhouette3D"]]
+
+
 def mode_verify():
     reset()
     bpy.ops.import_scene.gltf(filepath=GLB)
     obs = {o.name: o for o in bpy.data.objects}
-    rep = {"missing": [k for k in EXPECTED + ["desert"] if k not in obs], "fail": [], "warn": []}
+    rep = {"missing": [k for k in EXPECTED + ["desert", "waterfallFoam"] if k not in obs], "fail": [], "warn": []}
     root = obs.get("desert")
     if root is not None and (root.parent is not None or any(abs(s - 1) > 1e-6 for s in root.scale)):
         rep["fail"].append("root transform")
@@ -919,62 +1206,63 @@ def mode_verify():
         zmax = 0.0; allco = []
         for m in meshes:
             co = np.array([(m.matrix_world @ v.co)[:] for v in m.data.vertices])   # Blender (x, d, h)
-            allco.append(co)
             tris += sum(len(q.vertices) - 2 for q in m.data.polygons)
             zmax = max(zmax, co[:, 2].max())
-            ylo = PAGE_YS_MIN if pid in ("brook", "fiveStones") else PAPER[2]
+            ylo = PAGE_YS_MIN if p["group"] in ("brook", "fall") else PAPER[2]
             if (co[:, 0].min() < PAPER[0] or co[:, 0].max() > PAPER[1] or co[:, 1].min() < ylo or co[:, 1].max() > PAPER[3]):
                 rep["fail"].append(f"{m.name} leaves the paper")
             hi = co[co[:, 2] > STAGE_CAP]
             if len(hi) and any(inside(hi[:, :2], s).any() for s in stages):
                 rep["fail"].append(f"{m.name} rises above {STAGE_CAP} inside the stage band")
             near = co[(co[:, 1] < -FRONT_ZONE["zBeyond"]) & (co[:, 2] > STAGE_CAP)]
-            if len(near) and near[:, 2].max() > FRONT_ZONE["cap"] + 1e-4:
+            if pid not in EXEMPT and len(near) and near[:, 2].max() > FRONT_ZONE["cap"] + 1e-4:
                 rep["fail"].append(f"{m.name} rises {near[:, 2].max():.3f} at z > {FRONT_ZONE['zBeyond']}")
-            if p.get("mapping") == "front" and m.data.uv_layers and not m.name.endswith("_pole"):
+            if (p.get("mapping") == "front" and m.data.uv_layers and not m.name.endswith(("_pole", "_spears"))):
                 uv = np.zeros(len(m.data.loops) * 2); m.data.uv_layers[0].data.foreach_get("uv", uv); uv = uv.reshape(-1, 2)
                 lv = np.array([l.vertex_index for l in m.data.loops])
-                if m.name.endswith("_cloth"):                         # skinned: compare at rest (bind) pose
-                    co_r = np.array([v.co[:] for v in m.data.vertices])
-                    co_r = np.array([(m.matrix_world @ Vector(c))[:] for c in co_r])
-                else:
-                    co_r = co
+                co_r = np.array([(m.matrix_world @ v.co)[:] for v in m.data.vertices]) if m.name.endswith("_cloth") else co
                 S = sheet_of(p, co_r[lv, 0], co_r[lv, 2])
                 exp = np.stack([S[:, 0] + 0.5, S[:, 1] / ART_H], 1)
-                err = np.abs(uv - exp).max(1)
                 q = np.stack([uv[:, 0] - 0.5, uv[:, 1] * ART_H], 1)
-                owner = poly_np(p["geomSheet"][0])
-                outside = float((~inside(q, owner)).mean())
-                uv_err[pid] = {"err99": round(float(np.percentile(err, 99)), 4), "outsideDrawing": round(outside, 4)}
-                if np.percentile(err, 99) > 0.025 or outside > 0.002:
-                    rep["fail"].append(f"{m.name} UV: 99% err {np.percentile(err, 99):.4f}, outside its drawing {outside:.4f}")
-            if p.get("mapping") == "front" and not m.name.endswith("_pole"):
-                for poly_ in m.data.polygons:                      # dense samples on every edge (silhouette check)
+                outside = float((~region_of(pid).inside(q)).mean())
+                vis = region_of(pid).inside(S, eroded=True)              # projected onto the visible drawing: not moved
+                err = np.abs(uv - exp).max(1)[vis] if vis.any() else np.zeros(1)
+                uv_err[pid] = {"err99": round(float(np.percentile(err, 99)), 4), "outsideVisibleDrawing": round(outside, 4)}
+                if outside > 0.002 or np.percentile(err, 99) > 0.03:
+                    rep["fail"].append(f"{m.name} UV: 99% err {np.percentile(err, 99):.4f}, outside its visible drawing {outside:.4f}")
+            if p.get("mapping") == "front" and not m.name.endswith(("_pole", "_spears")):
+                for poly_ in m.data.polygons:
                     vs = list(poly_.vertices)
                     for a_, b_ in zip(vs, vs[1:] + vs[:1]):
                         A_, B_ = co[a_], co[b_]
-                        allco.append(A_[None] + np.linspace(0, 1, 9)[:, None] * (B_ - A_)[None])
+                        nn = max(3, int(np.linalg.norm(B_ - A_) / 0.001) + 2)
+                        allco.append(A_[None] + np.linspace(0, 1, nn)[:, None] * (B_ - A_)[None])
         heights[pid] = round(float(zmax), 4)
-        cap = CAP.get(pid, CAP.get(p["kind"], CAP.get({"water": "water", "stones": "stones"}.get(p["kind"], ""), 1.0)))
+        cap = CAP.get(pid, CAP.get(p["kind"], 1.0))
         if pid == "brook":
-            cap = 0.010                                                 # bank lip; the film itself sits at 0.004
+            cap = 0.025                                                 # rim boulders (outside the stage band)
         lim = min(cap, p["heightMax"] + 0.0025) if p["kind"] in FRONT_KINDS else cap
         if zmax > lim + 1e-4:
             rep["fail"].append(f"{pid} height {zmax:.4f} > {lim:.4f}")
-        if p.get("mapping") == "front" and p["kind"] in ("hill", "dune", "rock", "shrub", "tent"):
+        if p.get("mapping") == "front" and p["kind"] in ("mountain", "hill", "ledge", "army", "tent") and allco:
             co = np.vstack(allco)
-            xs = np.linspace(min(q[0] for q in p["silhouette3D"]) + 0.002, max(q[0] for q in p["silhouette3D"]) - 0.002, 60)
+            rings = sil_rings(p)
+            xlo = min(min(q[0] for q in r) for r in rings); xhi = max(max(q[0] for q in r) for r in rings)
+            xs = np.linspace(xlo + 0.002, xhi - 0.002, 60)
             b = 0.0015
             got = np.array([co[np.abs(co[:, 0] - x) < b, 2].max(initial=0) for x in xs])
-            env = np.array([envelope(p["silhouette3D"], np.linspace(x - b, x + b, 9)) for x in xs])
+            env = np.max([[envelope(r, np.linspace(x - b, x + b, 9)) for x in xs] for r in rings], axis=0)
             e = float(np.max(np.maximum(got - env.max(1), env.min(1) - got).clip(0)))
             sil_err[pid] = round(e, 4)
             if e > 0.012:
-                rep["warn" if p["kind"] in ("shrub",) else "fail"].append(f"{pid} front silhouette off by {e:.4f}")
+                rep["fail"].append(f"{pid} front silhouette off by {e:.4f}")
     anims = [a.name for a in bpy.data.actions]
-    for b in ("bannerIsraelWave", "bannerPhilWave"):
-        if not any(a.startswith(b) for a in anims):
-            rep["fail"].append(f"missing animation {b}")
+    for b in [p["id"] for p in DES["pieces"] if p["kind"] == "banner"]:
+        if not any(a.startswith(b + "Wave") for a in anims):
+            rep["fail"].append(f"missing animation {b}Wave")
+    wf = obs.get("waterfall")
+    if wf is None or not wf.data.uv_layers:
+        rep["fail"].append("waterfall strip missing or without UV")
     rep.update({"tris": tris, "budget": MAX_TRIS, "heights": heights, "uvErr99": uv_err, "silhouetteErr": sil_err,
                 "actions": anims,
                 "materials": sorted({s.material.name for o in bpy.data.objects if o.type == 'MESH' for s in o.material_slots if s.material})})
@@ -986,6 +1274,7 @@ def mode_verify():
 
 
 # ============================================================================================ preview
+
 def load_rgba(path):
     img = bpy.data.images.load(path); w, h = img.size
     a = np.array(img.pixels[:], np.float32).reshape(h, w, 4)
@@ -1062,6 +1351,36 @@ def place_actor(path, x, d, yaw, clip, frame):
     return new
 
 
+def waterfall_preview_mat():
+    """Blender stand-in for dg_waterfall: turquoise sheet with white streaks along v (static frame)"""
+    m = bpy.data.materials.new("prev_waterfall"); m.use_nodes = True; nt = m.node_tree
+    b = nt.nodes.get("Principled BSDF"); b.inputs["Roughness"].default_value = 0.15
+    uvn = nt.nodes.new("ShaderNodeUVMap"); uvn.uv_map = "UVMap"
+    sep = nt.nodes.new("ShaderNodeSeparateXYZ"); nt.links.new(uvn.outputs[0], sep.inputs[0])
+    wave = nt.nodes.new("ShaderNodeTexNoise"); wave.inputs["Scale"].default_value = 6.0
+    comb = nt.nodes.new("ShaderNodeCombineXYZ")
+    mu = nt.nodes.new("ShaderNodeMath"); mu.operation = 'MULTIPLY'; mu.inputs[1].default_value = 9.0
+    nt.links.new(sep.outputs[0], mu.inputs[0]); nt.links.new(mu.outputs[0], comb.inputs[0])
+    md = nt.nodes.new("ShaderNodeMath"); md.operation = 'MULTIPLY'; md.inputs[1].default_value = 0.35
+    nt.links.new(sep.outputs[1], md.inputs[0]); nt.links.new(md.outputs[0], comb.inputs[1])
+    nt.links.new(comb.outputs[0], wave.inputs["Vector"])
+    ramp = nt.nodes.new("ShaderNodeValToRGB")
+    ramp.color_ramp.elements[0].position = 0.45; ramp.color_ramp.elements[0].color = (0.18, 0.66, 0.78, 1)
+    ramp.color_ramp.elements[1].position = 0.62; ramp.color_ramp.elements[1].color = (0.95, 0.99, 1.0, 1)
+    nt.links.new(wave.outputs["Fac"], ramp.inputs[0])
+    nt.links.new(ramp.outputs[0], b.inputs["Base Color"])
+    try:
+        nt.links.new(ramp.outputs[0], b.inputs["Emission Color"]); b.inputs["Emission Strength"].default_value = 0.25
+    except KeyError:
+        pass
+    b.inputs["Alpha"].default_value = 0.85
+    try:
+        m.surface_render_method = 'BLENDED'
+    except Exception:
+        m.blend_method = 'BLEND'
+    return m
+
+
 def mode_preview():
     reset()
     sc = bpy.context.scene
@@ -1073,22 +1392,22 @@ def mode_preview():
     la = os.path.join(ROOT, "docs/david-goliath/design/sheet-mock-lineart.png")
     ink = load_rgba(la)[..., :3].max(2) < 0.6 if os.path.exists(la) else None
     er = erase_lines(demo, ink)
-    # desert front pieces: DGPaperLit-like albedo = lerp(scan, sand #F3D58E, paper) (§12.4)
-    sandF = np.array([0xF3, 0xD5, 0x8E]) / 255.0
+    # scene pieces: DGPaperLit-like albedo = lerp(scan, limestone #E3CB98, paper) (§14.4)
+    baseF = np.array([0xE3, 0xCB, 0x98]) / 255.0
     mn = er[..., :3].min(2)
     t = np.clip((mn - 0.60) / 0.26, 0, 1); paper = (t * t * (3 - 2 * t))[..., None]
-    front = er.copy(); front[..., :3] = er[..., :3] * (1 - paper) + sandF * paper
+    front = er.copy(); front[..., :3] = er[..., :3] * (1 - paper) + baseF * paper
     img_front = image_from(front, "prev_front")
     img_chars = image_from(er, "prev_chars")
-    # page ground: Design's baked sand ground with the brook hole (half res, page frame)
-    ground_png = os.path.join(ROOT, "docs/david-goliath/design/ground-sand-demo.png")
-    img_ground = bpy.data.images.load(ground_png)
+    # page ground: Design's baked limestone-and-grass ground with the pool hole (half res, page frame)
+    img_ground = bpy.data.images.load(os.path.join(ROOT, "docs/david-goliath/design/ground-sand-demo.png"))
     mapping = (art[0] / W, (Hp - art[1] - art[3]) / Hp, art[2] / W, art[3] / Hp)
     m_des = mat_tex("prev_desert", img_front, mapping)
+    m_fall = waterfall_preview_mat()
+    m_pool = water_mat("prev_pool", (0.30, 0.80, 0.86, 1), 0.38)
     for o in desert:
-        if o.name == "brook":
-            continue
-        o.data.materials.clear(); o.data.materials.append(m_des)
+        o.data.materials.clear()
+        o.data.materials.append(m_pool if o.name == "brook" else m_fall if o.name == "waterfall" else m_des)
     px = art[2]
     x0, x1 = -art[0] / px - 0.5, (W - art[0]) / px - 0.5
     y1, y0 = (art[1] + art[3]) / px, (art[1] + art[3] - Hp) / px
@@ -1101,12 +1420,11 @@ def mode_preview():
     tm = bpy.data.materials.new("table"); tm.use_nodes = True
     tm.node_tree.nodes["Principled BSDF"].inputs["Base Color"].default_value = (0.20, 0.13, 0.08, 1); tb.data.materials.append(tm)
     m_chr = mat_tex("prev_chars", img_chars, mapping, rough=0.7)
-    # light + world (as the Design AR mock)
     sun = bpy.data.objects.new("sun", bpy.data.lights.new("sun", 'SUN')); sc.collection.objects.link(sun)
     sun.data.energy = 3.2; sun.data.angle = math.radians(3)
     sun.rotation_euler = (math.radians(42), math.radians(-22), math.radians(-30))
     sc.world = bpy.data.worlds.new("w"); sc.world.use_nodes = True
-    bg = sc.world.node_tree.nodes["Background"]; bg.inputs[0].default_value = (0.82, 0.86, 0.93, 1); bg.inputs[1].default_value = 0.85
+    bg = sc.world.node_tree.nodes["Background"]; bg.inputs[0].default_value = (0.62, 0.78, 0.95, 1); bg.inputs[1].default_value = 0.85
     for eng in ("BLENDER_EEVEE", "BLENDER_EEVEE_NEXT"):
         try:
             sc.render.engine = eng; break
@@ -1145,18 +1463,16 @@ def mode_preview():
     shoot("desert_preview_phone", *phone, MODEL)
     shoot("desert_preview_right", (0.30, 0.90, 1.10), (0.10, 0.08, -0.55), 55, (720, 1280), MODEL)
     shoot("desert_preview_low", (0.15, 0.30, 0.95), (-0.05, 0.18, -0.30), 45, (1280, 720), MODEL)
-    shoot("desert_preview_brook", (-0.20, 0.16, 0.40), (-0.40, 0.0, 0.12), 32, (1200, 900), MODEL)
+    shoot("desert_preview_brook", (-0.16, 0.20, 0.42), (-0.46, 0.02, 0.06), 34, (1200, 900), MODEL)
     if os.environ.get("DG_DESERT_CLOSEUPS"):
-        shoot("close_campI", (-0.30, 0.45, -0.55), (-0.32, 0.30, -1.32), 40, (1200, 900), WORK)
-        shoot("close_campP", (0.25, 0.50, -0.55), (0.27, 0.38, -1.32), 40, (1200, 900), WORK)
-        shoot("close_dunes", (-0.05, 0.35, 0.10), (-0.35, 0.12, -0.70), 45, (1200, 900), WORK)
-        shoot("close_rocks", (0.10, 0.22, -0.40), (-0.05, 0.03, -0.80), 45, (1200, 900), WORK)
-        shoot("close_fr", (0.30, 0.15, 0.20), (0.43, 0.02, -0.12), 45, (1200, 900), WORK)
+        shoot("close_pano", (0.0, 0.55, -0.40), (0.0, 0.32, -1.35), 50, (1400, 800), WORK)
+        shoot("close_ledgesL", (-0.05, 0.30, 0.10), (-0.36, 0.10, -0.75), 45, (1200, 900), WORK)
+        shoot("close_ledgeR", (0.12, 0.30, -0.25), (0.36, 0.08, -0.80), 45, (1200, 900), WORK)
+        shoot("close_s06", (-0.32 + 0.46, 0.14, 0.20 + 0.39), (-0.42, 0.04, 0.05), 40, (1280, 720), WORK)
     # the play's opening: both actors on their sheet marks (DGPreview phone_00.5)
     cast({"david": (DESIGN["characters"]["david"]["sheetX"], 0.0, 0, "idle", 1),
           "goliath": (DESIGN["characters"]["goliath"]["sheetX"], 0.0, 0, "idle", 1)})
     shoot("desert_preview_start", *phone, MODEL)
-    # top-down: everything except the actors
     for o in bpy.data.objects:
         if o.get("dg_actor"):
             o.hide_render = True

@@ -18,8 +18,8 @@ MonoBehaviour:
     m_Storage: []
   m_Images:
   - m_SerializedGuid:
-      m_GuidLow: 5156607236079298120
-      m_GuidHigh: 6884967481268423811
+      m_GuidLow: 5476840865094675922
+      m_GuidHigh: 3297432602446289810
     m_SerializedTextureGuid:
       m_GuidLow: 297427591953622831
       m_GuidHigh: 874369086203979755
@@ -28,8 +28,8 @@ MonoBehaviour:
     m_Name: doodlive-angel-A4
     m_Texture: {fileID: 0}
   - m_SerializedGuid:
-      m_GuidLow: 5146121773806704002
-      m_GuidHigh: 1996046005027698089
+      m_GuidLow: 4875798753982991336
+      m_GuidHigh: 15436414276888313273
     m_SerializedTextureGuid:
       m_GuidLow: 14135728677566220462
       m_GuidHigh: 2363741204923302233
@@ -38,8 +38,8 @@ MonoBehaviour:
     m_Name: fiery-p1
     m_Texture: {fileID: 0}
   - m_SerializedGuid:
-      m_GuidLow: 5499517404256640815
-      m_GuidHigh: 15588836240254938018
+      m_GuidLow: 5643817786632290895
+      m_GuidHigh: 10016797559213914260
     m_SerializedTextureGuid:
       m_GuidLow: 8363403326781899605
       m_GuidHigh: 8340525403334287275
@@ -48,8 +48,8 @@ MonoBehaviour:
     m_Name: fiery-p2
     m_Texture: {fileID: 0}
   - m_SerializedGuid:
-      m_GuidLow: 4692573644746933439
-      m_GuidHigh: 12942330207038878597
+      m_GuidLow: 5234396537393900336
+      m_GuidHigh: 16460049260502418860
     m_SerializedTextureGuid:
       m_GuidLow: 14170982100492383577
       m_GuidHigh: 12632314004416251161
@@ -58,8 +58,8 @@ MonoBehaviour:
     m_Name: wrath-p1
     m_Texture: {fileID: 0}
   - m_SerializedGuid:
-      m_GuidLow: 4699377932607640868
-      m_GuidHigh: 13950892702071508125
+      m_GuidLow: 4730095137455678177
+      m_GuidHigh: 16995017180523637380
     m_SerializedTextureGuid:
       m_GuidLow: 9550219596553340242
       m_GuidHigh: 5546783186807368907
@@ -68,8 +68,8 @@ MonoBehaviour:
     m_Name: wrath-p2
     m_Texture: {fileID: 0}
   - m_SerializedGuid:
-      m_GuidLow: 5347685190007150076
-      m_GuidHigh: 10152048451255196075
+      m_GuidLow: 5377164425286311785
+      m_GuidHigh: 9867100293386110379
     m_SerializedTextureGuid:
       m_GuidLow: 299778909079933908
       m_GuidHigh: 17079123169976824155
@@ -78,8 +78,8 @@ MonoBehaviour:
     m_Name: holy-p1
     m_Texture: {fileID: 0}
   - m_SerializedGuid:
-      m_GuidLow: 4843132008352032722
-      m_GuidHigh: 14401212907436393102
+      m_GuidLow: 5453638416351619118
+      m_GuidHigh: 5996611755455335338
     m_SerializedTextureGuid:
       m_GuidLow: 10711312370106665578
       m_GuidHigh: 6603140736670097113
@@ -88,8 +88,8 @@ MonoBehaviour:
     m_Name: holy-p2
     m_Texture: {fileID: 0}
   - m_SerializedGuid:
-      m_GuidLow: 5470743835869382369
-      m_GuidHigh: 17793999827876086708
+      m_GuidLow: 4697226242093582434
+      m_GuidHigh: 6032222550575545787
     m_SerializedTextureGuid:
       m_GuidLow: 15339509695752179899
       m_GuidHigh: 17719012513557736250
@@ -98,8 +98,8 @@ MonoBehaviour:
     m_Name: david-goliath-A4
     m_Texture: {fileID: 0}
   - m_SerializedGuid:
-      m_GuidLow: 5103980957543373412
-      m_GuidHigh: 14751264781856935565
+      m_GuidLow: 4643003479599254094
+      m_GuidHigh: 7817681235784314002
     m_SerializedTextureGuid:
       m_GuidLow: 14173938861361119132
       m_GuidHigh: 523975386380197978
@@ -108,8 +108,8 @@ MonoBehaviour:
     m_Name: david-goliath-A4-demo
     m_Texture: {fileID: 0}
   - m_SerializedGuid:
-      m_GuidLow: 5039845296449789095
-      m_GuidHigh: 295361659092530050
+      m_GuidLow: 4773602705920261428
+      m_GuidHigh: 734601663942899339
     m_SerializedTextureGuid:
       m_GuidLow: 10680477515228796778
       m_GuidHigh: 17888340905137945610
@@ -118,8 +118,8 @@ MonoBehaviour:
     m_Name: david-goliath-A4-colored
     m_Texture: {fileID: 0}
   - m_SerializedGuid:
-      m_GuidLow: 5344485049421656528
-      m_GuidHigh: 13250431895370304647
+      m_GuidLow: 5405643687099558805
+      m_GuidHigh: 6836239493854452608
     m_SerializedTextureGuid:
       m_GuidLow: 4934567895972508461
       m_GuidHigh: 16995066494597622091
@@ -128,8 +128,8 @@ MonoBehaviour:
     m_Name: gabriel-A4
     m_Texture: {fileID: 0}
   - m_SerializedGuid:
-      m_GuidLow: 4982520312713360213
-      m_GuidHigh: 7907380774734018212
+      m_GuidLow: 5761975975396992204
+      m_GuidHigh: 16874321619189735068
     m_SerializedTextureGuid:
       m_GuidLow: 1474148382990210483
       m_GuidHigh: 14343676954003794761
@@ -138,8 +138,8 @@ MonoBehaviour:
     m_Name: gabriel-A4-demo
     m_Texture: {fileID: 0}
   - m_SerializedGuid:
-      m_GuidLow: 4618347499305633845
-      m_GuidHigh: 1771047984419110579
+      m_GuidLow: 5738418859041498999
+      m_GuidHigh: 5059862651729247139
     m_SerializedTextureGuid:
       m_GuidLow: 2625678838342737652
       m_GuidHigh: 17158968985531670346
@@ -148,8 +148,8 @@ MonoBehaviour:
     m_Name: esther-A4
     m_Texture: {fileID: 0}
   - m_SerializedGuid:
-      m_GuidLow: 5366329468172034608
-      m_GuidHigh: 8492576244418713240
+      m_GuidLow: 5058077056057549907
+      m_GuidHigh: 14383010332756688020
     m_SerializedTextureGuid:
       m_GuidLow: 325668561608119180
       m_GuidHigh: 16587403471925105738
@@ -158,8 +158,8 @@ MonoBehaviour:
     m_Name: esther-A4-demo
     m_Texture: {fileID: 0}
   - m_SerializedGuid:
-      m_GuidLow: 5406428446203522946
-      m_GuidHigh: 12367358070895650996
+      m_GuidLow: 4884597823580758174
+      m_GuidHigh: 2737464336777781911
     m_SerializedTextureGuid:
       m_GuidLow: 11868490581482929166
       m_GuidHigh: 16276656471082028987
@@ -168,8 +168,8 @@ MonoBehaviour:
     m_Name: ruth-A4
     m_Texture: {fileID: 0}
   - m_SerializedGuid:
-      m_GuidLow: 5410700863246114003
-      m_GuidHigh: 18427443961758072755
+      m_GuidLow: 5763723111715498775
+      m_GuidHigh: 2244769683193721989
     m_SerializedTextureGuid:
       m_GuidLow: 10694004257856258786
       m_GuidHigh: 3899782398718945114
@@ -178,8 +178,8 @@ MonoBehaviour:
     m_Name: ruth-A4-demo
     m_Texture: {fileID: 0}
   - m_SerializedGuid:
-      m_GuidLow: 5506625758934582743
-      m_GuidHigh: 2005081261120909961
+      m_GuidLow: 4955305506409512183
+      m_GuidHigh: 1135164162893684927
     m_SerializedTextureGuid:
       m_GuidLow: 10729767807514297170
       m_GuidHigh: 4786392709126734859
@@ -188,8 +188,8 @@ MonoBehaviour:
     m_Name: daniel-A4
     m_Texture: {fileID: 0}
   - m_SerializedGuid:
-      m_GuidLow: 4977153874556546515
-      m_GuidHigh: 10684025265534576038
+      m_GuidLow: 4972554299234963253
+      m_GuidHigh: 8576275741284754089
     m_SerializedTextureGuid:
       m_GuidLow: 8379785063628537836
       m_GuidHigh: 15919628221993934538
@@ -198,8 +198,8 @@ MonoBehaviour:
     m_Name: daniel-A4-demo
     m_Texture: {fileID: 0}
   - m_SerializedGuid:
-      m_GuidLow: 5520386034615694185
-      m_GuidHigh: 9453848365555161490
+      m_GuidLow: 5061353360947084461
+      m_GuidHigh: 7965739500438881215
     m_SerializedTextureGuid:
       m_GuidLow: 16449699931527457020
       m_GuidHigh: 5816887728379254857
@@ -208,8 +208,8 @@ MonoBehaviour:
     m_Name: exodus-A4
     m_Texture: {fileID: 0}
   - m_SerializedGuid:
-      m_GuidLow: 5025318888817029840
-      m_GuidHigh: 4951745092922845362
+      m_GuidLow: 5521812460623458594
+      m_GuidHigh: 3038373097487646869
     m_SerializedTextureGuid:
       m_GuidLow: 14163159119955516909
       m_GuidHigh: 8107411166831036875
@@ -218,8 +218,8 @@ MonoBehaviour:
     m_Name: exodus-A4-demo
     m_Texture: {fileID: 0}
   - m_SerializedGuid:
-      m_GuidLow: 5593112154666776993
-      m_GuidHigh: 11698987213548606614
+      m_GuidLow: 5586335118513880779
+      m_GuidHigh: 8159334540598536089
     m_SerializedTextureGuid:
       m_GuidLow: 4915090597983168005
       m_GuidHigh: 8900849599008511256
@@ -228,8 +228,8 @@ MonoBehaviour:
     m_Name: prodigal-A4
     m_Texture: {fileID: 0}
   - m_SerializedGuid:
-      m_GuidLow: 5673489996009714053
-      m_GuidHigh: 4596284866550121397
+      m_GuidLow: 4946711520613594842
+      m_GuidHigh: 5021957911979194007
     m_SerializedTextureGuid:
       m_GuidLow: 8377943668288214540
       m_GuidHigh: 11484659431601662763
@@ -238,8 +238,8 @@ MonoBehaviour:
     m_Name: prodigal-A4-demo
     m_Texture: {fileID: 0}
   - m_SerializedGuid:
-      m_GuidLow: 5557987982705069398
-      m_GuidHigh: 6381623045432823223
+      m_GuidLow: 5304265305657552819
+      m_GuidHigh: 4419573507516926637
     m_SerializedTextureGuid:
       m_GuidLow: 11835648536850257599
       m_GuidHigh: 12291461067980672795
@@ -248,8 +248,8 @@ MonoBehaviour:
     m_Name: jonah-A4
     m_Texture: {fileID: 0}
   - m_SerializedGuid:
-      m_GuidLow: 5459226709571719385
-      m_GuidHigh: 5041883338025491134
+      m_GuidLow: 4819485913051543701
+      m_GuidHigh: 2185515460878278077
     m_SerializedTextureGuid:
       m_GuidLow: 16462625073697361569
       m_GuidHigh: 5672851488621308888
@@ -258,8 +258,8 @@ MonoBehaviour:
     m_Name: jonah-A4-demo
     m_Texture: {fileID: 0}
   - m_SerializedGuid:
-      m_GuidLow: 5418019012149535851
-      m_GuidHigh: 2347883482012977067
+      m_GuidLow: 5725740966396526367
+      m_GuidHigh: 16622860059818849722
     m_SerializedTextureGuid:
       m_GuidLow: 15317104049741323906
       m_GuidHigh: 977138373806544459
@@ -268,8 +268,8 @@ MonoBehaviour:
     m_Name: joseph-A4
     m_Texture: {fileID: 0}
   - m_SerializedGuid:
-      m_GuidLow: 5150667028291504497
-      m_GuidHigh: 6515621110053945729
+      m_GuidLow: 4878387782796669937
+      m_GuidHigh: 5332102993846974117
     m_SerializedTextureGuid:
       m_GuidLow: 8403995451642329075
       m_GuidHigh: 17279466627129387675
@@ -278,8 +278,8 @@ MonoBehaviour:
     m_Name: joseph-A4-demo
     m_Texture: {fileID: 0}
   - m_SerializedGuid:
-      m_GuidLow: 4784205729623209928
-      m_GuidHigh: 16739529323482698636
+      m_GuidLow: 5670860283401779414
+      m_GuidHigh: 4711223494841796265
     m_SerializedTextureGuid:
       m_GuidLow: 6054884284323592985
       m_GuidHigh: 12096250667861594937
@@ -288,8 +288,8 @@ MonoBehaviour:
     m_Name: miracles-A4
     m_Texture: {fileID: 0}
   - m_SerializedGuid:
-      m_GuidLow: 4846814099488465973
-      m_GuidHigh: 8316444162500200114
+      m_GuidLow: 5382873510951030059
+      m_GuidHigh: 5183456086160049319
     m_SerializedTextureGuid:
       m_GuidLow: 10727335324022298213
       m_GuidHigh: 1203059164174883704
@@ -298,8 +298,8 @@ MonoBehaviour:
     m_Name: miracles-A4-demo
     m_Texture: {fileID: 0}
   - m_SerializedGuid:
-      m_GuidLow: 5686363627420673179
-      m_GuidHigh: 3352954593208320654
+      m_GuidLow: 5534436664187511793
+      m_GuidHigh: 12679691828121566089
     m_SerializedTextureGuid:
       m_GuidLow: 319309003935262005
       m_GuidHigh: 12756379576417536667
@@ -308,8 +308,8 @@ MonoBehaviour:
     m_Name: lastsupper-A4
     m_Texture: {fileID: 0}
   - m_SerializedGuid:
-      m_GuidLow: 4666995734937701851
-      m_GuidHigh: 17510569951763069615
+      m_GuidLow: 5043734337383047304
+      m_GuidHigh: 8013620719622311310
     m_SerializedTextureGuid:
       m_GuidLow: 9534338241004188493
       m_GuidHigh: 11553184639206055626
@@ -318,8 +318,8 @@ MonoBehaviour:
     m_Name: lastsupper-A4-demo
     m_Texture: {fileID: 0}
   - m_SerializedGuid:
-      m_GuidLow: 4904319350646705539
-      m_GuidHigh: 7632700622642246561
+      m_GuidLow: 4977213320330725985
+      m_GuidHigh: 16349834750848510127
     m_SerializedTextureGuid:
       m_GuidLow: 1480904033571115973
       m_GuidHigh: 11978100647113542632
@@ -328,8 +328,8 @@ MonoBehaviour:
     m_Name: risen-A4
     m_Texture: {fileID: 0}
   - m_SerializedGuid:
-      m_GuidLow: 5455761866354941406
-      m_GuidHigh: 14440200977976960429
+      m_GuidLow: 5111178971464642542
+      m_GuidHigh: 16219619466375103654
     m_SerializedTextureGuid:
       m_GuidLow: 12994472395925260305
       m_GuidHigh: 572615095281710953
@@ -338,8 +338,8 @@ MonoBehaviour:
     m_Name: risen-A4-demo
     m_Texture: {fileID: 0}
   - m_SerializedGuid:
-      m_GuidLow: 5175625761310570638
-      m_GuidHigh: 6870315816672508343
+      m_GuidLow: 5557332973869794403
+      m_GuidHigh: 11479075367696819362
     m_SerializedTextureGuid:
       m_GuidLow: 13040210227220880782
       m_GuidHigh: 15056627558700643513
@@ -348,8 +348,8 @@ MonoBehaviour:
     m_Name: saul-A4
     m_Texture: {fileID: 0}
   - m_SerializedGuid:
-      m_GuidLow: 5658001699712896413
-      m_GuidHigh: 6054168914399339708
+      m_GuidLow: 5645117593523229534
+      m_GuidHigh: 965968855660446633
     m_SerializedTextureGuid:
       m_GuidLow: 16430122109929101924
       m_GuidHigh: 16306463265216078650
@@ -358,8 +358,8 @@ MonoBehaviour:
     m_Name: saul-A4-demo
     m_Texture: {fileID: 0}
   - m_SerializedGuid:
-      m_GuidLow: 5097279561349107854
-      m_GuidHigh: 17165804545397211273
+      m_GuidLow: 5120785818003444602
+      m_GuidHigh: 13208723555287425684
     m_SerializedTextureGuid:
       m_GuidLow: 14186595514891855405
       m_GuidHigh: 4303595487680602395
@@ -368,8 +368,8 @@ MonoBehaviour:
     m_Name: peter-A4
     m_Texture: {fileID: 0}
   - m_SerializedGuid:
-      m_GuidLow: 5418661030116110596
-      m_GuidHigh: 253205183569097116
+      m_GuidLow: 4647826502647366421
+      m_GuidHigh: 8192079014464444544
     m_SerializedTextureGuid:
       m_GuidLow: 14136144913935258293
       m_GuidHigh: 1622833822764731913
@@ -378,8 +378,8 @@ MonoBehaviour:
     m_Name: peter-A4-demo
     m_Texture: {fileID: 0}
   - m_SerializedGuid:
-      m_GuidLow: 5078664761257283464
-      m_GuidHigh: 2403263465441757119
+      m_GuidLow: 4710483210230858087
+      m_GuidHigh: 8987903385725120405
     m_SerializedTextureGuid:
       m_GuidLow: 3807334356265128602
       m_GuidHigh: 569608829358190923
@@ -388,8 +388,8 @@ MonoBehaviour:
     m_Name: babel-A4
     m_Texture: {fileID: 0}
   - m_SerializedGuid:
-      m_GuidLow: 4700413800889473919
-      m_GuidHigh: 15385236928093760187
+      m_GuidLow: 5520341611777705940
+      m_GuidHigh: 4678977636098622612
     m_SerializedTextureGuid:
       m_GuidLow: 15300225790350996009
       m_GuidHigh: 8917421708322511835
@@ -398,8 +398,8 @@ MonoBehaviour:
     m_Name: babel-A4-demo
     m_Texture: {fileID: 0}
   - m_SerializedGuid:
-      m_GuidLow: 5370099648830539084
-      m_GuidHigh: 6146555146770011323
+      m_GuidLow: 4769101558143950947
+      m_GuidHigh: 4617417792321101474
     m_SerializedTextureGuid:
       m_GuidLow: 1454778227890013526
       m_GuidHigh: 2429313783448248283
@@ -408,8 +408,8 @@ MonoBehaviour:
     m_Name: zacchaeus-A4
     m_Texture: {fileID: 0}
   - m_SerializedGuid:
-      m_GuidLow: 5386749363670163925
-      m_GuidHigh: 17466326907557003663
+      m_GuidLow: 4890495644504887185
+      m_GuidHigh: 2384260363552487810
     m_SerializedTextureGuid:
       m_GuidLow: 17642681355522075761
       m_GuidHigh: 17399972314365266424
@@ -418,8 +418,8 @@ MonoBehaviour:
     m_Name: zacchaeus-A4-demo
     m_Texture: {fileID: 0}
   - m_SerializedGuid:
-      m_GuidLow: 4735403056549980183
-      m_GuidHigh: 16277133434987527578
+      m_GuidLow: 4926656441542051950
+      m_GuidHigh: 14587180374157331095
     m_SerializedTextureGuid:
       m_GuidLow: 6087649700644414620
       m_GuidHigh: 4362875080172095816
@@ -428,8 +428,8 @@ MonoBehaviour:
     m_Name: elijah-A4
     m_Texture: {fileID: 0}
   - m_SerializedGuid:
-      m_GuidLow: 5157100548807473816
-      m_GuidHigh: 11819820331262669732
+      m_GuidLow: 5024884210956870658
+      m_GuidHigh: 2841921940800846489
     m_SerializedTextureGuid:
       m_GuidLow: 6086711612498794794
       m_GuidHigh: 11822571767398239209
@@ -438,8 +438,8 @@ MonoBehaviour:
     m_Name: elijah-A4-demo
     m_Texture: {fileID: 0}
   - m_SerializedGuid:
-      m_GuidLow: 5091310926500774735
-      m_GuidHigh: 1716906842845307792
+      m_GuidLow: 5581481883572783859
+      m_GuidHigh: 11391647852026166449
     m_SerializedTextureGuid:
       m_GuidLow: 8391088340491679521
       m_GuidHigh: 18220444761954834267
@@ -448,8 +448,8 @@ MonoBehaviour:
     m_Name: nativity-A4
     m_Texture: {fileID: 0}
   - m_SerializedGuid:
-      m_GuidLow: 5382338792574303780
-      m_GuidHigh: 10630834586891747998
+      m_GuidLow: 5675134672535011440
+      m_GuidHigh: 6706657097719511991
     m_SerializedTextureGuid:
       m_GuidLow: 12994113160582876396
       m_GuidHigh: 6025546264233969656
@@ -458,8 +458,8 @@ MonoBehaviour:
     m_Name: nativity-A4-demo
     m_Texture: {fileID: 0}
   - m_SerializedGuid:
-      m_GuidLow: 5161497793203159854
-      m_GuidHigh: 6565629378229381511
+      m_GuidLow: 4678375854654708295
+      m_GuidHigh: 3261581656231712172
     m_SerializedTextureGuid:
       m_GuidLow: 11869395289901632192
       m_GuidHigh: 7509121089945401768
@@ -468,8 +468,8 @@ MonoBehaviour:
     m_Name: paul-A4
     m_Texture: {fileID: 0}
   - m_SerializedGuid:
-      m_GuidLow: 5645526343316072026
-      m_GuidHigh: 16759788252358513075
+      m_GuidLow: 5230184317874064557
+      m_GuidHigh: 13914054842080051091
     m_SerializedTextureGuid:
       m_GuidLow: 14187104341602798758
       m_GuidHigh: 10699575556261749722
@@ -478,8 +478,8 @@ MonoBehaviour:
     m_Name: paul-A4-demo
     m_Texture: {fileID: 0}
   - m_SerializedGuid:
-      m_GuidLow: 4854397719664502794
-      m_GuidHigh: 14503259639959906455
+      m_GuidLow: 5155348425758430640
+      m_GuidHigh: 2413559895008050857
     m_SerializedTextureGuid:
       m_GuidLow: 13005698195392256633
       m_GuidHigh: 15918034049858219512
@@ -488,8 +488,8 @@ MonoBehaviour:
     m_Name: job-A4
     m_Texture: {fileID: 0}
   - m_SerializedGuid:
-      m_GuidLow: 5628899655315328172
-      m_GuidHigh: 15123483885093280165
+      m_GuidLow: 5503076175099042306
+      m_GuidHigh: 7543222306052233126
     m_SerializedTextureGuid:
       m_GuidLow: 11865430777785059226
       m_GuidHigh: 5586918824934533593
@@ -498,8 +498,8 @@ MonoBehaviour:
     m_Name: job-A4-demo
     m_Texture: {fileID: 0}
   - m_SerializedGuid:
-      m_GuidLow: 5291835466225671633
-      m_GuidHigh: 16283780737437206969
+      m_GuidLow: 4962929056081479017
+      m_GuidHigh: 1957036458145651341
     m_SerializedTextureGuid:
       m_GuidLow: 1484720734095193130
       m_GuidHigh: 5465073200345311192
@@ -508,8 +508,8 @@ MonoBehaviour:
     m_Name: creation-A4
     m_Texture: {fileID: 0}
   - m_SerializedGuid:
-      m_GuidLow: 5229302240628437144
-      m_GuidHigh: 7638390820873124265
+      m_GuidLow: 4936896238176582927
+      m_GuidHigh: 14192225891231830683
     m_SerializedTextureGuid:
       m_GuidLow: 11857269502213506298
       m_GuidHigh: 17529464280980794296
@@ -518,8 +518,8 @@ MonoBehaviour:
     m_Name: creation-A4-demo
     m_Texture: {fileID: 0}
   - m_SerializedGuid:
-      m_GuidLow: 5737858572149809754
-      m_GuidHigh: 4628767494511380896
+      m_GuidLow: 5471856076312334061
+      m_GuidHigh: 6657396854377170318
     m_SerializedTextureGuid:
       m_GuidLow: 17596854604888511605
       m_GuidHigh: 795661104023203595
@@ -528,8 +528,8 @@ MonoBehaviour:
     m_Name: furnace-A4
     m_Texture: {fileID: 0}
   - m_SerializedGuid:
-      m_GuidLow: 5629879488005042998
-      m_GuidHigh: 8382048296145384336
+      m_GuidLow: 5527371176900136494
+      m_GuidHigh: 13345442721634271886
     m_SerializedTextureGuid:
       m_GuidLow: 6073133328014047718
       m_GuidHigh: 17854614026049991322

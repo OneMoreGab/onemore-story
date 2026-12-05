@@ -25,10 +25,13 @@ Material:
     m_TexEnvs: []
     m_Ints: []
     m_Floats:
+    - _Caustic: 0.35
     - _Scale: 90
     - _Shine: 0.55
     - _Speed: 1.2
     m_Colors:
+    - _Deep: {r: 0.09999997, g: 0.62, b: 0.72, a: 1}
+    - _RingCentre: {r: 0.46, g: 0.028, b: 0.018, a: 0}
     - _Tint: {r: 0.54999995, g: 0.78, b: 0.95, a: 0.22}
   m_BuildTextureStacks: []
   m_AllowLocking: 1

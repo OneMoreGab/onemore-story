@@ -360,11 +360,25 @@ namespace DoodLive.DavidGoliath
             if (!string.IsNullOrEmpty(f.at))
             {
                 int dot = f.at.IndexOf('.');
-                var A = Actor(dot > 0 ? f.at.Substring(0, dot) : f.at);
-                var b = A ? (dot > 0 ? A.Bone(f.at.Substring(dot + 1)) : A.transform) : null;
+                string who = dot > 0 ? f.at.Substring(0, dot) : f.at;
+                Transform b;
+                if (who == "desert")                 // a marker node of the set, e.g. desert.waterfallFoam (CONTRACT §14.5)
+                    b = desert && dot > 0 ? FindDeep(desert, f.at.Substring(dot + 1)) : desert;
+                else
+                {
+                    var A = Actor(who);
+                    b = A ? (dot > 0 ? A.Bone(f.at.Substring(dot + 1)) : A.transform) : null;
+                }
                 if (b) at = b; else Debug.LogWarning($"DG fx {f.id}: cannot resolve '{f.at}'");
             }
             DGFx.Play(f.id, at, f.dur);
+        }
+
+        static Transform FindDeep(Transform t, string name)
+        {
+            if (t.name == name) return t;
+            foreach (Transform c in t) { var r = FindDeep(c, name); if (r) return r; }
+            return null;
         }
 
         // ---------------- sfx ----------------

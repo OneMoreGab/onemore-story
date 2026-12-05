@@ -2,7 +2,8 @@
 """Score and sound effects for David & Goliath (docs/david-goliath/CONTRACT.md section 7, MUSIC.md).
 
 Music is composed as MIDI (mido) and rendered with FluidSynth + macOS's General MIDI bank
-(gs_instruments.dls, ships with CoreAudio), the same way tools/make_music.py does for the angel.
+(gs_instruments.dls, ships with CoreAudio). The five themes use the shared story engine tools/story/music_kit.py
+(one stem per instrument, synthetic hall reverb); sting_hit keeps the single-MIDI renderer below.
 Sound effects that General MIDI has no good patch for are synthesised here with numpy/scipy.
 
 Every name comes from assets/david-goliath/timeline.json: each `music.cue` and `sfx.id` there must exist
@@ -25,6 +26,9 @@ import numpy as np
 from mido import Message, MetaMessage, MidiFile, MidiTrack, bpm2tempo
 from scipy import signal
 from scipy.io import wavfile
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "story"))
+import music_kit as mk  # shared story engine: Score / Part stems, synthetic hall, dip EQ
+from music_kit import mel
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 DG = f"{ROOT}/assets/david-goliath"
@@ -81,120 +85,228 @@ CELESTA, GLOCK, XYLO, TIMPANI, TAIKO, ORCH_HIT = 8, 9, 13, 47, 116, 55
 KICK, SNARE, CRASH, RIDE, TRIANGLE, TAMB = 36, 38, 49, 51, 81, 54
 
 # ----------------------------------------------------------------------------------------------- music cues
-def theme_tension(secs):
-    """Goliath: D minor, 80 bpm, heavy low strings, tuba stomp motif, timpani/taiko. S01-S03 (0-26.4 s)."""
-    bpm = 80; mid = new_mid(bpm); beats = secs * bpm / 60  # 36 beats = 9 bars
-    cb = Track(mid, 0, CBASS, "contrabass", 100, 50, 40); vc = Track(mid, 1, CELLO, "cello", 92, 56, 45)
-    tuba = Track(mid, 2, TUBA, "tuba", 104, 70, 40); tbn = Track(mid, 3, TROMBONE, "trombone", 84, 76, 50)
-    timp = Track(mid, 4, TIMPANI, "timpani", 104, 64, 50); taiko = Track(mid, 5, TAIKO, "taiko", 96, 60, 40)
-    pad = Track(mid, 6, STRINGS, "strings", 72, 70, 80); trem = Track(mid, 7, TREM_STR, "tremolo", 62, 84, 80)
-    bsn = Track(mid, 8, BASSOON, "bassoon", 84, 44, 50)
-    # 9 bars: Dm Dm Bb A | Dm Dm Bb A | Dm (fading, hand over to the shepherd at 26.4 s = beat 35.2)
-    roots = ["D2", "D2", "Bb1", "A1", "D2", "D2", "Bb1", "A1", "D2"]
-    pads = [["D3", "A3", "F4"], ["D3", "A3", "F4"], ["Bb2", "F3", "D4"], ["A2", "E3", "C#4"]] * 2 + [["D3", "A3", "F4"]]
-    for bar, r in enumerate(roots):
-        b = bar * 4; rp = note(r); last = bar == 8
-        for q in range(4):                                     # heavy quarter-note "stomp" in the basses
-            v = (96 if q in (0, 2) else 70) - (30 if last else 0)
-            cb.add(b + q, rp, 0.85, v); vc.add(b + q, rp + 12, 0.85, v - 14)
-        timp.add(b, rp + 12 if rp + 12 <= note("F3") else rp, 1.0, 100 - (35 if last else 0))
-        if not last: timp.add(b + 2, rp + 7 if rp + 7 <= note("F3") else rp - 5, 0.8, 78)
-        if bar % 2 == 0 and not last: taiko.add(b, 60, 1.5, 92)
-        if bar >= 2: pad.chord(b, [note(p) for p in pads[bar]], 4, 52 - (14 if last else 0), 4)
-    # Goliath's stomping motif, tuba + trombone, bars 1-2 and 5-6 (like Peter and the Wolf: big, not scary)
-    motif = [(0, "D2", 1), (1, "D2", 1), (2, "F2", 0.75), (2.75, "E2", 0.25), (3, "D2", 1), (4, "A1", 1.5), (5.5, "C#2", 0.5), (6, "D2", 2)]
-    for start in (0, 16):
-        for b, p, d in motif:
-            tuba.add(start + b, p, d * 0.95, 104); tbn.add(start + b, note(p) + 12, d * 0.95, 78)
-    # bars 7-8 (S03, the armies are afraid): shimmering high tremolo and a cheeky bassoon laugh figure
-    for b, ps in ((24, ["A4", "Bb4"]), (26, ["A4", "Bb4"]), (28, ["G4", "Bb4"]), (30, ["E4", "A4"])):
-        trem.chord(b, [note(p) for p in ps], 2, 56, 4)
-    for b, p, d in [(25, "D3", 0.5), (25.5, "F3", 0.5), (26, "A3", 0.5), (26.5, "F3", 0.5), (27, "D3", 1),
-                    (29, "A2", 0.5), (29.5, "C#3", 0.5), (30, "E3", 0.5), (30.5, "C#3", 0.5), (31, "A2", 1)]:
-        bsn.add(b, p, d * 0.9, 80)
-    finish_all(cb, vc, tuba, tbn, timp, taiko, pad, trem, bsn)
-    return mid
+# 2026-12-05 score (owner-approved designs in Hours 30-项目/onestoryalive-跨平台架构/music-demo/compose.py: goliath(),
+# david() v2, victory()). Big adventure-score orchestration, every melody original. Two motifs carry the story:
+#   STOMP (Goliath): heavy low steps with a rubbing semitone, D D Eb D | A A Bb A
+#   LEAP  (David):   a rising fifth that stands up, A3 -> D4 -> A4; held back until the victory
+# These cues use the shared story engine (tools/story/music_kit.py: one stem per instrument, synthetic hall). Each
+# composer gets its cue dict and the timeline, and anchors its moments to timeline events (lines, sfx, acting), never
+# to hard-coded seconds, so a retimed timeline moves the music with it. sting_hit keeps the older single-MIDI engine.
+STOMP = [("D2", 1), ("D2", .5), ("Eb2", .5), ("D2", 1.5), ("A1", .5), ("A1", 2), ("Bb1", 1), ("A1", 1)]
+DORIAN = {"Dm": ["D", "F", "A"], "C": ["C", "E", "G"], "Bb": ["Bb", "D", "F"], "G": ["G", "B", "D"],
+          "Am": ["A", "C", "E"], "F": ["F", "A", "C"], "D": ["D", "F#", "A"], "A": ["A", "C#", "E"]}
 
-def theme_shepherd(secs):
-    """David: G major, 3/4 at 90 bpm, pan-flute (shepherd's pipe) melody over harp and pizzicato. S04-S06."""
-    bpm = 90; mid = new_mid(bpm)                     # bar = 2.0 s, 16 bars = 32 s
-    pipe = Track(mid, 0, PANFLUTE, "pan flute", 96, 58, 70); harp = Track(mid, 1, HARP, "harp", 92, 74, 70)
-    pizz = Track(mid, 2, PIZZ, "pizzicato", 80, 52, 50); pad = Track(mid, 3, SLOW_STR, "slow strings", 64, 64, 85)
-    horn = Track(mid, 4, HORN, "horn", 70, 60, 70); glock = Track(mid, 5, CELESTA, "celesta", 66, 86, 80)
-    chords = {"G": ["G2", "D3", "G3", "B3"], "C": ["C3", "G3", "C4", "E4"], "Em": ["E2", "B2", "E3", "G3"], "D": ["D3", "A3", "D4", "F#4"]}
-    prog = ["G", "G", "C", "G", "Em", "C", "D", "D", "G", "G", "C", "G", "Em", "C", "D", "G"]
-    for bar, c in enumerate(prog):
-        b = bar * 3; ps = [note(p) for p in chords[c]]
-        pizz.add(b, ps[0], 0.5, 84); pizz.add(b + 2, ps[1], 0.5, 64)
-        for k, p in enumerate([ps[1], ps[2], ps[3] + 0, ps[2] + 12 if ps[2] + 12 < 84 else ps[2], ps[3], ps[2]]):
-            harp.add(b + k * 0.5, p + 12, 0.7, 70 + (10 if k == 0 else 0))
-        pad.chord(b, ps[1:] if bar < 15 else ps, 3, 44, 3)
-        if 5 <= bar <= 10:                                   # S05: lion, bear and Saul's armour; a brave horn line
-            horn.add(b, ps[2], 2.8, 58)
-    mel = [  # (bar, beat-in-bar, note, beats)
-        (0, 0, "D5", 2), (0, 2, "B4", 1), (1, 0, "G4", 2), (1, 2, "A4", 1), (2, 0, "C5", 1), (2, 1, "E5", 1), (2, 2, "D5", 1),
-        (3, 0, "B4", 3), (4, 0, "B4", 2), (4, 2, "G4", 1), (5, 0, "E4", 2), (5, 2, "G4", 1), (6, 0, "A4", 1), (6, 1, "B4", 1),
-        (6, 2, "C5", 1), (7, 0, "A4", 3),
-        (8, 0, "D5", 2), (8, 2, "B4", 1), (9, 0, "G4", 2), (9, 2, "A4", 1), (10, 0, "C5", 1), (10, 1, "E5", 1), (10, 2, "D5", 1),
-        (11, 0, "B4", 2), (11, 2, "D5", 1), (12, 0, "E5", 2), (12, 2, "D5", 1), (13, 0, "C5", 2), (13, 2, "B4", 1),
-        (14, 0, "A4", 1), (14, 1, "B4", 1), (14, 2, "A4", 1), (15, 0, "G4", 3.3)]
-    for bar, bb, p, d in mel:
-        pipe.add(bar * 3 + bb, p, d * 0.95, 78 if bar < 12 else 66)
-    # S06 by the brook (bars 13-15): little celesta droplets
-    for b in (39, 40.5, 42, 43.5, 45, 46.5):
-        glock.add(b, note("D6") + int(RNG.integers(0, 3)) * 2, 0.5, 52)
-    finish_all(pipe, harp, pizz, pad, horn, glock)
-    return mid
+def T(names, shift=0): return [mk.note(n) + shift for n in names]
 
-def theme_faith(secs):
-    """S07: Goliath sneers (uneasy D minor), then David's key line: brave rise C - F - G - C with horns and choir."""
-    bpm = 72; mid = new_mid(bpm)                     # beat = 0.833 s; 10.4 s = 12.5 beats
-    trem = Track(mid, 0, TREM_STR, "tremolo", 70, 64, 70); bsn = Track(mid, 1, BASSOON, "bassoon", 80, 44, 50)
-    strs = Track(mid, 2, STRINGS, "strings", 92, 70, 80); horn = Track(mid, 3, HORN, "horns", 96, 56, 70)
-    choir = Track(mid, 4, CHOIR, "choir", 82, 64, 90); bass = Track(mid, 5, CBASS, "contrabass", 86, 50, 50)
-    timp = Track(mid, 6, TIMPANI, "timpani", 90, 64, 50); harp = Track(mid, 7, HARP, "harp", 80, 80, 70)
-    trem.chord(0, [note("D3"), note("A3"), note("F4")], 4.6, 48, 3); bass.add(0, "D2", 4.6, 64)
-    for b, p, d in [(0.5, "D3", 0.5), (1, "C#3", 0.5), (1.5, "D3", 0.5), (2, "F3", 1), (3, "E3", 0.5), (3.5, "D3", 0.5)]:
-        bsn.add(b, p, d * 0.9, 74)                            # the sneer (dg_13, 58.8 s)
-    harp.add(4.4, "C4", 1, 60)                                # glissando-ish turn toward brave (dg_14 starts 62.2 s = beat 5.0)
-    for k, p in enumerate(["G3", "C4", "E4", "G4", "C5", "E5"]): harp.add(4.4 + k * 0.1, p, 1.2, 64 + k * 4)
-    prog = [(5, ["C3", "G3", "C4", "E4"], "C2"), (7, ["A2", "F3", "C4", "F4"], "F2"), (9, ["B2", "G3", "D4", "G4"], "G2"), (11, ["C3", "G3", "C4", "E4"], "C2")]
-    for i, (b, ps, r) in enumerate(prog):
-        d = 2 if i < 3 else 1.6
-        strs.chord(b, [note(p) for p in ps], d, 66 + i * 8, 3); bass.add(b, r, d, 76 + i * 6)
-        choir.chord(b, [note(p) + 12 for p in ps[1:]], d, 50 + i * 8, 3)
-    for b, p, d in [(5, "G4", 1), (6, "C5", 1), (7, "C5", 0.75), (7.75, "D5", 0.25), (8, "F5", 1),
-                    (9, "E5", 0.75), (9.75, "D5", 0.25), (10, "D5", 1), (11, "E5", 1.6)]:
-        horn.add(b, p, d * 0.95, 92)
-    for k in range(12):                                       # timpani roll, crescendo into the battle cue
-        timp.add(10.6 + k * 0.125, "G2", 0.12, 40 + k * 5)
-    finish_all(trem, bsn, strs, horn, choir, bass, timp, harp)
-    return mid
+def kit_score(c, tl, nominal_bpm, bpb=4, bars=None):
+    s = mk.Score(mk.Ctx(tl, c["cue"], c["t"], c["span"], c["secs"], c["last"]), nominal_bpm, bpb)
+    if bars is not None: assert s.bars == bars, f"{c['cue']}: plan needs {bars} bars, span gives {s.bars}"
+    return s
 
-def theme_battle(secs):
-    """S08: the run and the sling. 144 bpm, C minor ostinato, chromatic rising bass, snare roll; peaks at the release."""
-    bpm = 144; mid = new_mid(bpm)                    # beat = 0.4167 s; 5.85 s = 14 beats; release 72.6 s = beat 11.5
-    ost = Track(mid, 0, STRINGS, "strings ostinato", 100, 70, 50); low = Track(mid, 1, CBASS, "basses", 100, 54, 40)
-    brass = Track(mid, 2, BRASS, "brass", 96, 60, 60); timp = Track(mid, 3, TIMPANI, "timpani", 100, 64, 40)
-    drums = Track(mid, 9, 0, "drums", 96, 64, 40); hi = Track(mid, 4, TREM_STR, "high tremolo", 76, 84, 70)
-    steps = [("C2", ["C4", "Eb4", "G4"]), ("D2", ["D4", "F4", "Ab4"]), ("Eb2", ["Eb4", "G4", "Bb4"]),
-             ("F2", ["F4", "Ab4", "C5"]), ("G2", ["G4", "B4", "D5"]), ("Ab2", ["Ab4", "C5", "Eb5"])]
-    for i, (r, ch) in enumerate(steps):                       # one step up every 2 beats
-        b = i * 2; rp = note(r)
-        for k in range(8):                                    # 8th-note ostinato
-            ost.add(b + k * 0.25, rp + 12 + (7 if k % 4 == 2 else 0), 0.22, 70 + i * 6)
-        low.add(b, rp, 1.9, 84 + i * 6)
-        brass.chord(b, [note(p) for p in ch], 1.8, 64 + i * 8, 4)
-        timp.add(b, rp + 12 if rp + 12 <= note("A3") else rp, 0.4, 80 + i * 6); timp.add(b + 1, rp + 12 if rp + 12 <= note("A3") else rp, 0.3, 66 + i * 6)
-    # beat 12-14: hold the dominant (G) with tremolo strings at full stretch: the stone is in the air
-    hi.chord(11.5, [note("G5"), note("B5"), note("D6")], 2.6, 96, 4); low.add(12, "G1", 2.2, 110)
-    brass.chord(12, [note("G3"), note("B3"), note("D4"), note("G4")], 2.0, 108, 3)
-    n = 0
-    for k in range(int(11.5 / 0.125)):                        # snare roll 32nds, crescendo
-        drums.add(k * 0.125, SNARE, 0.1, 30 + k * 0.85); n += 1
-    drums.add(0, CRASH, 1.5, 70); drums.add(11.5, CRASH, 2.0, 112)
-    finish_all(ost, low, brass, timp, drums, hi)
-    return mid
+def lock(s, beat, abs_t):
+    """Set the tempo so the absolute timeline time abs_t falls exactly on `beat` of this cue."""
+    s.bpm = beat * 60 / (abs_t - s.c.t); s.bars = s.span * s.bpm / 60 / s.bpb
+    return s
+
+def ev(tl, kind, t0, t1, **match):
+    """Absolute time of the first `kind` event in [t0, t1] that matches (asserted: the music hangs on it)."""
+    hits = [e["t"] for e in sorted(tl[kind], key=lambda e: e["t"]) if t0 - 1e-6 <= e["t"] <= t1 + 1e-6
+            and all(e.get(k) == v for k, v in match.items())]
+    assert hits, f"timeline has no {kind} {match} in {t0}-{t1}"
+    return hits[0]
+
+def theme_tension(c, tl):
+    """Goliath, S01-S03. D minor, 8 bars (~67 bpm). Pressure that keeps growing: the first bars are only his footsteps
+    (taiko/timpani land on the giant_step sfx) over a low D pedal; the STOMP motif in low brass under his challenge;
+    the full STOMP in octaves with an orchestra hit for "three metres tall"; then a sinking chord plan (Dm Eb Bbm A)
+    while the soldiers are afraid, thinning out in the last bar on an unresolved A for the shepherd to take over."""
+    mk.seed("dg_theme_tension")
+    s = kit_score(c, tl, 64, 4, bars=8); B = 4
+    tuba = s.part("tuba", mk.TUBA, gain_db=1, send=0.35); trb = s.part("trombones", mk.TROMBONE, gain_db=-1, send=0.4)
+    horn = s.part("horns", mk.HORN, gain_db=-3, send=0.5); tpt = s.part("trumpets", mk.TRUMPET, gain_db=-8, send=0.5)
+    cb = s.part("contrabass", mk.CBASS, gain_db=2, send=0.3); vc = s.part("celli", mk.CELLO, gain_db=-1, send=0.35)
+    trem = s.part("high tremolo", mk.TREM_STR, gain_db=-10, send=0.6); choir = s.part("low choir", mk.CHOIR, gain_db=-5, send=0.6)
+    timp = s.part("timpani", mk.TIMPANI, gain_db=1, send=0.4); taiko = s.part("taiko", mk.TAIKO, gain_db=2, send=0.45)
+    hit = s.part("orch hit", mk.ORCH_HIT, gain_db=-8, send=0.5); kit = s.part("drums", mk.DRUMS, gain_db=-4, send=0.4)
+
+    def heartbeat(bar, vel=100):                             # boom .. boom-boom
+        b = bar * B
+        taiko.add(b, "C2", 1, vel); taiko.add(b + 2.5, "C2", .5, vel - 18); taiko.add(b + 3, "C2", 1, vel - 6)
+        timp.add(b, "D2", 1.5, vel - 10); timp.add(b + 3, "A1", 1, vel - 20)
+
+    # bars 0-1 (S01, narrator): the ground shakes. Drums on Goliath's actual footsteps, low D pedal swelling
+    for k, t in enumerate(t for t in (e["t"] for e in tl["sfx"] if e["id"] == "giant_step") if c["t"] <= t < c["t"] + 2 * s.sec(B)):
+        b = s.at(t); taiko.add(b, "C2", 1, 88 + 6 * k); timp.add(b, "D2", 1.2, 80 + 6 * k)
+    taiko.add(B + 2.5, "C2", .5, 80); taiko.add(B + 3, "C2", 1, 94); timp.add(B + 3, "A1", 1, 82)
+    cb.add(0, "D1", 8, 70); vc.add(4, "D2", 4, 58); cb.ramp(0, 8, 11, 60, 115)
+    trem.add(4, "A5", 4, 40); choir.chord(B, T(["D3", "A3"]), 4, 52); timp.add(B + 1.5, "D2", 1, 66)   # no gap before the pickup
+
+    # bars 2-3 (S02, "I am Goliath!"): the STOMP in tuba / trombones / basses; low choir D minor, then the Eb rub
+    mel(tuba, 2 * B, STOMP, vel=104); mel(trb, 2 * B, STOMP, vel=90, shift=12); mel(cb, 2 * B, STOMP, vel=96, shift=-12)
+    heartbeat(2, 100); heartbeat(3, 102)
+    choir.chord(2 * B, T(["D3", "A3", "D4"]), 4, 62); choir.chord(3 * B, T(["Eb3", "Bb3", "D4"]), 4, 68)
+    trem.add(2 * B, "A5", 4, 50); trem.add(3 * B, "Bb5", 4, 56)
+
+    # bars 4-5 ("almost three metres tall", the roar): full STOMP in octaves, hit on the downbeat, taiko eighths
+    b = 4 * B
+    mel(tuba, b, STOMP, vel=118); mel(trb, b, STOMP, vel=110, shift=12); mel(horn, b, STOMP, vel=104, shift=24)
+    mel(tpt, b, STOMP, vel=92, shift=36); mel(cb, b, STOMP, vel=110, shift=-12); mel(vc, b, STOMP, vel=100)
+    hit.chord(b, T(["D3", "A3", "D4"]), 1, 108); kit.add(b, mk.CRASH, 2, 104); kit.add(b, mk.BDRUM, 1, 116)
+    for bb in (4, 5):
+        for e in range(8): taiko.add(bb * B + e * .5, "C2", .5, 114 if e % 2 == 0 else 88)
+        timp.add(bb * B, "D2", 1, 114); timp.add(bb * B + 2, "A1", 1, 102)
+    choir.chord(b, T(["D3", "A3", "D4", "F4"]), 4, 88); choir.chord(b + 4, T(["Eb3", "Bb3", "Eb4", "G4"]), 2, 92)
+    choir.chord(b + 6, T(["D3", "A3", "D4", "F4"]), 2, 94)
+    trem.add(b, "D6", 4, 64); trem.add(b + 4, "Eb6", 2, 70); trem.add(b + 6, "D6", 2, 72)
+
+    # bars 6-7 (S03, the armies are afraid): a sinking chord plan, two beats each, horn stabs, roots sink in the tuba
+    plan = [("D2", ["D3", "F3", "A3"]), ("Eb2", ["Eb3", "G3", "Bb3"]), ("Bb1", ["Db3", "F3", "Bb3"]), ("A1", ["C#3", "E3", "A3"])]
+    for i, (root, ch) in enumerate(plan):
+        b = 6 * B + 2 * i; last = i == 3; v = 92 - 6 * i
+        horn.chord(b, T(ch), 1.0, v); horn.chord(b + 1.5, T(ch), .5, v - 10)
+        choir.chord(b, T(ch, -12) + T(ch[-1:]), 2 if not last else 3.5, 74 - 4 * i)
+        tuba.add(b, root, 1.9 if not last else 3.5, 100 - 6 * i); cb.add(b, root, 1.9 if not last else 3.5, 96 - 6 * i, shift=-12)
+        trem.add(b, ch[-1].replace("3", "5"), 2 if not last else 3.5, 62 - 4 * i)
+        timp.add(b, root, 1, 92 - 8 * i)
+    for e in range(8): taiko.add(6 * B + e * .5, "C2", .5, (104 if e % 4 == 0 else 80))
+    taiko.add(7 * B, "C2", 1, 84); taiko.add(7 * B + 2, "C2", 1, 70)
+    vc.ramp(6 * B, 8 * B, 11, 120, 70)
+    # the last bar empties out: an A pedal and a soft timpani roll carry the 0.6 s crossfade
+    vc.add(7 * B + 2, "A2", 3, 66); cb.add(7 * B + 2, "A1", 3, 64)
+    for k in range(10): timp.add(7 * B + 2 + k * .25, "A1", .25, 54 - 2 * k)
+    return s
+
+def _pulse(s, parts, bar, ch, vel=62, busy=False, light=False):
+    """David's footsteps (from david() v2): bass on 1/3/4, celli walking eighths; busy adds violins, taiko and a snare."""
+    cb, strl, strh, taiko, kit = parts; b = bar * 4; V = DORIAN[ch]; root = V[0]
+    cb.add(b, root + "2", 1.6, vel + 8)
+    if not light: cb.add(b + 2, root + "2", .8, vel); cb.add(b + 3, V[2] + "2", .8, vel - 6)
+    pat = [0, 2, 0, 2, 0, 2, 1, 2]
+    for e in range(8):
+        strl.add(b + e * .5, mk.note(V[pat[e]] + "3"), .22 if light else .34, vel - 6 + (8 if e == 0 else 0) - (4 if light else 0))
+    if busy:
+        hi = [mk.note(n + "4") for n in V]
+        for e in range(8): strh.add(b + e * .5, hi[[0, 1, 2, 1, 0, 1, 2, 1][e]], .3, vel - 12)
+        taiko.add(b, "C2", .5, 82); taiko.add(b + 2.5, "C2", .5, 70)
+        mk.groove(kit, b, "x...x...x.x.x...", .25, {"x": (mk.SNARE, 34)})
+    elif not light:
+        taiko.add(b, "C2", .5, 66)
+
+THEME = [("A3", .5), ("D4", 1.5), ("A4", 1.5), ("C5", .5), ("B4", 1), ("A4", .5), ("G4", .5), ("A4", 2),
+         ("F4", 1), ("G4", .5), ("A4", .5), ("C5", 1), ("B4", 1), ("A4", 3), (None, 1)]
+THEME2 = [("A3", .5), ("D4", 1.5), ("A4", 1.5), ("C5", .5), ("D5", 1.5), ("C5", .5), ("B4", 1), ("A4", 1),
+          ("G4", 1), ("A4", .5), ("B4", .5), ("C5", 1), ("E4", 1), ("D4", 3), (None, 1)]
+
+def theme_shepherd(c, tl):
+    """David, S04-S06. david() v2: D dorian, 14 bars (~106 bpm), horn over walking celli, courage held back.
+    bars 0-1 held breath, the horn alone states the LEAP | 2-5 THEME over the walk (David volunteers, Saul doubts) |
+    6-9 THEME2, the pulse fills in (lion, bear, "the LORD saved me") | 10 horn tag, pulse thins (the armour comes off) |
+    11-12 by the brook: light celli, flute LEAP, celesta drops on the splash and the five stones |
+    13 no cadence: open fifth A-E over a soft timpani roll, waiting for the giant."""
+    mk.seed("dg_theme_shepherd")
+    s = kit_score(c, tl, 104, 4, bars=14); B = 4
+    horn = s.part("horn solo", mk.HORN, gain_db=-1, send=0.45); trb = s.part("low brass", mk.TROMBONE, gain_db=-9, send=0.4)
+    strh = s.part("violins", mk.STRINGS, gain_db=-7, send=0.45, human=0.004)
+    strl = s.part("celli", mk.CELLO, gain_db=-3, send=0.35, human=0.004)
+    cb = s.part("bass", mk.CBASS, gain_db=-2, send=0.3); fl = s.part("flute", mk.FLUTE, gain_db=-9, send=0.5)
+    timp = s.part("timpani", mk.TIMPANI, gain_db=-5, send=0.4); taiko = s.part("taiko", mk.TAIKO, gain_db=-8, send=0.4)
+    kit = s.part("drums", mk.DRUMS, gain_db=-13, send=0.35); cel = s.part("celesta", mk.CELESTA, gain_db=-10, send=0.6)
+    P = (cb, strl, strh, taiko, kit)
+
+    # bars 0-1: a held breath. low D pedal, a soft timpani pulse, the horn alone states the LEAP
+    cb.add(0, "D2", 8, 54); strl.add(0, "A2", 8, 46); strh.add(0, "D4", 8, 34); strh.add(0, "A4", 8, 32)
+    timp.add(0, "D2", 1, 64); timp.add(2, "D2", 1, 56); timp.add(4, "D2", 1, 68); timp.add(6, "A1", 1, 60)
+    mel(horn, 0, [("A3", .5), ("D4", 1.5), ("A4", 4), (None, 2)], vel=82, vib=True)
+    # bars 2-5: THEME on the horn over the walk; quiet, steady, sure
+    for i, ch in enumerate(["Dm", "C", "Dm", "G"]): _pulse(s, P, 2 + i, ch, 58 + i)
+    mel(horn, 2 * B, THEME, vel=84, vib=True)
+    # bars 6-9: THEME2, the pulse fills in; flute doubles above, low brass underneath, still no cymbals
+    for i, ch in enumerate(["Bb", "C", "Dm", "Dm"]): _pulse(s, P, 6 + i, ch, 64 + 2 * i, busy=True)
+    mel(horn, 6 * B, THEME2, vel=92, vib=True); mel(fl, 6 * B, THEME2, vel=50, shift=12)
+    mel(trb, 6 * B, [("Bb1", 4), ("C2", 4), ("D2", 8)], vel=58); timp.add(6 * B, "D2", 1, 76)
+    # bar 10: the horn tag over F, the walk keeps going but lighter
+    _pulse(s, P, 10, "F", 62)
+    mel(horn, 10 * B, [("C5", 1.5), ("B4", .5), ("A4", 1), ("G4", 1)], vel=88, vib=True)
+    # bars 11-12 (S06, the brook): light celli, the horn lands, the flute answers with the LEAP softly
+    horn.add(11 * B, "A4", 3.5, 86); horn.vibrato(11 * B, 3.5)
+    _pulse(s, P, 11, "C", 66, light=True); _pulse(s, P, 12, "Am", 64, light=True)
+    strh.chord(11 * B, T(["C4", "E4", "G4"]), 4, 54); strh.chord(12 * B, T(["C4", "E4", "A4"]), 4, 52)
+    mel(fl, 12 * B, [("A4", .5), ("D5", 1.5), ("A5", 2)], vel=68, vib=True)
+    drops = ["A5", "C6", "D6", "E6", "G6", "A6"]               # one celesta drop per splash / stone, rising
+    times = [e["t"] for e in tl["sfx"] if e["id"] in ("water_splash", "stone_clack") and c["t"] <= e["t"] <= c["t"] + c["span"]]
+    for k, t in enumerate(sorted(times)): cel.add(s.at(t), drops[min(k, len(drops) - 1)], .6, 54 - 2 * k)
+    # bar 13: no cadence. open fifth (A-E) over a soft roll: waiting for what comes next
+    end = 13 * B
+    for k in range(22): timp.add(end + k * .25, "A1", .25, 44 + k)
+    strl.add(end, "A2", 5.5, 62); strl.add(end, "E3", 5.5, 58); cb.add(end, "A1", 5.5, 60)
+    strh.add(end, "E4", 5.5, 44); strh.add(end, "A4", 5.5, 42); horn.add(end, "E4", 5.5, 68); horn.vibrato(end, 5.5)
+    return s
+
+def theme_faith(c, tl):
+    """S07. Uneasy first part under Goliath's laugh and sneer (dg_13): low D minor tremolo, the STOMP head quoted
+    softly by tuba and bassoon. From David's answer (dg_14) the LEAP rises step by step over Dm - F - G - A with
+    walking celli, strings and a soft choir: brave, but it ends on the open A chord (no cadence) with a timpani
+    roll into the battle."""
+    mk.seed("dg_theme_faith")
+    t14 = ev(tl, "lines", c["t"], c["t"] + c["span"], id="dg_14")
+    s = lock(kit_score(c, tl, 72, 4), 5, t14)                # dg_14 lands on beat 5 (~71 bpm)
+    trem = s.part("tremolo", mk.TREM_STR, gain_db=-8, send=0.55); tuba = s.part("tuba", mk.TUBA, gain_db=-6, send=0.4)
+    bsn = s.part("bassoon", mk.BASSOON, gain_db=-6, send=0.4); harp = s.part("harp", mk.HARP, gain_db=-6, send=0.6)
+    horn = s.part("horn", mk.HORN, gain_db=-1, send=0.45); strs = s.part("strings", mk.STRINGS, gain_db=-6, send=0.5, human=0.004)
+    strl = s.part("celli", mk.CELLO, gain_db=-4, send=0.35, human=0.004); cb = s.part("bass", mk.CBASS, gain_db=-3, send=0.3)
+    choir = s.part("choir", mk.CHOIR, gain_db=-8, send=0.65); timp = s.part("timpani", mk.TIMPANI, gain_db=-3, send=0.4)
+    trb = s.part("trombones", mk.TROMBONE, gain_db=-9, send=0.4)
+    # beats 0-5: the sneer. D minor tremolo with the Eb rub, the STOMP head soft and low
+    trem.chord(0, T(["D3", "A3", "F4"]), 5, 50); trem.add(2, "Eb5", 3, 38); cb.add(0, "D2", 5, 58)
+    head = [("D2", 1), ("D2", .5), ("Eb2", .5), ("D2", 1.5), ("A1", .5), ("A1", 1)]
+    mel(tuba, 0, head, vel=78); mel(bsn, 0, head, vel=66, shift=12)
+    timp.add(0, "D2", 1, 64); timp.add(3, "A1", 1, 56)
+    for k, p in enumerate(["A3", "D4", "E4", "A4", "B4", "D5"]): harp.add(4.4 + k * .1, p, 1.2, 58 + 4 * k)  # turn toward brave
+    # beats 5-12: the LEAP rises with resolve
+    plan = [(5, "Dm", ["D3", "A3", "D4", "F4"], "D2", 2), (7, "F", ["F3", "A3", "C4", "F4"], "F2", 2),
+            (9, "G", ["G3", "B3", "D4", "G4"], "G2", 1.5), (10.5, "A", ["A3", "C#4", "E4", "A4"], "A1", 2.4)]
+    for i, (b, name, ps, root, d) in enumerate(plan):
+        strs.chord(b, T(ps), d, 58 + 7 * i, 2); choir.chord(b, T(ps[1:], 12), d, 44 + 6 * i, 2)
+        cb.add(b, root, d, 66 + 6 * i)
+        V = DORIAN[name]; pat = [0, 2, 0, 2]
+        for e in range(int(d * 2)): strl.add(b + e * .5, mk.note(V[pat[e % 4]] + "3"), .34, 58 + 5 * i + (8 if e == 0 else 0))
+    mel(trb, 9, [("G2", 1.5), ("A2", 2.4)], vel=62)
+    mel(horn, 5, [("A3", .5), ("D4", 1.5), ("A4", 1), ("C5", 1), ("B4", 1), ("D5", .5), ("E5", 2.4)], vel=92, vib=True)
+    for k in range(16): timp.add(10.5 + k * .125, "A1", .12, 42 + 3 * k)   # roll, crescendo into the battle cue
+    return s
+
+def theme_battle(c, tl):
+    """S08, the run and the sling. A driving eighth-note ostinato built on David's LEAP (fifth below - root - fifth
+    above) climbs a step every 2 beats (D E F G A Bb) against Goliath's STOMP in tuba and trombones; snare roll
+    crescendo; horns take the LEAP in long notes. At the release (sling_snap) everything lands on A major and holds a
+    high string tremolo while the stone flies."""
+    mk.seed("dg_theme_battle")
+    rel = ev(tl, "sfx", c["t"], c["t"] + c["span"], id="sling_snap")
+    s = lock(kit_score(c, tl, 144, 4), 12, rel)              # release on beat 12 (~141 bpm)
+    ost = s.part("strings ostinato", mk.STRINGS, gain_db=-3, send=0.35, human=0.003)
+    low = s.part("basses", mk.CBASS, gain_db=0, send=0.3); tuba = s.part("tuba", mk.TUBA, gain_db=-1, send=0.35)
+    trb = s.part("trombones", mk.TROMBONE, gain_db=-4, send=0.4); horn = s.part("horns", mk.HORN, gain_db=-2, send=0.45)
+    tpt = s.part("trumpets", mk.TRUMPET, gain_db=-6, send=0.45); timp = s.part("timpani", mk.TIMPANI, gain_db=-1, send=0.4)
+    taiko = s.part("taiko", mk.TAIKO, gain_db=-3, send=0.4); kit = s.part("drums", mk.DRUMS, gain_db=-5, send=0.35)
+    hi = s.part("high tremolo", mk.TREM_STR, gain_db=-5, send=0.6)
+    steps = ["D", "E", "F", "G", "A", "Bb"]
+    for i, r in enumerate(steps):
+        b = i * 2; p = mk.note(r + "4")
+        for e in range(4):                                    # eighths: fifth below - root - fifth above - root
+            ost.add(b + e * .5, (p - 5, p, p + 7, p)[e], .4, 74 + 5 * i + (8 if e == 0 else 0))
+        low.add(b, r + "2", 1.9, 84 + 5 * i)
+        timp.add(b, (r + "2") if r not in ("A", "Bb") else (r + "1"), .4, 82 + 5 * i); taiko.add(b + 1, "C2", .5, 78 + 5 * i)
+    mel(tuba, 0, STOMP, vel=110); mel(trb, 0, STOMP, vel=98, shift=12)    # Goliath charges against him
+    mel(tuba, 8, [("D2", 1), ("D2", .5), ("Eb2", .5), ("D2", 2)], vel=112); mel(trb, 8, [("D3", 1), ("D3", .5), ("Eb3", .5), ("D3", 2)], vel=100)
+    mel(horn, 6, [("A3", .5), ("D4", 1.5), ("A4", 2), ("Bb4", 2)], vel=104, vib=True)
+    for k in range(int(12 / .125)): kit.add(k * .125, mk.SNARE, .1, 30 + k * .8)   # 32nd roll, crescendo
+    kit.add(0, mk.CRASH, 1.5, 76)
+    # the release: land on A major, hold a high tremolo while the stone flies (through the 0.6 s tail)
+    hold = s.beat(c["secs"] - (rel - c["t"])) + .5
+    hi.chord(12, T(["A5", "C#6", "E6"]), hold, 98, 0, 4); low.add(12, "A1", hold, 108)
+    horn.chord(12, T(["A3", "C#4", "E4"]), hold, 100); tpt.chord(12, T(["E4", "A4"]), hold, 92)
+    kit.add(12, mk.CRASH, 2.5, 110); timp.add(12, "A1", 1, 112)
+    return s
 
 def sting_hit(secs):
     """73.05 s one-shot: orchestra hit on the stone, dizzy xylophone wobble, a comic tumbling tuba slide (fall 74.0 s),
@@ -214,36 +326,65 @@ def sting_hit(secs):
     finish_all(hit, timp, xylo, tuba, drums, bsn)
     return mid
 
-def theme_victory(secs):
-    """S10-S11: bright C major fanfare (cheer), lighter dance (victory jump), then a gentle choir 'Amen' under the
-    prayer and the closing line (from 84.2 s = 8.2 s into the cue)."""
-    bpm = 100; mid = new_mid(bpm)                    # beat = 0.6 s; 13.0 s = 21.7 beats
-    tpt = Track(mid, 0, TRUMPET, "trumpets", 100, 58, 60); horn = Track(mid, 1, HORN, "horns", 88, 70, 70)
-    strs = Track(mid, 2, STRINGS, "strings", 92, 64, 80); timp = Track(mid, 3, TIMPANI, "timpani", 96, 64, 50)
-    glock = Track(mid, 4, GLOCK, "glockenspiel", 80, 84, 70); choir = Track(mid, 5, CHOIR, "choir", 92, 64, 95)
-    harp = Track(mid, 6, HARP, "harp", 86, 76, 80); bass = Track(mid, 7, CBASS, "contrabass", 84, 50, 50)
-    drums = Track(mid, 9, 0, "drums", 84, 64, 50)
-    # 0-6 beats: fanfare
-    for b, p, d in [(0, "G4", 0.5), (0.5, "C5", 0.5), (1, "E5", 0.5), (1.5, "G5", 1.5), (3, "E5", 0.5), (3.5, "G5", 0.5), (4, "C6", 2)]:
-        tpt.add(b, p, d * 0.95, 110); horn.add(b, note(p) - 12, d * 0.95, 90)
-    for b, ch, r in [(0, ["C4", "E4", "G4"], "C2"), (2, ["F4", "A4", "C5"], "F2"), (4, ["G4", "C5", "E5"], "C2")]:
-        strs.chord(b, [note(p) for p in ch], 2, 84, 3); bass.add(b, r, 2, 92)
-    for b in (0, 1.5, 4): timp.add(b, "C3" if b != 1.5 else "G2", 0.6, 112)
-    drums.add(0, CRASH, 2, 96); drums.add(4, CRASH, 2, 90)
-    # 6-13 beats: light, joyful (victory jump + chime at 80.0 s = beat 6.7)
-    for b, ch, r in [(6, ["C4", "E4", "G4"], "C2"), (8, ["F4", "A4", "C5"], "F2"), (10, ["G4", "B4", "D5"], "G2"), (12, ["C4", "E4", "G4"], "C2")]:
-        strs.chord(b, [note(p) for p in ch], 2, 64, 3); bass.add(b, r, 1.8, 70)
-        for k, p in enumerate(ch + [ch[1]]): harp.add(b + k * 0.5, note(p) + 12, 0.6, 70)
-    for b, p in [(6, "E6"), (6.5, "G6"), (7, "C7"), (8, "A6"), (8.5, "F6"), (9, "C7"), (10, "B6"), (10.5, "G6"), (11, "D7"), (12, "C7")]:
-        glock.add(b, p, 0.5, 70)
-    for b in (6, 7, 8, 9, 10, 11): drums.add(b + 0.5, TAMB, 0.2, 50)
-    # 13.7-21.7 beats: prayer. F - C (plagal Amen) twice, soft choir and strings, one long final chord
-    for b, ch, r, d in [(13.7, ["A3", "C4", "F4"], "F2", 2), (15.7, ["G3", "C4", "E4"], "C2", 2),
-                        (17.7, ["A3", "C4", "F4"], "F2", 1.5), (19.2, ["G3", "C4", "E4", "G4"], "C2", 2.5)]:
-        choir.chord(b, [note(p) for p in ch], d, 64, 3); strs.chord(b, [note(p) - 12 for p in ch], d, 48, 3); bass.add(b, r, d, 56)
-    for k, p in enumerate(["C4", "E4", "G4", "C5", "E5", "G5"]): harp.add(19.2 + k * 0.18, p, 2.2, 56)
-    finish_all(tpt, horn, strs, timp, glock, choir, harp, bass, drums)
-    return mid
+def theme_victory(c, tl):
+    """S10-S11, from victory() (built on the v1 David march), compressed to 13.7 s and moved to C major so it agrees
+    with sting_hit and the victory_chime sfx (both C major). 120 bpm, locked so David's victory jump is bar 2.
+    bar 0 fanfare: the LEAP in full brass, cymbal, timpani (the cheer) | bars 1-2 short march, theme on trumpets with
+    flute; crash + glockenspiel on the jump | bar 3 warm landing under "The battle belongs to the LORD" (choir enters
+    softly) | bars 4-6 prayer: soft choir plagal Amen (F -> C), flute line, harp on the last chord, fades by the end."""
+    mk.seed("dg_theme_victory")
+    jump = ev(tl, "acting", c["t"], c["t"] + c["span"], who="david", clip="victory")
+    s = lock(kit_score(c, tl, 120, 4), 8, jump); B = 4
+    tpt = s.part("trumpets", mk.TRUMPET, gain_db=-1, send=0.4); horn = s.part("horns", mk.HORN, gain_db=-1, send=0.45)
+    trb = s.part("trombones", mk.TROMBONE, gain_db=-5, send=0.4)
+    strh = s.part("violins", mk.STRINGS, gain_db=-4, send=0.45, human=0.004)
+    strl = s.part("celli", mk.CELLO, gain_db=-3, send=0.35, human=0.004); cb = s.part("bass", mk.CBASS, gain_db=-1, send=0.3)
+    choir = s.part("choir", mk.CHOIR, gain_db=-3, send=0.65); fl = s.part("flute", mk.FLUTE, gain_db=-7, send=0.5)
+    glk = s.part("glock", mk.GLOCK, gain_db=-11, send=0.55); timp = s.part("timpani", mk.TIMPANI, gain_db=-2, send=0.4)
+    harp = s.part("harp", mk.HARP, gain_db=-6, send=0.6); kit = s.part("drums", mk.DRUMS, gain_db=-5, send=0.35)
+    V = {"D": ["D", "F#", "A"], "G": ["G", "B", "D"], "A": ["A", "C#", "E"]}
+
+    def march(b, ch, beats, vel=80):
+        r = V[ch][0]; hi = [mk.note(n + "4") for n in V[ch]]
+        for e, n in enumerate([r + "2", r + "3", V[ch][2] + "2", r + "3"][:beats]):
+            cb.add(b + e, n, .45, vel + (8 if e % 2 == 0 else 0))
+        for e in range(beats * 2): strh.add(b + e * .5, hi[[0, 1, 2, 1, 0, 1, 2, 1][e]], .28, vel - 8)
+        for e in (1, 3)[:beats // 2]: strl.chord(b + e, [mk.note(n + "3") for n in V[ch]], .4, vel - 14)
+        mk.groove(kit, b, "x.x.x.xxx.x.x.x."[:beats * 4], .25, {"x": (mk.SNARE, 50)})
+        kit.add(b, mk.BDRUM, .5, 86)
+        for e in range(1, beats, 2): kit.add(b + e, mk.TAMB, .2, 58)
+
+    # bar 0: fanfare, the LEAP in full brass (written in D, transposed to C below)
+    fan = [("D4", .5), ("D4", .5), ("A4", 1), ("D5", 2.2)]
+    mel(tpt, 0, fan, vel=114); mel(horn, 0, fan, vel=102, shift=-12); mel(trb, 0, fan, vel=94, shift=-24)
+    kit.add(0, mk.CRASH, 3, 108); timp.add(0, "D2", 1, 110); timp.add(2, "A1", 1, 96)
+    strh.chord(0, T(["D4", "F#4", "A4", "D5"]), 4, 92); cb.add(0, "D2", 4, 94)
+    # bars 1-2: a short march (theme, first phrase); the jump lands on bar 2
+    march(B, "D", 4); march(2 * B, "A", 2); march(2 * B + 2, "D", 2)
+    mel(tpt, B, [("A3", .5), ("D4", 1.5), ("A4", 1), ("B4", .5), ("A4", .5), ("G4", .5), ("F#4", .5), ("E4", .5), ("F#4", .5), ("D4", 2)],
+        vel=108, vib=True)
+    mel(fl, B, [("A4", .5), ("D5", 1.5), ("A5", 1), ("B5", .5), ("A5", .5), ("G5", .5), ("F#5", .5), ("E5", .5), ("F#5", .5), ("D5", 2)], vel=64)
+    mel(horn, B, [("F#4", 4), ("E4", 2), ("F#4", 2)], vel=88)
+    kit.add(2 * B, mk.CRASH, 2, 100); timp.add(2 * B, "D2", 1, 100)
+    for k, n in enumerate(["D6", "F#6", "A6", "D7"]): glk.add(2 * B + k * .25, n, 1, 74 - 3 * k)
+    # bar 3: a warm landing; the march stops, strings hold, bells ring down, the choir comes in softly
+    strh.chord(3 * B, T(["D4", "F#4", "A4", "D5"]), 4, 78); strl.chord(3 * B, T(["D3", "A3"]), 4, 74); cb.add(3 * B, "D2", 4, 74)
+    mel(horn, 3 * B, [("A4", 1), ("F#4", 1), ("D4", 2)], vel=86, vib=True)
+    choir.chord(3 * B, T(["F#3", "A3", "D4"]), 4, 50); timp.add(3 * B, "D2", 1, 80)
+    for k, n in enumerate(["D6", "A5", "F#5", "D5"]): glk.add(3 * B + k, n, 2, 64 - 4 * k)
+    # bars 4-6: prayer. plagal Amen (G -> D), soft choir and strings, last chord held and faded out
+    for i, (bar, name, ch, d) in enumerate([(4, "G", ["G3", "B3", "D4", "G4"], 4), (5, "D", ["F#3", "A3", "D4", "F#4"], 8.5)]):
+        b = bar * B; v = 70 - 4 * i
+        choir.chord(b, T(ch), d, v); strh.chord(b, T(ch, 12), d, v - 24); strl.add(b, V[name][0] + "2", d, v - 12)
+        cb.add(b, V[name][0] + "1", d, v - 20)
+    mel(fl, 4 * B, [("D5", 2), ("B4", 1), ("A4", 1), ("A4", 2), ("F#4", 2), ("A4", 4.5)], vel=54)
+    for k, p in enumerate(["D4", "F#4", "A4", "D5", "F#5", "A5"]): harp.add(5 * B + 2 + k * .2, p, 3, 52)
+    glk.add(5 * B + 2, "D6", 3, 46)
+    for p in (strl, choir, strh): p.ramp(5 * B, 7 * B, 11, 115, 45)
+    for p in s.parts:                                        # written in D (as approved), sounds in C
+        if p.ch != 9:
+            for n in p.notes: n[2] -= 2
+    return s
 
 def victory_chime_midi(secs):
     bpm = 150; mid = new_mid(bpm)
@@ -555,8 +696,11 @@ SFX_GAIN = {"crowd_murmur": -12, "crowd_gasp": -6, "crowd_cheer": -8, "giant_ste
             "sling_snap": -6, "stone_hit": 0, "giant_fall": 0, "victory_chime": -6}
 LOOP_SFX = {"sling_whoosh"}
 
+# composer(cue, timeline) -> mk.Score (story engine, rendered as stems + hall) or a mido MidiFile (sting_hit)
 MUSIC = {"theme_tension": theme_tension, "theme_shepherd": theme_shepherd, "theme_faith": theme_faith,
-         "theme_battle": theme_battle, "sting_hit": sting_hit, "theme_victory": theme_victory}
+         "theme_battle": theme_battle, "sting_hit": lambda c, tl: sting_hit(c["secs"]), "theme_victory": theme_victory}
+# Cues that sit under dialogue get a wide -3 dB dip around 2.5 kHz so the voices keep their presence band.
+VOICE_DIP = {"theme_tension", "theme_shepherd", "theme_faith", "theme_battle", "theme_victory"}
 
 def cue_spans(tl):
     cues = sorted(tl["music"], key=lambda c: c["t"]); out = []
@@ -573,7 +717,9 @@ def build_music(tl):
     manifest = []
     for c in cue_spans(tl):
         assert c["cue"] in MUSIC, f"no composer for cue {c['cue']}"
-        x = render_midi(MUSIC[c["cue"]](c["secs"]))
+        out = MUSIC[c["cue"]](c, tl)
+        x = out.render("hall") if isinstance(out, mk.Score) else render_midi(out)
+        if c["cue"] in VOICE_DIP: x = mk.dip(x, 2500, -3.0, 0.7)
         x = fit(x, c["secs"], fade_out=2.5 if c["last"] else (0.6 if c["sting"] else 0.3))
         x = hp(x, 25).astype(np.float32)
         x = normalize_lufs(x, MUSIC_LUFS)

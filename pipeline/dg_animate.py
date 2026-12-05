@@ -1285,6 +1285,8 @@ def bake_clip(rig, clip_):
                 wd = wd.slerp((C @ Vector(chs["spear.aim"])).normalized(), chs.get("spear.aimw", 1.0))
             want.append(wd)
         lagged = spring_dirs(want, clip_.loop, k=90.0, c=7.0)
+        if "cloak" in rig.names:
+            cloak_clear(rig, prim, clip_.loop)
         for f in range(N + 1):
             chs, basis, M = prim[f]
             Cm = rig.carried(M, "spear").to_3x3().normalized()
@@ -1331,6 +1333,76 @@ def bake_clip(rig, clip_):
                 basis[prop][0] = B.to_quaternion(); basis[prop][1] = B.translation.copy()
                 rig.fk(basis, M, only={prop})
     return res
+
+
+CLOAK_LEN, CLOAK_MARGIN, CLOAK_EASE = 0.300, 0.060, 4.0      # hinge -> hem, clearance in front, deg per frame
+CLOAK_HW, CLOAK_RZ = 0.160, 0.110                            # lower cloak half width, depth radius (dg_build G_CLOAK)
+
+
+def cloak_clear(rig, prim, loop):
+    """2026-12-05: Goliath's lower cloak hangs on the `cloak` bone (child of hips, at the back of the belt). For every
+    frame, the smallest backward swing (about the hips' x axis) that keeps the legs (knee, shin, ankle, heel, toes,
+    sampled with their thickness) CLOAK_MARGIN in front of the cloak's line; eased over time so it never snaps."""
+    N = len(prim)
+    angs, axes = [], []
+    for f in range(N):
+        chs, basis, M = prim[f]
+        Cm = rig.carried(M, "cloak").to_3x3().normalized()
+        H = rig.pos(M, "cloak")
+        D0 = to_d(Cm @ Vector((0, 1, 0))).normalized()            # bone axis (design), hinge -> hem
+        hz = rig.pos(M, "hips", "tail") - rig.pos(M, "hips")
+        X = (to_d(M["thighL"].translation) - to_d(M["thighR"].translation))
+        X = (X - hz.normalized() * X.dot(hz.normalized())).normalized()   # pelvis left-right axis
+        pts = []
+        for s_ in "LR":
+            for a_, b_ in (("thigh" + s_, "shin" + s_), ("shin" + s_, "foot" + s_)):
+                pa, pb = rig.pos(M, a_), rig.pos(M, b_)
+                for t in (0.2, 0.4, 0.55, 0.7, 0.85, 1.0):
+                    pts.append(pa.lerp(pb, t))
+            pts.append(rig.pos(M, "foot" + s_, "tail")); pts.append(rig.pos(M, "toe" + s_, "tail"))
+        cen = sum(pts, V()) / len(pts)
+        if (CI @ rot_d(tuple(X), 10.0) @ C @ D0 - D0).dot(cen - H) > 0:        # + angle must swing AWAY from the legs
+            X = -X
+        best = 0.0
+        for k in range(0, 46):
+            phi = 2.0 * k
+            D = (CI @ rot_d(tuple(X), phi) @ C @ D0).normalized()
+            F = D.cross(X).normalized()
+            if F.dot(cen - H) < 0:
+                F = -F
+            ok = True
+            for P in pts:
+                v = P - H
+                along = v.dot(D)
+                xl = abs(v.dot(X))
+                if xl > CLOAK_HW + 0.035:
+                    continue                                   # beside the cloak, not behind it
+                wrap = CLOAK_RZ * (1 - math.cos(math.asin(min(1.0, xl / CLOAK_HW))))   # the sides wrap forward
+                if -0.02 < along < CLOAK_LEN and v.dot(F) < CLOAK_MARGIN + wrap:
+                    ok = False; break
+            best = phi
+            if ok:
+                break
+        angs.append(best); axes.append(X)
+    if os.environ.get("DG_CLOAK_DEBUG"): print("DG_CLOAKANG", [round(a) for a in angs], flush=True)
+    # ease: never drop faster / rise earlier than CLOAK_EASE deg per frame (max filter with a ramp), wrap for loops
+    sm = []
+    for f in range(N):
+        m = 0.0
+        for k in range(N):
+            d = abs(f - k)
+            if loop:
+                d = min(d, N - 1 - d)
+            m = max(m, angs[k] - CLOAK_EASE * d)
+        sm.append(m)
+    for f in range(N):
+        chs, basis, M = prim[f]
+        if sm[f] <= 0:
+            continue
+        Cm = rig.carried(M, "cloak").to_3x3().normalized()
+        R = rot_d(tuple(axes[f]), sm[f])
+        rig.set_world_rot(basis, M, "cloak", R @ Cm)
+    return sm
 
 
 def rot_lerp(A, B, t):

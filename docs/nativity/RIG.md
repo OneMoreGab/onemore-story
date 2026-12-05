@@ -18,7 +18,7 @@ dg_build.py is not edited). `python3 pipeline/nt_characters.py design faces buil
 - **Triangles** (re-imported GLB, budget 40,000 since the 2026-12-02 detail pass; other packs run 40–58k per actor and
   Gabriel 90k): mary 37,008, joseph 38,720, shepherd 39,536 (staff incl.), magus 34,752 (casket incl.), baby 8,584.
 - **Detail pass 2026-12-02** (owner: eyes, grass and figures too crude on the phone; Hours page
-  `30-项目/doodlive-跨平台架构/12-耶稣降生-精细度返工-2026-12-02.html`):
+  `30-项目/onestoryalive-跨平台架构/12-耶稣降生-精细度返工-2026-12-02.html`):
   - face decals redrawn for the phone (LESSONS L59): bigger eyes with whites, iris, two catch-lights, bold lids/brows;
   - garments (`build_garment`): 88 columns, rows every 0.0045, `fold_field` folds (fine gathers under the belt that
     open into irregular flutes toward the hem; trims and the magus's hem trim follow the same field), sleeve folds, a

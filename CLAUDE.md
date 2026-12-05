@@ -15,7 +15,7 @@ Colour-in AR angel prototype. Static web app (three.js 0.170 vendored in `web/ve
 | D&G assets (models, desert, sheet, checks) | `pipeline/dg_make_all.sh` (Blender headless; `$DG_WORK` defaults to `/tmp/dg_work`) |
 | Design tokens (both apps) | edit `tools/design/tokens.json` → `python3 tools/gen_tokens.py` (→ `web/tokens.css`, `DesignTokens.cs`) |
 | UI icons for Unity | edit `tools/design/icons/*.svg` → `python3 tools/make_ui_icons.py` (headless Chrome → `Resources/UI/*.png`) |
-| App icon + launch image | the logo kit lives in Hours `附件/doodlive-logo/` → `python3 src/make_app_assets.py <repo>/unity/Assets/DoodLive/Branding` → `Unity -batchmode -quit -projectPath unity -buildTarget Android -executeMethod DoodLive.EditorTools.DoodLiveSetup.Branding` (Setup runs it too) |
+| App icon + launch image | the logo kit lives in Hours `附件/onestoryalive-logo/` → `python3 src/make_app_assets.py <repo>/unity/Assets/DoodLive/Branding` → `Unity -batchmode -quit -projectPath unity -buildTarget Android -executeMethod DoodLive.EditorTools.DoodLiveSetup.Branding` (Setup runs it too) |
 | Syntax-check the Android Java (no Unity) | `$J/OpenJDK/bin/javac -source 8 -target 8 -bootclasspath $J/SDK/platforms/android-34/android.jar -d /tmp/j unity/Assets/Plugins/Android/*.java` with `J=<Unity 6000.3.27f1>/PlaybackEngines/AndroidPlayer` |
 | Unity APK, install, QA | `scripts/build-apk.sh` → `scripts/install-apk.sh <serial>` → `scripts/qa-shots.sh <serial> [--quick]` |
 
@@ -34,8 +34,8 @@ unity/Assets/DoodLive/Scripts/ARColoringController.cs     state machine, trackin
 unity/Assets/DoodLive/Scripts/ARColoringController.UI.cs  Paper & Crayon IMGUI (same screens as web)
 unity/Assets/DoodLive/DavidGoliath/   David & Goliath play (M4): Scripts/DGDirector.cs plays assets/david-goliath/timeline.json,
                        DGActor.cs (glTF clips via PlayableGraph), Editor/DGSetup.cs (copies assets/david-goliath/** incl. the
-                       desert set model/desert.glb), Shaders/ (DGPaperLit: scan + face decal + shadows; DGWater: brook;
-                       DGGround: sand page, CONTRACT §12.4), Fx/ (DGFx)
+                       desert set model/desert.glb), Shaders/ (DGPaperLit: scan + face decal + shadows; DGWater: pool; DGWaterfall;
+                       DGGround: limestone-and-grass page, CONTRACT §14.4), Fx/ (DGFx)
 pipeline/dg_*.py       Blender: dg_build (characters), dg_desert (desert set), dg_animate (19 clips); tools/make_dg_sheet.py the sheet;
                        binding brief docs/david-goliath/CONTRACT.md §11 (2026-10-27 redraw) + §12 (desert boost), how it runs: INTEGRATION.md
 docs/david-goliath/    production contract + one doc per role; INTEGRATION.md = how the play runs, how to add a story

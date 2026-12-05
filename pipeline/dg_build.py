@@ -15,6 +15,9 @@ Everything is driven by assets/david-goliath/design.json (Design role, version 2
   * UV0 = front orthographic projection onto the art rectangle at the SHEET position (u = x + sheetX + 0.5,
     v = (y + sheetY) / artH, x/y character-local), computed in rest pose (LESSONS L7), with a small inward inset;
   * UV1 "decal" = face-decal projection (design.json faceDecals.rectLocal), back of the head pushed outside 0..1.
+  * 2026-12-05 redesign (DESIGN.md §0): David's cages are sculpted on design.json characters.david.sculpt (the
+    5.55-head skeleton) and retargeted to bonesLocal (6.5 heads) by linear blend skinning (retarget_part) before the UVs
+    are taken; Goliath wears cuirass, pteruges, cloak (bone `cloak`), cheek guards and a front-to-back crest.
 
 Coordinates: design space (x right, y up, z toward the viewer) == glTF space. Blender is Z-up, so a design point
 (x, y, z) is Blender (x, -z, y); export_yup turns it back. The GLBs are in character-local coordinates (root bone at the
@@ -49,7 +52,7 @@ CONTRACT_BONES = ["root", "hips", "spine", "chest", "neck", "head", "jaw",
                   "thighL", "shinL", "footL", "toeL", "thighR", "shinR", "footR", "toeR"]
 FINGER_BONES = ["fingersL", "fingerTipsL", "thumbL", "fingersR", "fingerTipsR", "thumbR"]
 EXTRA_BONES = {"david": FINGER_BONES + ["slingCord1", "slingCord2", "slingPouch", "stone"],
-               "goliath": FINGER_BONES + ["spear", "shield", "helmet"]}
+               "goliath": FINGER_BONES + ["spear", "shield", "helmet", "cloak"]}      # cloak: 2026-12-05
 
 
 # =============================================================================================== small math
@@ -269,16 +272,24 @@ def weigh(p, spec, Bn, blend):
     return {b: v / s for b, v in w.items()}
 
 
-def bones_of(ch):
-    bl = DESIGN["characters"][ch]["bonesLocal"]
+def bones_of(ch, sculpt=False):
+    info = DESIGN["characters"][ch]
+    bl = info["sculpt"]["bonesLocal"] if sculpt and "sculpt" in info else info["bonesLocal"]
     return {k: (V(*v["head"]), V(*v["tail"]), v["parent"]) for k, v in bl.items()}
 
 
 class Ctx:
-    """Per-character build context: bones, proportions, scale, weight-function factory, parts list."""
+    """Per-character build context: bones, proportions, scale, weight-function factory, parts list.
+    David (2026-12-05): the cages are sculpted on design.json characters.david.sculpt (the 2026-10-27 5.55-head
+    skeleton) and retargeted to bonesLocal (6.5 heads) in build_character (retarget_part); B / P are the sculpt ones,
+    Bnew / Pnew the final ones."""
     def __init__(self, ch):
-        self.ch = ch; self.info = DESIGN["characters"][ch]; self.P = self.info["proportions"]
-        self.B = bones_of(ch); self.S = self.info["height"] / 0.30; self.blend = 0.006 * self.S
+        self.ch = ch; self.info = DESIGN["characters"][ch]
+        sc = self.info.get("sculpt")
+        self.Pnew = self.info["proportions"]; self.P = sc["proportions"] if sc else self.Pnew
+        self.Bnew = bones_of(ch); self.B = bones_of(ch, sculpt=True)
+        self.S = self.info["height"] / 0.30; self.blend = 0.006 * self.S
+        self.rt = retarget_maps(self.B, self.Bnew, sc["perp"]) if sc else None
         self.parts = []
 
     def w(self, spec, blend=None):
@@ -288,6 +299,35 @@ class Ctx:
 
     def add(self, name, cg, **kw):
         self.parts.append(dict(name=name, cage=cg, **kw))
+
+
+def bone_frame(h, t):
+    """Orthonormal frame of a bone: columns (a = axis, n = a x z', z' = depth axis made perpendicular; y when a ~ z).
+    Same as make_design.bone_frame."""
+    a = t - h; L = a.length; a = a / L
+    ref = V(0, 0, 1) if abs(a.z) < 0.9 else V(0, 1, 0)
+    z = (ref - a * a.dot(ref)).normalized(); n = a.cross(z)
+    return Matrix((a, n, z)).transposed(), L
+
+
+def retarget_maps(B0, B1, perp):
+    """bone -> (h0, A, h1): p' = h1 + A (p - h0), sculpt bone frame onto the new bone frame, scaled along the bone by
+    the length ratio and across it by perp[bone] (make_design.retarget_maps, design.json characters.<id>.sculpt)."""
+    out = {}
+    for b in B1:
+        (h0, t0, _), (h1, t1, _) = B0[b], B1[b]
+        R0, L0 = bone_frame(h0, t0); R1, L1 = bone_frame(h1, t1)
+        kn, kz = perp.get(b, (1.0, 1.0))
+        out[b] = (h0, R1 @ Matrix.Diagonal((L1 / L0, kn, kz)) @ R0.transposed(), h1)
+    return out
+
+
+def retarget_point(rt, p, w):
+    """Linear blend skinning of a sculpt point with weights w (bone -> weight)."""
+    q = V(); s = 0.0
+    for b, v in w.items():
+        h0, A, h1 = rt[b]; q += (h1 + A @ (p - h0)) * v; s += v
+    return q / s if s > 0 else p
 
 
 def mixw(*pairs):
@@ -357,11 +397,12 @@ def head_rows(ch):
         fsx = fs[0] * sx * (1.0 + 0.22 * t_jaw); ssx = s[0] * sx * jw
         bsx, bz, zbb = bs[0] * sx, mz(bs[1]), mz(zb)
         if y < 0.2585:                                                # thick neck behind the jaw
-            bsx = max(bsx, 0.0285); bz = min(bz, -0.0240); zbb = min(zbb, -0.0300)
+            bsx = max(bsx, 0.0345); bz = min(bz, -0.0280); zbb = min(zbb, -0.0360)
         brow = 0.0018 * math.exp(-((y - 0.2722) / 0.002) ** 2)        # heavier brow ridge
         rows.append((yn, mz(zf) + brow * sx, (fsx, mz(fs[1]) + brow * sx * 0.7), (ssx, mz(s[1])), (bsx, bz), zbb))
-    rows += [ellipse_row(0.638, 0.0290, 0.0255, -0.0310), ellipse_row(0.628, 0.0310, 0.0270, -0.0340),
-             ellipse_row(0.618, 0.0380, 0.0290, -0.0380), ellipse_row(0.608, 0.0480, 0.0300, -0.0400)]
+    # 2nd pass: a bull neck (much thicker, it flares into the trapezius)
+    rows += [ellipse_row(0.638, 0.0380, 0.0300, -0.0390), ellipse_row(0.628, 0.0430, 0.0320, -0.0430),
+             ellipse_row(0.618, 0.0520, 0.0340, -0.0470), ellipse_row(0.608, 0.0620, 0.0350, -0.0500)]
     L["neckTop"] = (0.6395, 0.6650)
     return rows, L
 
@@ -494,6 +535,8 @@ def build_head(C):
 
     # ears: a rim (helix) and a hollow (concha), tilted back, half sunk into the head
     for sx in (-1, 1):
+        if C.ch == "goliath":                     # 2026-12-05: the helmet's cheek and neck guards cover his ears
+            break
         build_ear(C, sx)
 
 
@@ -501,7 +544,8 @@ def build_ear(C, sx):
     L = C.headL; H = L["top"] - L["chin"]
     if C.ch == "david":
         ey0, ey1 = DESIGN["characters"]["david"]["proportions"]["earY"]
-        eh, ew, et = (ey1 - ey0) * 1.05, 0.0075, 0.0026
+        ey0, ey1 = DESIGN["characters"]["david"]["sculpt"]["proportions"]["earY"]
+        eh, ew, et = (ey1 - ey0) * 1.22, 0.0090, 0.0030          # 2026-12-05: bigger ears (design 照头像 v3)
     else:
         ey0, ey1 = 0.680, 0.708
         eh, ew, et = (ey1 - ey0) * 0.95, 0.0150, 0.0050
@@ -761,7 +805,7 @@ def leg_point(C, side, y, a, off=0.0):
 
 # =============================================================================================== clothing shells
 def torso_shell(C, rows, N, port_y, port_ang, sleeves, wtorso, reg, e=2.5, lip_top=None, lip_bot=None, regfn=None,
-                sleeve_pc=1, body_pc=0, direct=False):
+                sleeve_pc=1, body_pc=0, direct=False, ports=True):
     """Garment body: rings (y, half width, z front, z back) top -> bottom, uniform angles (j = 0 front, N/4 = +X),
     with a rectangular port of faces on each side (rows with y in port_y, columns within port_ang of the side) out of
     which the sleeves are extruded. sleeves[side] = (stations, weight fn, lip) for extrude_port."""
@@ -780,7 +824,7 @@ def torso_shell(C, rows, N, port_y, port_ang, sleeves, wtorso, reg, e=2.5, lip_t
         cols[side] = (min(cj), max(cj))
     for i in range(len(rings) - 1):
         sk = set()
-        if r_top <= i < r_bot:
+        if ports and r_top <= i < r_bot:
             for c0, c1 in cols.values():
                 sk |= set(range(c0, c1))
         cg.bridge(rings[i], rings[i + 1], reg, body_pc, skip=sk, regfn=regfn)
@@ -790,7 +834,7 @@ def torso_shell(C, rows, N, port_y, port_ang, sleeves, wtorso, reg, e=2.5, lip_t
         loop += [rings[i][c1] for i in range(r_top + 1, r_bot)]
         loop += [rings[r_bot][j] for j in range(c1, c0 - 1, -1)]
         loop += [rings[i][c0] for i in range(r_bot - 1, r_top, -1)]
-        if sleeves.get(side):
+        if ports and sleeves.get(side):
             st, wsl, lip = sleeves[side]
             last = extrude_port(cg, loop, st, V(0, 0, 1), wsl, reg, sleeve_pc, cap=False, mode="round")
             if lip:                                          # rolled hem: turn the edge inward
@@ -940,7 +984,7 @@ def build_david(C):
     T = [(0.2305, 0.0098, 0.0088, -0.0102), (0.2287, 0.0172, 0.0108, -0.0122), (0.2262, 0.0278, 0.0126, -0.0132),
          (0.2152, 0.0328, 0.0139, -0.0137), (0.2040, 0.0312, 0.0141, -0.0136), (0.1920, 0.0309, 0.0133, -0.0121),
          (0.1790, 0.0285, 0.0121, -0.0102), (0.1680, 0.0300, 0.0140, -0.0121), (0.1530, 0.0323, 0.0166, -0.0151),
-         (0.1390, 0.0346, 0.0190, -0.0180), (0.1170, 0.0392, 0.0218, -0.0204), (0.0975, 0.0424, 0.0234, -0.0220)]
+         (0.1390, 0.0336, 0.0186, -0.0176), (0.1170, 0.0362, 0.0206, -0.0194), (0.0975, 0.0384, 0.0220, -0.0208)]
     C.tunic_rows = T
     hipY, hemY, hipX = P["hipY"], P["tunicHemY"], P["hipX"]
 
@@ -959,13 +1003,14 @@ def build_david(C):
     for s in "LR":
         S, E = B["upperArm" + s][0], B["forearm" + s][0]; d = (E - S).normalized()
         wsl = C.w(["chest", "shoulder" + s, "upperArm" + s])
-        st = [(S + d * 0.000, (0.0096, 0.0096, 0.0092, 0.0092)), (S + d * 0.006, (0.0097, 0.0097, 0.0094, 0.0094)),
-              (S + d * 0.014, (0.0094, 0.0094, 0.0093, 0.0093)), (S + d * 0.0225, (0.0090, 0.0090, 0.0090, 0.0090))]
+        # 2nd pass: fuller sleeves, so the heavier upper arm (retarget x1.85) stays inside them
+        st = [(S + d * 0.000, (0.0098, 0.0098, 0.0094, 0.0094)), (S + d * 0.006, (0.0108, 0.0108, 0.0104, 0.0104)),
+              (S + d * 0.014, (0.0114, 0.0114, 0.0110, 0.0110)), (S + d * 0.0225, (0.0110, 0.0110, 0.0108, 0.0108))]
         sleeves[s] = (st, wsl, (0.88, 0.0004, 0.0035))
     ys = [0.2305, 0.2296, 0.2287, 0.2275, 0.2262] + [0.2262 - (0.2262 - 0.2040) * i / 4 for i in range(1, 5)] \
         + [0.2040 - (0.2040 - 0.0975) * i / 18 for i in range(1, 19)]
     TT = resample_rows(T, ys)
-    cg = torso_shell(C, TT, 40, (0.2040, 0.2262), math.radians(30), sleeves, wtorso, "tunic", e=2.5,
+    cg = torso_shell(C, TT, 36, (0.2040, 0.2262), math.radians(30), sleeves, wtorso, "tunic", e=2.5,
                      lip_top=(0.90, -0.0004, 0.0030), lip_bot=(0.95, 0.0002, 0.0045), direct=True)
 
     def tunic_post(pts, nrm):
@@ -974,46 +1019,59 @@ def build_david(C):
             q = p.copy()
             if p.y < 0.168:                              # skirt folds, deeper toward the hem
                 a = math.atan2(p.x, p.z + 0.0005)
-                amp = 0.0012 * smoothstep(0.168, 0.100, max(p.y, 0.100))
+                amp = 0.0024 * smoothstep(0.170, 0.110, max(p.y, 0.100))     # 2nd pass: few big soft folds
                 hn = V(p.x, 0, p.z + 0.0005).normalized()
-                q += hn * amp * (math.cos(12 * a + 0.4) + 0.35 * math.cos(7 * a))
+                q += hn * amp * (math.cos(5 * a + 0.4) + 0.45 * math.cos(9 * a + 1.3))
             if 0.190 < p.y < 0.214 and p.z > 0:          # a soft pull fold under the strap
                 q.z -= 0.0004 * math.exp(-(((p.x + 0.012) - (0.214 - p.y) * 0.6) / 0.004) ** 2)
             out.append(q)
         return out
     C.add("tunic", cg, post=tunic_post, subdiv=0)
+    # rolled sleeve cuffs (2026-12-05): a soft roll round the end of each short sleeve
+    cg = Cage()
+    for s_ in "LR":
+        S, E = B["upperArm" + s_][0], B["forearm" + s_][0]; d = (E - S).normalized()
+        wsl = C.w(["chest", "shoulder" + s_, "upperArm" + s_])
+        X0 = perp(V(0, 0, 1), d); Y0 = d.cross(X0)
+        c = S + d * 0.0200
+        ring_ = [c + (X0 * math.cos(2 * math.pi * k / 18) + Y0 * math.sin(2 * math.pi * k / 18)) * 0.0118 for k in range(18)]
+        band_loop(cg, ring_, [(p - c).normalized() for p in ring_], [d] * 18, 0.0030, 0.0019, wsl, "tunic", 1)
+    C.add("cuffs", cg, subdiv=0)
     # ---- sash (wrapped band) with a knot and two hanging ends at his left hip
     cg = Cage(); wb = C.w(["hips", "spine"])
     y0, y1 = P["beltY"]
-    N = 48; angs = [2 * math.pi * j / N for j in range(N)]
-    rings = []
-    for y, off in ((y0, 0.0002), (y0 + 0.0005, 0.0012), (y0 + 0.0040, 0.0015), (y1 - 0.0005, 0.0012), (y1, 0.0002)):
-        rings.append(cg.ring([shell_point(T, y, a, off * 1.0 + 0.0006) for a in angs], wb))
-    for a, b in zip(rings, rings[1:] + rings[:1]):
-        cg.bridge(a, b, "belt", 0)
+    N = 40; angs = [2 * math.pi * j / N for j in range(N)]
+    # 2026-12-05: a wide sash wrapped twice: two overlapping bands, the upper one tilted down toward the knot (+X)
+    for k, (ya, yb, off, tilt) in enumerate(((y0 - 0.0012, y0 + 0.0072, 0.0004, 0.0), (y1 - 0.0070, y1 + 0.0010, 0.0013, -0.0018))):
+        rings = []
+        for y, o2 in ((ya, 0.0), (ya + 0.0006, 0.0011), (yb - 0.0006, 0.0012), (yb, 0.0)):
+            rings.append(cg.ring([shell_point(T, y + tilt * math.sin(a), a, off + o2 + 0.0006) for a in angs], wb))
+        for a, b in zip(rings, rings[1:] + rings[:1]):
+            cg.bridge(a, b, "belt", 0)
     C.add("sash", cg, subdiv=0)
     cg = Cage()
-    kc = V(0.0215, 0.1765, 0); kc.z = shell_point(T, 0.1765, math.asin(min(1, 0.0215 / 0.0290)), 0.0)[2] + 0.0028
-    lathe_y(cg, kc, [(-0.0030, 0.0026), (0.0, 0.0046), (0.0030, 0.0026)], 8, wb, "belt", 1, e=2.6, zscale=0.55)
-    for path in (((0.0205, 0.1730), (0.0220, 0.1640), (0.0230, 0.1560), (0.0242, 0.1490)),
-                 ((0.0248, 0.1730), (0.0280, 0.1650), (0.0300, 0.1580), (0.0312, 0.1535))):
+    kc = V(0.0130, 0.1770, 0); kc.z = shell_point(T, 0.1770, math.asin(min(1, 0.0130 / 0.0290)), 0.0)[2] + 0.0030
+    lathe_y(cg, kc, [(-0.0038, 0.0034), (0.0, 0.0060), (0.0038, 0.0034)], 8, wb, "belt", 1, e=2.6, zscale=0.55)
+    # two wide hanging ends, apart from each other (a narrow gap between them printed as one black block: L59/L66)
+    for path, hw in ((((0.0098, 0.1730), (0.0094, 0.1620), (0.0092, 0.1510), (0.0094, 0.1400)), [0.0046, 0.0054, 0.0058, 0.0054]),
+                     (((0.0190, 0.1730), (0.0228, 0.1640), (0.0252, 0.1560), (0.0266, 0.1490)), [0.0044, 0.0050, 0.0054, 0.0050])):
         pp, nn = [], []
         for x, y in path:
             a = math.asin(max(-1, min(1, x / (table(T, y)[0] + 0.004))))
-            p = shell_point(T, y, a, 0.0018); pp.append(p); nn.append((p - V(0, y, 0)).normalized())
-        strip(cg, pp, nn, [0.0026, 0.0030, 0.0032, 0.0030], 0.0007, wb, "belt", 1)
+            p = shell_point(T, y, a, 0.0026); pp.append(p); nn.append((p - V(0, y, 0)).normalized())
+        strip(cg, pp, nn, hw, 0.0008, wb, "belt", 1)
     C.add("sashKnot", cg)
     # ---- shepherd's bag: strap from the right shoulder over the chest to the left hip, bag at the front of the hip
     cg = Cage(); wst = C.w(["chest", "spine", "hips"])
     path = []
-    fr = [(-0.0210, 0.2272), (-0.0120, 0.2170), (-0.0010, 0.2040), (0.0110, 0.1900), (0.0210, 0.1760), (0.0275, 0.1640)]
+    fr = [(-0.0210, 0.2272), (-0.0120, 0.2170), (-0.0010, 0.2040), (0.0120, 0.1890), (0.0215, 0.1740), (0.0262, 0.1520)]
     for x, y in fr:
         a = math.asin(max(-1, min(1, x / (table(T, y)[0] + 0.002))))
         path.append(shell_point(T, y, a, 0.0012))
     for x, y in reversed(fr):
         a = math.pi - math.asin(max(-1, min(1, x / (table(T, y)[0] + 0.002))))
         path.append(shell_point(T, y, a, 0.0012))
-    top = V(-0.0225, 0.2300, -0.0005)
+    top = V(-0.0225, 0.2286, -0.0030)
     path.append(top)
     nrms = []
     for p in path:
@@ -1021,11 +1079,19 @@ def build_david(C):
         n = (p - ax); n.y *= 1.0 if p.y > 0.222 else 0.2; nrms.append(n.normalized())
     tang = [(path[(i + 1) % len(path)] - path[i - 1]).normalized() for i in range(len(path))]
     wdir = [t.cross(n).normalized() for t, n in zip(tang, nrms)]
-    band_loop(cg, path, nrms, wdir, 0.0032, 0.0008, wst, "bag", 0)
+    band_loop(cg, path, nrms, wdir, 0.0054, 0.0009, wst, "bag", 0)          # 2026-12-05: wider strap (design)
     C.add("strap", cg, subdiv=1)
     cg = Cage(); wbag = C.w(["hips", "spine"])
-    bc = V(0.0300, 0.1530, 0); bc.z = shell_point(T, 0.153, math.asin(0.0300 / 0.0335), 0.0)[2] + 0.0072
-    prof = [(-0.0105, 0.0085), (-0.0080, 0.0124), (-0.0010, 0.0130), (0.0070, 0.0124), (0.0118, 0.0080)]
+    # 2026-12-05: the bag hangs at the side of the left hip, its back flat on the tunic (turned out by the surface angle)
+    a_bag = math.asin(min(1.0, 0.0285 / table(T, 0.142)[0]))
+    sp_bag = shell_point(T, 0.142, a_bag, 0.0)
+    bag_rot = Matrix.Rotation(0.85 * math.atan2(sp_bag.x, sp_bag.z - 0.001), 3, V(0, 1, 0))
+    bc = V(sp_bag.x, 0.140, sp_bag.z + 0.0072)
+
+    def bag_turn(cg_):
+        for i_, v_ in enumerate(cg_.v):
+            cg_.v[i_] = sp_bag + bag_rot @ (v_ - sp_bag)
+    prof = [(-0.0130, 0.0105), (-0.0100, 0.0152), (-0.0012, 0.0160), (0.0086, 0.0152), (0.0145, 0.0098)]
     rings = []
     for dy, r in prof:
         rings.append(cg.ring([bc + V(se(math.sin(2 * math.pi * j / 12), 3.2) * r, dy,
@@ -1033,7 +1099,7 @@ def build_david(C):
     for a, b in zip(rings, rings[1:]):
         cg.bridge(a, b, "bag", 0)
     cg.grid_cap(rings[0], wbag, "bag", 0); cg.grid_cap(rings[-1], wbag, "bag", 0)
-    C.add("bag", cg)
+    bag_turn(cg); C.add("bag", cg)
     cg = Cage()
     # flap: curved plate over the top front, rounded lower edge, toggle
     fl = []
@@ -1044,41 +1110,60 @@ def build_david(C):
         edge = 0.0010 - 0.0042 * (1 - xn * xn) ** 0.6           # rounded lower edge, lowest in the middle
         col = []
         for yy, zz in ((0.0126, -0.0040), (0.0130, 0.0030), (0.0100, 0.0084), (0.0050, 0.0088), (edge, 0.0086)):
-            col.append(bc + V(x * (1.04 if yy > 0.012 else 1.06), yy, zz))
+            col.append(bc + V(x * (1.04 if yy > 0.012 else 1.06), yy, zz) * 1.22)
         fl.append(col)
     idx = [[cg.add(p, wbag) for p in col] for col in fl]
     for i in range(NX - 1):
         for j in range(len(fl[0]) - 1):
             cg.face((idx[i][j], idx[i + 1][j], idx[i + 1][j + 1], idx[i][j + 1]), "bag", 1)
-    C.add("bagFlap", cg, solidify=0.0006)
+    bag_turn(cg); C.add("bagFlap", cg, solidify=0.0006, subdiv=0)
     cg = Cage()
-    lathe_y(cg, bc + V(0, -0.0020, 0.0094), [(-0.0012, 0.0008), (0.0012, 0.0008)], 6, wbag, "bag", 1)
-    C.add("bagToggle", cg, subdiv=0)
-    # ---- sandals: soles + ankle strap + instep strap
+    lathe_y(cg, bc + V(0, -0.0024, 0.0115), [(-0.0014, 0.0010), (0.0014, 0.0010)], 6, wbag, "bag", 1)
+    bag_turn(cg); C.add("bagToggle", cg, subdiv=0)
+    # ---- sandals, option C (2026-12-05, 鞋子-古代三选一 column C): thick sole, toe loop round the big toe, two straps
+    #      crossing over the foot, a strap up the back of the heel, a cord wrapped twice round the ankle
     for s in "LR":
         sd = 1 if s == "L" else -1
         cg = Cage(); ws = C.w([("foot" + s, None), ("toe" + s, None), ("shin" + s, 0.006)])
-        lg = C.leg[s]
-        bot = [leg_point_full(C, s, 0.0014, a) for a in [math.pi / 2 - 2 * math.pi * u for u in front_dense(12, 0.35)]]
+        bot = [leg_point_full(C, s, 0.0014, a) for a in [math.pi / 2 - 2 * math.pi * u for u in front_dense(14, 0.35)]]
         cen = sum(bot, V()) / len(bot)
         rr = []
-        for scl, y in ((0.78, 0.0000), (1.07, 0.0001), (1.09, 0.0010), (1.07, 0.0019), (0.80, 0.0021)):
+        for scl, y in ((0.80, -0.0001), (1.10, 0.0000), (1.14, 0.0018), (1.11, 0.0036), (0.84, 0.0040)):
             rr.append(cg.ring([V(cen.x + (p.x - cen.x) * scl, y, cen.z + (p.z - cen.z) * scl) for p in bot], ws))
         for a, b in zip(rr, rr[1:]):
             cg.bridge(a, b, "sandals", 0)
         cg.grid_cap(rr[0], ws, "sandals", 0); cg.grid_cap(rr[-1], ws, "sandals", 0)
-        C.add("sandal" + s, cg)
+        C.add("sandal" + s, cg, subdiv=0)
         cg = Cage()
-        # ankle strap
-        ank = [leg_point_full(C, s, 0.0175, 2 * math.pi * j / 24, 0.0004) for j in range(24)]
-        ac = sum(ank, V()) / len(ank)
-        band_loop(cg, ank, [(p - ac).normalized() for p in ank], [V(0, 1, 0)] * len(ank), 0.0011, 0.0006, ws, "sandals", 1)
-        # instep strap: a loop across the foot at mid-instep (from the sole up over the top and back)
-        loop = instep_loop(C, s, 0.45, 0.0005)
-        lc = sum(loop, V()) / len(loop)
-        nr = [(p - lc).normalized() for p in loop]
-        ax = rot_about(V(0, 0, 1), V(0, 1, 0), math.radians(6.0) * sd)
-        band_loop(cg, loop, nr, [ax] * len(loop), 0.0012, 0.0006, ws, "sandals", 1)
+        # two crossing straps over the foot (raised bands: arcs from sole edge to sole edge)
+        for frac, ang in ((0.64, 26.0), (0.46, -26.0)):
+            loop = foot_arc(C, s, frac, math.radians(ang) * sd, 0.0005)
+            lc = sum(loop, V()) / len(loop)
+            nr = [(p - lc).normalized() for p in loop]
+            ax = rot_about(V(0, 0, 1), V(0, 1, 0), math.radians(ang) * sd)
+            band_loop(cg, loop, nr, [ax] * len(loop), 0.0026, 0.0012, ws, "sandals", 1)
+        # toe loop round the big toe
+        Lg = D_LEG; ank = C.B["foot" + s][0]; to = math.radians(Lg.get("toeOut", 6.0)) * sd
+        tl = V(ank.x, 0, ank.z) + rot_about(V(Lg["toes"][0] * sd, 0, 0.0262), V(0, 1, 0), to)
+        inside = foot_inside(C, s)
+        yt = 0.0005
+        while yt < 0.012 and inside(V(tl.x, yt + 0.0002, tl.z)):
+            yt += 0.0002
+        rx, ry = 0.0026, max(0.0016, yt / 2 + 0.0004)
+        tc = V(tl.x, yt / 2 + 0.0004, tl.z)
+        ring_ = [tc + rot_about(V(math.cos(2 * math.pi * k / 10) * rx, math.sin(2 * math.pi * k / 10) * ry, 0), V(0, 1, 0), to)
+                 for k in range(10)]
+        band_loop(cg, ring_, [(p - tc).normalized() for p in ring_], [rot_about(V(0, 0, 1), V(0, 1, 0), to)] * 10,
+                  0.0014, 0.0010, ws, "sandals", 1)
+        # heel strap: up the back of the heel to the ankle cord
+        path = [leg_point_full(C, s, y, -math.pi / 2, 0.0005) for y in (0.0030, 0.0080, 0.0130, 0.0190)]
+        nn = [V(p.x - ank.x, 0, p.z - ank.z).normalized() for p in path]
+        strip(cg, path, nn, [0.0028, 0.0024, 0.0020, 0.0018], 0.0010, ws, "sandals", 1)
+        # ankle cord, wrapped twice
+        for yc in (0.0178, 0.0204):
+            ank_ = [leg_point_full(C, s, yc, 2 * math.pi * j / 20, 0.0005) for j in range(20)]
+            ac = sum(ank_, V()) / len(ank_)
+            band_loop(cg, ank_, [(p - ac).normalized() for p in ank_], [V(0, 1, 0)] * len(ank_), 0.0011, 0.0011, ws, "sandals", 1)
         C.add("sandalStraps" + s, cg, subdiv=0)
     # ---- sling: two cords as one band from the bottom of the right fist down to the pouch; pouch; stone
     sl = DESIGN["characters"]["david"]["props"]["sling"]
@@ -1110,7 +1195,7 @@ def build_david(C):
     for i in range(NU - 1):
         for j in range(NV - 1):
             cg.face((idx[i][j], idx[i][j + 1], idx[i + 1][j + 1], idx[i + 1][j]), "sling", 1)
-    C.add("slingPouch", cg, solidify_faces=0.0009)
+    C.add("slingPouch", cg, solidify_faces=0.0009, subdiv=0)
     st = B["stone"][0]
     cg = Cage()
     rnd = random.Random(7)
@@ -1172,6 +1257,41 @@ def inside_xz(poly, x, z):
     return c
 
 
+def foot_inside(C, side):
+    Lg = D_LEG if C.ch == "david" else G_LEG
+    cache = {}
+
+    def inside(p):
+        if p.y > Lg["footTop"] or p.y < 0.0:
+            return False
+        key = round(p.y / 0.0004)
+        if key not in cache:
+            cache[key] = foot_slice(C, side, key * 0.0004)
+        return inside_xz(cache[key], p.x, p.z)
+    return inside
+
+
+def foot_arc(C, side, frac, ang, off):
+    """Like instep_loop, in a vertical plane turned by `ang` about y (a diagonal strap)."""
+    bot = foot_slice(C, side, 0.0014)
+    zmin = min(p.z for p in bot); zmax = max(p.z for p in bot)
+    zt = lerp(zmin, zmax, frac)
+    near = [p for p in bot if abs(p.z - zt) < 0.25 * (zmax - zmin)]
+    cx = (min(p.x for p in near) + max(p.x for p in near)) / 2
+    o = V(cx, 0.0010, zt)
+    inside = foot_inside(C, side)
+    hdir = rot_about(V(1, 0, 0), V(0, 1, 0), ang)
+    pts = []
+    for i in range(13):
+        psi = math.pi * i / 12
+        dirn = hdir * math.cos(psi) + V(0, math.sin(psi), 0)
+        r = 0.0
+        while r < 0.05 and inside(o + dirn * (r + 0.0002)):
+            r += 0.0002
+        pts.append(o + dirn * (r + off))
+    return pts
+
+
 def instep_loop(C, side, frac, off):
     """Arc over the foot in the vertical plane z = const at `frac` of the foot length (heel -> toe), found by marching
     rays from the middle of the sole outward until they leave the foot; pushed out by `off`."""
@@ -1202,72 +1322,74 @@ def instep_loop(C, side, frac, off):
     return pts
 
 
-HAIR_RIM = [(0.00, 0.2805), (0.05, 0.2812), (0.09, 0.2795), (0.13, 0.2745), (0.17, 0.2690), (0.205, 0.2615),
-            (0.225, 0.2690), (0.25, 0.2722), (0.275, 0.2700), (0.30, 0.2605), (0.36, 0.2565), (0.50, 0.2550)]
+# 2026-12-05: black side-part comb-over (design 定稿 + 照头像 v3). u = 0 front, 0.25 = +X (his left), 0.5 back,
+# 0.75 = -X (his right, the part side). Sculpt units (dg_build builds David on the sculpt skeleton, then retargets).
+HAIR_RIM = [(0.00, 0.2860), (0.05, 0.2852), (0.10, 0.2822), (0.15, 0.2782), (0.19, 0.2730), (0.22, 0.2712),
+            (0.25, 0.2718), (0.30, 0.2702), (0.36, 0.2612), (0.42, 0.2556), (0.50, 0.2525), (0.58, 0.2556),
+            (0.64, 0.2612), (0.70, 0.2702), (0.75, 0.2718), (0.78, 0.2712), (0.81, 0.2738), (0.85, 0.2798),
+            (0.90, 0.2848), (0.95, 0.2862), (1.00, 0.2860)]
+HAIR_PART_X = -0.0085                                    # the parting, on his right (viewer's left)
 
 
 def hair_rim(u, lobes=False):
-    uu = u % 1.0; uu = uu if uu <= 0.5 else 1.0 - uu
-    y = table(HAIR_RIM, uu)[0]
-    if lobes and uu < 0.20:                                 # curls hanging over the forehead
-        y -= 0.0011 * (0.5 + 0.5 * math.cos(2 * math.pi * u * 18)) * smoothstep(0.20, 0.12, uu)
-    return y
+    return table(HAIR_RIM, u % 1.0)[0]
 
 
 def build_hair(C):
-    """David's curly hair: a shell over the skull whose rim follows the hairline (fringe, sideburns, nape) and whose
-    outer surface carries curls; the rim is tucked into the skin so there is no visible edge."""
+    """David's hair: ONE shell over the skull. Its rim follows the hairline (forehead, temples, above the ears, nape)
+    and is tucked into the skin. Thickness: short fade on the sides and back; on top, left of the parting, one smooth
+    glossy volume swept to his left into a rounded wave over the left temple; a few broad clumps, no strands."""
     Hd = C.head; L = C.headL
-    rim = lambda u: hair_rim(u, True)
-    NU, NV = 36, 8
+    NU, NV = 34, 8
     cg = Cage(); wfn = C.w(["head"])
-    rnd = random.Random(3)
-    curls = []
-    for i in range(120):                               # curl centres (Fibonacci sphere, top-biased)
-        yv = 1 - (i + 0.5) / 120 * 1.25
-        r = math.sqrt(max(0.0, 1 - yv * yv)); th = i * 2.39996
-        curls.append((V(r * math.cos(th), yv, r * math.sin(th)).normalized(), rnd.uniform(0.75, 1.15)))
     Hc = V(0, 0.270, L["zc"] - 0.001)
 
-    def thick(u, y, rimy):
-        uu = u % 1.0; uu = uu if uu <= 0.5 else 1.0 - uu
-        base = lerp(0.0046, 0.0060, smoothstep(0.270, 0.286, y)) - 0.0012 * smoothstep(0.288, 0.294, y)  # volume, top = 0.300
-        base = lerp(base, 0.0046, smoothstep(0.30, 0.5, uu) * 0.5)
-        if uu < 0.15:
-            base = lerp(base, 0.0036, smoothstep(0.285, 0.278, y))           # fringe sits close to the forehead
-        return base * smoothstep(rimy - 0.0005, rimy + 0.0040, y) + 0.0008
+    def thick(p, y, rimy, u):
+        uu = u % 1.0
+        front = uu < 0.22 or uu > 0.86
+        ramp = smoothstep(rimy - 0.0003, rimy + (0.0022 if front else 0.0090), y)
+        side = 0.0011 + 0.0015 * smoothstep(rimy, rimy + 0.012, y)                     # short fade
+        wv = smoothstep(HAIR_PART_X - 0.0010, HAIR_PART_X + 0.0015, p.x)               # left of the parting ...
+        wv *= max(smoothstep(0.2840, 0.2920, y), smoothstep(-0.0200, -0.0060, p.z))      # ... and the front / top
+        # 2nd pass: a real volume, 0.012 above the skull at the front top, swept and fuller toward his left
+        vol = 0.0052 + 0.0078 * smoothstep(0.2830, 0.2935, y) * smoothstep(-0.024, 0.012, p.z)
+        vol += 0.0062 * math.exp(-((p.x - 0.0180) / 0.0085) ** 2 - ((y - 0.2840) / 0.0070) ** 2) * smoothstep(-0.012, 0.004, p.z)
+        vol *= 1.0 + 0.18 * max(-1.0, min(1.0, p.x / 0.020))
+        vol -= 0.0010 * smoothstep(0.2700, 0.2600, y)
+        return (side * (1 - wv) + vol * wv) * ramp + 0.0004
     us = [k / NU for k in range(NU)]
     rows = []
     for j in range(NV + 1):
         row = []
         for u in us:
-            ry = rim(u)
+            ry = hair_rim(u)
             t = j / NV
             y = lerp(ry, L["top"] + 0.001, t ** 0.85)
             if j == 0:
                 p = Hd.at(u, ry) - Hd.normal(u, ry) * 0.0006       # tucked under the skin
             else:
-                p = Hd.at(u, min(y, L["top"] - 0.0002))
-                n = (p - Hc).normalized()
-                p = p + n * thick(u, y, ry)
+                p0 = Hd.at(u, min(y, L["top"] - 0.0002))
+                n = (p0 - Hc).normalized()
+                p = p0 + n * thick(p0, y, ry, u)
             row.append(p)
         rows.append(cg.ring(row, wfn))
     for a, b in zip(rows, rows[1:]):
         cg.bridge(a, b, "hair", 0)
-    cg.fan(rows[-1], V(0, 0.3002, L["zc"] - 0.002), wfn, "hair", 0)
+    top = Hd.at(0.0, L["top"] - 0.0002)
+    cg.fan(rows[-1], V(0.0015, L["top"] + 0.0118, L["zc"] + 0.002), wfn, "hair", 0)
 
     def hair_post(pts, nrm):
         out = []
         for p, n in zip(pts, nrm):
             q = p - Hc; dirn = q.normalized()
-            bump = 0.0
-            for cdir, s in curls:
-                dd = (dirn - cdir).length
-                if dd < 0.45:
-                    bump += s * math.exp(-(dd / 0.125) ** 2)
-            rimy = rim(math.atan2(p.x, p.z) / (2 * math.pi))
-            fade = smoothstep(rimy + 0.0005, rimy + 0.004, p.y)
-            out.append(p + dirn * (0.0024 * min(bump, 1.25) - 0.0008) * fade)
+            rimy = hair_rim(math.atan2(p.x, p.z - L["zc"]) / (2 * math.pi))
+            on_top = smoothstep(HAIR_PART_X - 0.001, HAIR_PART_X + 0.002, p.x) * smoothstep(rimy + 0.001, rimy + 0.006, p.y)
+            # broad clumps combed from the parting toward his left: ridges across the front-back direction
+            ph = p.z / 0.0070 * 2 * math.pi + p.x / 0.020 * 2.4
+            g = 0.00060 * math.cos(ph) * on_top
+            # parting groove
+            g -= 0.0013 * math.exp(-((p.x - HAIR_PART_X) / 0.0013) ** 2) * smoothstep(rimy, rimy + 0.003, p.y)
+            out.append(p + dirn * g)
         return out
     C.add("hair", cg, post=hair_post)
 
@@ -1275,7 +1397,7 @@ def build_hair(C):
 # =============================================================================================== Goliath
 G_ARM = dict(
     fist=True, shReach=0.028,
-    stations=[0.000, 0.022, 0.060, 0.100, 0.127, 0.141, 0.160, 0.200, 0.250],
+    stations=[0.000, 0.030, 0.075, 0.127, 0.141, 0.160, 0.200, 0.250],
     fingerTaper=[(0.12, 1.00), (0.40, 1.00), (0.68, 0.94), (0.90, 0.82)],
     front=[(0.000, 0.0170, 0.0170), (0.012, 0.0250, 0.0222), (0.026, 0.0290, 0.0255), (0.065, 0.0250, 0.0275),
            (0.115, 0.0200, 0.0215), (0.138, 0.0190, 0.0195), (0.168, 0.0232, 0.0216), (0.208, 0.0180, 0.0165),
@@ -1285,6 +1407,16 @@ G_ARM = dict(
     elbowBump=0.0030,
     hideS=0.038, palmW=0.0395, palmH=0.0175, wristW=0.0300, wristH=0.0200, fingerW=0.0096, fingerT=0.0092,
     thumbW=0.0104, thumbT=0.0094)
+
+
+def _g_thick(s):                     # 2nd pass: burly giant: upper arm x1.32, forearm x1.28, wrist x1.12
+    return table([(0.0, 1.40), (0.030, 1.52), (0.110, 1.45), (0.140, 1.34), (0.165, 1.36), (0.215, 1.30), (0.250, 1.14)], s)[0]
+
+
+G_ARM["front"] = [(s, o * _g_thick(s), i * _g_thick(s)) for s, o, i in G_ARM["front"]]
+G_ARM["depth"] = [(s, f * _g_thick(s), b * _g_thick(s)) for s, f, b in G_ARM["depth"]]
+for _k in ("wristW", "wristH", "palmW", "palmH", "fingerW", "fingerT", "thumbW", "thumbT"):
+    G_ARM[_k] *= 1.10
 
 G_LEG = dict(
     rows=[  # (y, x centre, out, in, front, back, z centre)
@@ -1305,11 +1437,20 @@ G_LEG = dict(
         (0.016, 0.0520, 0.0250, 0.0234, 0.0560, 0.0258, 0.0190),
         (0.008, 0.0520, 0.0262, 0.0246, 0.0620, 0.0264, 0.0235),
         (0.0025, 0.0520, 0.0262, 0.0246, 0.0630, 0.0262, 0.0245)],
-    footTop=0.040, sole=0.0015, regTop="skin", regFoot="feet", regSplit=0.0625, N=18, subdiv=0, hideAbove=0.282,
+    footTop=0.040, sole=0.0015, regTop="trousers", regFoot="feet", regSplit=0.0625, N=18, subdiv=0, hideAbove=0.282,
     hideGreave=(0.066, 0.190, -0.30),
     footprint=[(-0.030, 0.78), (-0.010, 0.86), (0.020, 0.96), (0.050, 1.06), (0.070, 1.04), (0.085, 0.86), (0.095, 0.62)],
     toes=None, toeOut=5.0,
     bumps=[(0.0545, 0.212, 0.0300, 0.0035, 0.0090)])
+# 2nd pass: thick thighs and calves (x1.22), heavy boots (x1.14, a longer toe)
+G_LEG["rows"] = [(y, xc, o * k, i * k, f * (k if y >= 0.0625 else 1.08), b * k, zc)
+                 for (y, xc, o, i, f, b, zc), k in ((r, 1.36 if r[0] >= 0.0625 else 1.26) for r in G_LEG["rows"])]
+
+
+G_CUIRASS = [(0.6410, 0.0420, 0.0340, -0.0480), (0.6370, 0.0680, 0.0470, -0.0610), (0.6300, 0.0920, 0.0590, -0.0710),
+              (0.6200, 0.1060, 0.0710, -0.0790), (0.5950, 0.1140, 0.0850, -0.0830), (0.5600, 0.1140, 0.0930, -0.0840),
+              (0.5250, 0.1090, 0.0930, -0.0810), (0.4900, 0.0990, 0.0860, -0.0760), (0.4500, 0.0920, 0.0800, -0.0740),
+              (0.4300, 0.0940, 0.0810, -0.0750)]      # 2nd pass: barrel chest
 
 
 def build_goliath(C):
@@ -1319,71 +1460,100 @@ def build_goliath(C):
         build_arm(C, s, dict(G_ARM))
         build_leg(C, s, G_LEG)
     build_beard(C)
-    # ---- scale armour coat (torso + short scale sleeves)
-    A = [(0.6410, 0.0345, 0.0300, -0.0430), (0.6370, 0.0600, 0.0420, -0.0560), (0.6300, 0.0880, 0.0540, -0.0640),
-         (0.6200, 0.1080, 0.0620, -0.0700), (0.5900, 0.1170, 0.0730, -0.0745), (0.5600, 0.1040, 0.0790, -0.0755),
-         (0.5250, 0.0995, 0.0805, -0.0735), (0.4900, 0.0900, 0.0750, -0.0690), (0.4500, 0.0830, 0.0705, -0.0680),
-         (0.4150, 0.0890, 0.0725, -0.0720), (0.3850, 0.0960, 0.0790, -0.0780), (0.3620, 0.1000, 0.0830, -0.0810)]
+    # ---- 2026-12-05 (goliath-三视图-v3): sleeveless leather cuirass (closed shell; the arms go into it under the
+    #      shoulder guards), pectorals and a centre line; wide belt; diagonal strap; leather strips (pteruges)
+    A = G_CUIRASS
     C.armour_rows = A
     wt = C.w(["hips", "spine", "chest", ("neck", 0.02), ("shoulderL", 0.03), ("shoulderR", 0.03)])
-    sleeves = {}
-    for s in "LR":
-        S, E = B["upperArm" + s][0], B["forearm" + s][0]; d = (E - S).normalized()
-        wsl = C.w(["chest", "shoulder" + s, "upperArm" + s])
-        st = [(S + d * 0.004, (0.0335, 0.0335, 0.0312, 0.0312)), (S + d * 0.018, (0.0338, 0.0338, 0.0320, 0.0320)),
-              (S + d * 0.036, (0.0330, 0.0330, 0.0318, 0.0318)), (S + d * 0.054, (0.0318, 0.0318, 0.0310, 0.0310))]
-        sleeves[s] = (st, wsl, (0.86, 0.0010, 0.0080))
-    rowH = 0.0240; y0s = 0.3620
     ys = [0.6410, 0.6390, 0.6370, 0.6335, 0.6300, 0.6250, 0.6200]
-    ys += [0.6200 - (0.6200 - 0.5600) * i / 6 for i in range(1, 7)]
-    yy = 0.5600
-    while yy - rowH / 3 > y0s + 1e-4:
-        yy -= rowH / 3; ys.append(yy)
-    ys.append(y0s)
+    ys += [0.6200 - (0.6200 - 0.4300) * i / 16 for i in range(1, 16)] + [0.4300]
     AA = resample_rows(A, ys)
-    cg = torso_shell(C, AA, 36, (0.5600, 0.6200), math.radians(30), sleeves, wt, "armour", e=2.6,
-                     lip_top=(0.90, -0.0010, 0.0060), lip_bot=(0.94, 0.0006, 0.0100), direct=True)
+    assert abs(AA[-1][0] - 0.4300) < 1e-9, AA[-1]
+    cg = torso_shell(C, AA, 32, (0.5600, 0.6200), math.radians(30), {}, wt, "armour", e=2.6,
+                     lip_top=(0.90, -0.0010, 0.0060), lip_bot=(0.94, 0.0006, 0.0080), direct=True, ports=False)
 
-    def scales(pts, nrm):
+    def cuirass(pts, nrm):
         out = []
         for p, n in zip(pts, nrm):
-            hw = table(A, p.y)[0]
-            if abs(p.x) > hw * 1.04 or p.y > 0.6195 or p.y < y0s + 0.0005:
-                out.append(p); continue
-            a = math.atan2(p.x, p.z) % (2 * math.pi)
-            j = int(round(a / (2 * math.pi / 36)))
-            rf = (p.y - y0s) / rowH
-            r = int(math.floor(rf + 1e-6)); v = rf - r
-            ledge = (1.0 - v) ** 0.7                        # bottom edge of each row stands proud
-            ph = ((j + 1.5 * (r % 2)) % 3) / 3.0               # position across a scale (3 columns wide, staggered)
-            bump = 0.40 + 0.60 * math.sin(math.pi * (ph + 1 / 6)) ** 2
-            dsp = 0.0060 * ledge * bump
-            if 0.432 < p.y < 0.470:
-                dsp *= 0.2                                     # flat under the belt
-            out.append(p + n * dsp)
+            k = 0.0
+            if p.z > 0 and 0.50 < p.y < 0.625:        # pectorals: two broad plates with a lower ledge
+                for sx in (-1, 1):
+                    k += 0.0060 * math.exp(-((p.x - sx * 0.045) / 0.032) ** 2 - ((p.y - 0.568) / 0.030) ** 2)
+                k -= 0.0030 * math.exp(-(p.x / 0.006) ** 2) * smoothstep(0.47, 0.52, p.y)        # centre line
+            if p.z > 0 and 0.45 < p.y < 0.53:          # abdomen plates
+                k += 0.0018 * math.cos((p.y - 0.455) / 0.026 * 2 * math.pi) ** 2 * math.exp(-(p.x / 0.05) ** 2)
+            out.append(p + n * k)
         return out
-    C.add("armour", cg, post=scales, subdiv=0, sharp=24,
+    C.add("armour", cg, post=cuirass, subdiv=0,
           cull=lambda p: P["beltY"][0] + 0.0030 < p.y < P["beltY"][1] - 0.0030 and abs(p.x) < 0.075)
-    # ---- wide belt over the armour, bronze plate in front
+    # ---- shoulder guards: three overlapping curved plates over each deltoid (rigid-ish: shoulder + upper arm)
+    for s in "LR":
+        S, E = B["upperArm" + s][0], B["forearm" + s][0]; d = (E - S).normalized()
+        sd = 1 if s == "L" else -1
+        up = perp(V(0, 1, 0), d)                     # up-out of the arm
+        side = d.cross(up).normalized()
+        wsg = C.w(["chest", ("shoulder" + s, 0.06), "upperArm" + s])
+        cg = Cage()
+        for k, (t0, t1, r) in enumerate(((-0.034, -0.004, 0.0490), (-0.012, 0.018, 0.0478), (0.010, 0.040, 0.0460))):
+            NA, NT = 11, 4
+            grid = []
+            for ia in range(NA):
+                ph = math.radians(-105 + 210 * ia / (NA - 1))
+                col = []
+                for it in range(NT):
+                    t = lerp(t0, t1, it / (NT - 1))
+                    rr = r * (1.0 - 0.10 * (it / (NT - 1)) ** 2) * (1.0 - 0.10 * abs(math.sin(ph)) ** 3)
+                    col.append(S + d * t + (up * math.cos(ph) + side * math.sin(ph)) * rr + up * 0.004)
+                grid.append(col)
+            idx = [[cg.add(p, wsg) for p in col] for col in grid]
+            for ia in range(NA - 1):
+                for it in range(NT - 1):
+                    cg.face((idx[ia][it], idx[ia + 1][it], idx[ia + 1][it + 1], idx[ia][it + 1]), "armour", 1)
+        C.add("pauldron" + s, cg, solidify=0.0035, subdiv=0)
+    # ---- wide belt over the cuirass, plate in front
     cg = Cage(); wb = C.w(["hips", "spine"])
     y0, y1 = P["beltY"]
-    N = 48; angs = [2 * math.pi * j / N for j in range(N)]
+    N = 40; angs = [2 * math.pi * j / N for j in range(N)]
     rings = []
-    for y, off in ((y0, 0.0012), (y0 + 0.0012, 0.0040), (y1 - 0.0012, 0.0040), (y1, 0.0012)):
+    for y, off in ((y0, 0.0012), (y0 + 0.0014, 0.0044), (y1 - 0.0014, 0.0044), (y1, 0.0012)):
         rings.append(cg.ring([shell_point(A, y, a, off, 2.6) for a in angs], wb))
     for a, b in zip(rings, rings[1:] + rings[:1]):
         cg.bridge(a, b, "belt", 0)
-    pz = shell_point(A, (y0 + y1) / 2, 0.0, 0.0050, 2.6).z
+    pz = shell_point(A, (y0 + y1) / 2, 0.0, 0.0054, 2.6).z
     pl = []
-    for x, y in ((-0.0120, y0 + 0.002), (0.0120, y0 + 0.002), (0.0120, y1 - 0.002), (-0.0120, y1 - 0.002)):
+    for x, y in ((-0.0140, y0 + 0.003), (0.0140, y0 + 0.003), (0.0140, y1 - 0.003), (-0.0140, y1 - 0.003)):
         pl.append(V(x, y, pz))
     r0 = cg.ring(pl, wb); r1 = cg.ring([p + V(0, 0, 0.0030) for p in pl], wb)
     r2 = cg.ring([p + V(-0.0016 * math.copysign(1, p.x), 0.0016 * (1 if p.y > (y0 + y1) / 2 else -1), 0.0035) for p in pl], wb)
     cg.bridge(r0, r1, "belt", 1); cg.bridge(r1, r2, "belt", 1); cg.face(tuple(r2), "belt", 1)
     C.add("belt", cg, subdiv=0)
-    # ---- kilt with pleats under the armour
-    K = [(0.4000, 0.0860, 0.0680, -0.0640), (0.3620, 0.0950, 0.0770, -0.0760), (0.3300, 0.1000, 0.0830, -0.0810),
-         (0.2950, 0.1055, 0.0880, -0.0850), (0.2640, 0.1100, 0.0915, -0.0880)]
+    # ---- diagonal strap from his right shoulder over the chest to the left hip (and back), clasp disc on the shoulder
+    cg = Cage(); wst = C.w(["chest", "spine", "hips", ("neck", 0.02)])
+    fr = [(-0.0700, 0.6230), (-0.0450, 0.5980), (-0.0150, 0.5650), (0.0150, 0.5300), (0.0450, 0.4950), (0.0700, 0.4700)]
+    path = []
+    for x, y in fr:
+        a = math.asin(max(-1, min(1, x / (table(A, y)[0] + 0.004))))
+        path.append(shell_point(A, y, a, 0.0035, 2.6))
+    for x, y in reversed(fr):
+        a = math.pi - math.asin(max(-1, min(1, x / (table(A, y)[0] + 0.004))))
+        path.append(shell_point(A, y, a, 0.0035, 2.6))
+    path.append(V(-0.0760, 0.6420, -0.0080))
+    nrms = []
+    for p in path:
+        ax = V(0, min(p.y, 0.600), 0)
+        n = (p - ax); n.y *= 1.0 if p.y > 0.625 else 0.2; nrms.append(n.normalized())
+    tang = [(path[(i + 1) % len(path)] - path[i - 1]).normalized() for i in range(len(path))]
+    wdir = [t.cross(n).normalized() for t, n in zip(tang, nrms)]
+    band_loop(cg, path, nrms, wdir, 0.0105, 0.0025, wst, "belt", 0)
+    C.add("strap", cg, subdiv=0)
+    cg = Cage()
+    cc = shell_point(A, 0.6150, -math.asin(0.0620 / table(A, 0.615)[0]), 0.0070, 2.6)
+    lathe_z(cg, cc, [(0.0, 0.0115), (0.0022, 0.0115), (0.0042, 0.0075), (0.0048, 0.0)], 12, wst,
+            lambda a, b: "belt", 1)
+    C.add("clasp", cg, subdiv=0)
+    # ---- pteruges: 16 leather strips hanging from the belt, over the trousers
+    K = [(0.4420, 0.0950, 0.0820, -0.0760), (0.4000, 0.1010, 0.0870, -0.0800), (0.3600, 0.1070, 0.0920, -0.0860),
+         (0.3200, 0.1120, 0.0960, -0.0900), (0.2850, 0.1160, 0.0990, -0.0930)]
     hipY, hemY, hipX = P["hipY"], P["kiltHemY"], P["hipX"]
     wk0 = C.w(["hips", "spine"])
 
@@ -1391,30 +1561,38 @@ def build_goliath(C):
         w = wk0(p)
         if p.y >= hipY:
             return w
-        tt = min(1.0, (hipY - p.y) / (hipY - hemY)); sL = min(1.0, max(0.0, 0.5 + p.x / (3.0 * hipX))); kk = 0.65 * tt
+        tt = min(1.0, (hipY - p.y) / (hipY - hemY)); sL = min(1.0, max(0.0, 0.5 + p.x / (3.0 * hipX))); kk = 0.60 * tt
         w = {b: v * (1 - kk) for b, v in w.items()}
         w["thighL"] = w.get("thighL", 0) + kk * sL; w["thighR"] = w.get("thighR", 0) + kk * (1 - sL)
         return w
-    cg = Cage(); NK = 54
-    angs = [2 * math.pi * j / NK for j in range(NK)]
-    rings = [cg.ring([shell_point(K, r[0], a, 0.0, 2.4) * 1.0 for a in angs], wkilt) for r in densify(K, 2, 0.26, 0.37)]
+    cg = Cage(); NK = 56
+    angs = [2 * math.pi * (j + 0.5) / NK for j in range(NK)]
+    KR = densify(K, 2)
+    rings = [cg.ring([shell_point(K, r[0], a, 0.0, 2.4) for a in angs], wkilt) for r in KR]
     for a, b in zip(rings, rings[1:]):
         cg.bridge(a, b, "kilt", 0)
     y, hw, zf, zb = K[-1]
-    lip1 = cg.ring([shell_point(K, y, a, -0.0020, 2.4) + V(0, 0.0010, 0) for a in angs], wkilt)
-    lip2 = cg.ring([shell_point(K, y, a, -0.0030, 2.4) + V(0, 0.0120, 0) for a in angs], wkilt)
+    lip1 = cg.ring([shell_point(K, y, a, -0.0030, 2.4) + V(0, 0.0006, 0) for a in angs], wkilt)
+    lip2 = cg.ring([shell_point(K, y, a, -0.0045, 2.4) + V(0, 0.0120, 0) for a in angs], wkilt)
     cg.bridge(rings[-1], lip1, "kilt", 0); cg.bridge(lip1, lip2, "kilt", 0)
 
-    def pleats(pts, nrm):
+    def strips(pts, nrm):
         out = []
         for p, n in zip(pts, nrm):
             a = math.atan2(p.x, p.z + 0.002)
-            amp = 0.0032 * smoothstep(0.370, 0.300, max(p.y, 0.300))
+            ph = ((a / (2 * math.pi) * 16) % 1.0)          # 0..1 across one strip
+            edge = min(ph, 1 - ph)                          # 0 at a gap, 0.5 at the strip middle
             hn = V(p.x, 0, p.z + 0.002).normalized()
-            tri = 2 * abs(((18 * a / math.pi) % 2) - 1) - 1           # knife-pleat triangle wave (18 pleats)
-            out.append(p + hn * amp * tri)
+            amp = 0.0060 * smoothstep(0.425, 0.405, p.y)
+            q = p + hn * (amp * (smoothstep(0.0, 0.12, edge) - 1.0) + 0.0016 * math.sin(math.pi * 2 * edge))
+            if p.y < 0.2920:                                # rounded strip ends: the corners rise
+                q.y += 0.0070 * (1 - smoothstep(0.0, 0.18, edge)) * smoothstep(0.2920, 0.2860, p.y)
+            for k_ in range(3):                              # rivet rows
+                yk = 0.4180 - 0.0420 * k_
+                q += hn * 0.0012 * math.exp(-((edge - 0.25) / 0.06) ** 2 - ((p.y - yk) / 0.0035) ** 2)
+            out.append(q)
         return out
-    C.add("kilt", cg, post=pleats, subdiv=0, sharp=24)
+    C.add("kilt", cg, post=strips, subdiv=0, sharp=40)
     # ---- leather bracers on the forearms
     for s in "LR":
         h = C.hand[s]; E, W = B["forearm" + s][0], B["hand" + s][0]; d = (W - E).normalized()
@@ -1423,8 +1601,8 @@ def build_goliath(C):
         rings = []
         sd = 1 if s == "L" else -1
         bout = V(-d.y, d.x, 0) * sd; Y0 = d.cross(bout)
-        for t, off in ((0.040, 0.0005), (0.043, 0.0030), (0.060, 0.0030), (0.065, 0.0022), (0.070, 0.0030),
-                       (0.110, 0.0028), (0.112, 0.0005)):
+        for t, off in ((0.010, 0.0005), (0.013, 0.0036), (0.040, 0.0034), (0.045, 0.0024), (0.050, 0.0034),
+                       (0.075, 0.0031), (0.080, 0.0022), (0.085, 0.0031), (0.110, 0.0029), (0.112, 0.0005)):
             s_ = LU + t
             out, inn = table(G_ARM["front"], s_); fr, bk = table(G_ARM["depth"], s_)
             if Y0.dot(V(0, 0, 1)) < 0:
@@ -1451,7 +1629,7 @@ def build_goliath(C):
         cg = Cage(); wg = C.w(["thigh" + s, "shin" + s])
         lg = C.leg[s]; sd = lg["sd"]
         NA = 15
-        ys = [0.201, 0.195, 0.184, 0.168, 0.145, 0.120, 0.095, 0.075, 0.062, 0.054]
+        ys = [0.204, 0.198, 0.186, 0.165, 0.135, 0.100, 0.072, 0.054]
         rows = []
         for y in ys:
             flare = 0.0035 * smoothstep(0.180, 0.200, y) + 0.0030 * smoothstep(0.075, 0.056, y)
@@ -1477,29 +1655,101 @@ def build_goliath(C):
     # ---- boots: the leg below 0.0625 is region "feet"; add a rolled cuff and laces
     for s in "LR":
         cg = Cage(); wbt = C.w(["shin" + s, "foot" + s])
-        cuff = [leg_point_full(C, s, 0.0628, 2 * math.pi * j / 18, 0.0010) for j in range(18)]
+        cuff = [leg_point_full(C, s, 0.0628, 2 * math.pi * j / 11, 0.0010) for j in range(11)]
         cc = sum(cuff, V()) / len(cuff)
         band_loop(cg, cuff, [(p - cc).normalized() for p in cuff], [V(0, 1, 0)] * len(cuff), 0.0030, 0.0022, wbt, "feet", 1)
-        welt = [leg_point_full(C, s, 0.0045, math.pi / 2 - 2 * math.pi * u, 0.0010) for u in front_dense(22, 0.3)]
+        welt = [leg_point_full(C, s, 0.0045, math.pi / 2 - 2 * math.pi * u, 0.0010) for u in front_dense(16, 0.3)]
         wc = sum(welt, V()) / len(welt)
         band_loop(cg, welt, [V(p.x - wc.x, 0, p.z - wc.z).normalized() for p in welt], [V(0, 1, 0)] * len(welt),
                   0.0028, 0.0020, wbt, "feet", 1)
         C.add("bootTrim" + s, cg, subdiv=0)
-    # ---- helmet (rigid): dome + rim band + neck guard + ridge; transverse crest
+    build_cloak(C)
+    # ---- helmet (rigid): dome + rim band + neck guard + ridge, cheek guards; front-to-back crest
     build_helmet(C)
     build_spear(C)
     build_shield(C)
+
+
+# cloak rows (y, half width, z centre, z radius, angle of the front edges from the back centre, deg)
+# 2nd pass: fuller, thicker, a wide drape over the shoulders (behind the shoulder guards), clear of the arms in rest
+G_CLOAK = [(0.6680, 0.0540, -0.0130, 0.0480, 122), (0.6550, 0.1000, -0.0220, 0.0720, 92), (0.6420, 0.1260, -0.0270, 0.0800, 84),
+           (0.6300, 0.1400, -0.0300, 0.0850, 80),
+           (0.6000, 0.1500, -0.0340, 0.0900, 76), (0.5600, 0.1500, -0.0360, 0.0920, 76), (0.5000, 0.1460, -0.0380, 0.0940, 78),
+           (0.4300, 0.1460, -0.0400, 0.0960, 80), (0.3600, 0.1500, -0.0420, 0.1000, 82), (0.2800, 0.1580, -0.0440, 0.1060, 82),
+           (0.2000, 0.1660, -0.0480, 0.1120, 80), (0.1450, 0.1720, -0.0500, 0.1160, 80)]
+
+
+CLOAK_THIGH = float(os.environ.get("DG_CLOAK_THIGH", "0.0"))
+
+
+def build_cloak(C):
+    """2026-12-05: a long rough wool cloak from the shoulders to the calves at the back. One open shell (front edges
+    beside the body), Solidify for thickness, skinned to chest / spine / hips only (rigid-ish), so it never follows a
+    leg; it flares back below the waist to clear the legs in the clips (checked by the pose tests)."""
+    cg = Cage()
+    wcl0 = C.w(["hips", "spine", "chest", ("neck", 0.03), ("shoulderL", 0.05), ("shoulderR", 0.05)])
+
+    def wcl(p):                                   # below the hips the cloak follows the mean of both thighs a little
+        w = wcl0(p)
+        kc = smoothstep(0.430, 0.330, p.y)        # the lower cloak hangs on the "cloak" hinge bone (child of hips)
+        if kc > 0:
+            w = {b: v * (1 - kc) for b, v in w.items()}; w["cloak"] = w.get("cloak", 0) + kc
+        k = CLOAK_THIGH * smoothstep(0.400, 0.220, p.y)
+        if k <= 0:
+            return w
+        w = {b: v * (1 - k) for b, v in w.items()}
+        w["thighL"] = w.get("thighL", 0) + k / 2; w["thighR"] = w.get("thighR", 0) + k / 2
+        return w
+    M = 20
+    R = densify(G_CLOAK, 2, 0.45, 0.70)
+    rows = []
+    for y, hw, zc, rz, amax in R:
+        am = math.radians(amax)
+        row = []
+        for j in range(M + 1):
+            th = -am + 2 * am * j / M
+            row.append(V(se(math.sin(th), 2.3) * hw, y, zc - se(math.cos(th), 2.3) * rz))
+        rows.append(cg.ring(row, wcl))
+    for a, b in zip(rows, rows[1:]):
+        cg.bridge(b, a, "cloak", 0, closed=False)
+
+    def wool(pts, nrm):
+        out = []
+        for p, n in zip(pts, nrm):
+            t = smoothstep(0.62, 0.20, p.y)
+            a = math.atan2(p.x, -(p.z + 0.03))
+            g = 0.0150 * t * math.cos(a * 9.0 + 0.6) + 0.0022 * math.sin(p.y * 160 + a * 5) * (0.3 + t)
+            # a soft V of folds hanging from the collar down the middle of the back
+            g -= 0.0120 * math.exp(-(p.x / (0.020 + 0.06 * (0.66 - p.y))) ** 2) * smoothstep(0.665, 0.560, p.y) * smoothstep(0.30, 0.48, p.y)
+            q = p + n * g
+            if p.y < 0.170:                                  # uneven, ragged hem
+                q.y += 0.010 * math.sin(a * 5.0 + 1.0) * smoothstep(0.170, 0.145, p.y) + 0.004 * math.sin(a * 13.0)
+            out.append(q)
+        return out
+    C.add("cloak", cg, post=wool, solidify=0.0045, subdiv=0)
+    # 2nd pass: a thick rolled wool collar over the trapezius, round the back of the neck (the drape the sheet shows)
+    cg = Cage()
+    path, nrm, hw = [], [], []
+    for k in range(17):
+        t = -1 + 2 * k / 16                                  # -1 his right front .. +1 his left front
+        th = t * math.radians(118)
+        x = 0.072 * math.sin(th); z = -0.016 - 0.050 * math.cos(th)
+        y = 0.6600 + 0.0060 * math.cos(th) - 0.0060 * abs(t) ** 2
+        path.append(V(x, y, z)); nrm.append(V(math.sin(th) * 0.5, 0.85, -math.cos(th) * 0.5).normalized())
+        hw.append(0.0120 + 0.0040 * (1 - abs(t)))
+    strip(cg, path, nrm, hw, 0.0085, wcl0, "cloak", 0)
+    C.add("cloakCollar", cg, subdiv=0)
 
 
 def build_beard(C):
     """Goliath's beard (a thick modelled volume over jaw and chin, hanging below the chin, with locks) + moustache."""
     Hd = C.head; L = C.headL
     cg = Cage(); wfn = C.w(["head"])
-    NU, NV = 19, 10
+    NU, NV = 15, 10
     umax = 0.255
     top_tab = [(0.00, 0.6600), (0.035, 0.6605), (0.07, 0.6655), (0.11, 0.6740), (0.16, 0.6810), (0.21, 0.6840),
                (0.255, 0.6830)]
-    bot_tab = [(0.00, 0.6215), (0.06, 0.6235), (0.12, 0.6300), (0.18, 0.6420), (0.22, 0.6530), (0.255, 0.6640)]
+    bot_tab = [(0.00, 0.5960), (0.06, 0.5990), (0.12, 0.6080), (0.18, 0.6260), (0.22, 0.6450), (0.255, 0.6620)]   # long beard
     chin = L["chin"]
     zc = L["zc"]
 
@@ -1509,8 +1759,12 @@ def build_beard(C):
             p = Hd.at(u, y); n = Hd.normal(u, y)
             return p, n
         pc = Hd.at(u, chin + 0.004); n = Hd.normal(u, chin + 0.004)
-        t = (chin + 0.004 - y) / (chin + 0.004 - 0.618)
-        p = V(pc.x * (1 - 0.55 * t), y, zc + (pc.z - zc) * (1 - 0.25 * t * t) - 0.004 * t)
+        t = (chin + 0.004 - y) / (chin + 0.004 - 0.596)
+        p = V(pc.x * (1 - 0.30 * t), y, zc + (pc.z - zc) * (1 - 0.25 * t * t) - 0.004 * t)   # 2nd pass: fuller
+        if y < 0.6420:                                                # lies on the cuirass, never inside it
+            hwA = table(G_CUIRASS, y)[0]
+            zs = shell_point(G_CUIRASS, y, math.asin(max(-1.0, min(1.0, p.x / (hwA + 0.003)))), 0.0, 2.6).z
+            p.z = max(p.z, zs + 0.0010 + 0.0075 * smoothstep(0.6420, 0.6250, y))   # clears the pectorals
         n = (n + V(0, -0.6 * t, 0)).normalized()
         return p, n
 
@@ -1539,7 +1793,7 @@ def build_beard(C):
         out = []
         for p, n in zip(pts, nrm):
             a = math.atan2(p.x, p.z - zc)
-            g = 0.0016 * math.cos(a * 22) * smoothstep(0.660, 0.635, p.y)
+            g = 0.0018 * math.cos(a * 22) * smoothstep(0.660, 0.630, p.y)
             out.append(p + n * g)
         return out
     C.add("beard", cg, post=locks, solidify=0.0050, decal=True, jaw=True, subdiv=0)
@@ -1570,12 +1824,24 @@ def build_beard(C):
     cg.fan(rings[0], pts[0][0] + (pts[0][0] - pts[1][0]) * 0.6, wfn, "beard", 1)
     cg.fan(rings[-1], pts[-1][0] + (pts[-1][0] - pts[-2][0]) * 0.6, wfn, "beard", 1)
     C.add("moustache", cg, decal=True, subdiv=0)
+    # wisps of hair below the helmet (sides and back), grey-brown like the beard (region "beard")
+    cg = Cage()
+    for u0 in (0.215, 0.255, 0.30, 0.38, 0.46, 0.54, 0.62, 0.70, 0.745, 0.785):
+        y0, y1 = 0.7120, (0.6680 if abs(u0 - 0.5) > 0.2 else 0.6520)
+        pp, nn = [], []
+        for k in range(4):
+            y = lerp(y0, y1, k / 3)
+            u = u0 + 0.012 * math.sin(k * 1.3 + u0 * 40)
+            p = Hd.at(u, y); n = Hd.normal(u, y)
+            pp.append(p + n * (0.0040 + 0.0010 * k)); nn.append(n)
+        strip(cg, pp, nn, [0.0050, 0.0048, 0.0036, 0.0016], 0.0018, wfn, "beard", 2)
+    C.add("hairWisps", cg, subdiv=0)
 
 
 def build_helmet(C):
     L = C.headL
     cg = Cage()
-    N = 32
+    N = 28
     angs = [2 * math.pi * j / N for j in range(N)]
     # bronze dome (design front outline + side depths): superellipse rings, lower edge at y 0.713 just above the brow
     D = [(0.7130, 0.0462, 0.0456, -0.0528), (0.7200, 0.0482, 0.0474, -0.0537), (0.7300, 0.0476, 0.0466, -0.0528),
@@ -1613,58 +1879,70 @@ def build_helmet(C):
     NG = 25
     gas = [math.radians(62 + (298 - 62) * i / (NG - 1)) for i in range(NG)]
     grows = []
-    for dy, fl in ((0.0000, 1.00), (-0.0080, 1.04), (-0.0160, 1.08), (-0.0240, 1.13), (-0.0310, 1.17), (-0.0335, 1.18)):
+    for dy, fl in ((0.0000, 1.00), (-0.0080, 1.05), (-0.0160, 1.11), (-0.0240, 1.18), (-0.0310, 1.24), (-0.0340, 1.26)):
         zc = (zf0 + zb0) / 2; rd = (zf0 - zb0) / 2
         row = [V(se(math.sin(a), 2.2) * hw0 * fl, yb + dy, zc + se(math.cos(a), 2.2) * rd * fl) for a in gas]
         grows.append(cg.ring(row, None))
     for a, b in zip(grows, grows[1:]):
         cg.bridge(a, b, "helmet", 0, closed=False)
-    C.add("helmetGuard", cg, rigid="helmet", solidify=0.0022, subdiv=0)
-    # crest: transverse fan of horsehair on a holder; front/back surfaces with combed grooves
+    C.add("helmetGuard", cg, rigid="helmet", solidify=0.0035, subdiv=0)
+    # cheek guards (2026-12-05): plates hanging from the rim down the sides of the face, following the cheek
+    Hd = C.head
+    for sx in (-1, 1):
+        cg = Cage()
+        NU_, NY_ = 7, 7
+        grid = []
+        for iu in range(NU_):
+            u = lerp(0.105, 0.205, iu / (NU_ - 1))
+            col = []
+            for iy in range(NY_):
+                y = lerp(0.7150, 0.6700, iy / (NY_ - 1))
+                f_ = iu / (NU_ - 1)
+                y = max(y, lerp(0.6800, 0.6700, f_))       # front edge shorter, rounded
+                uu = u if sx > 0 else 1.0 - u
+                p = Hd.at(uu, y) + Hd.normal(uu, y) * (0.0050 + 0.0026 * f_ + 0.0016 * (iy / (NY_ - 1)))
+                col.append(p)
+            grid.append(col)
+        idx = [[cg.add(p, None) for p in col] for col in grid]
+        for iu in range(NU_ - 1):
+            for iy in range(NY_ - 1):
+                q = (idx[iu][iy], idx[iu][iy + 1], idx[iu + 1][iy + 1], idx[iu + 1][iy])
+                cg.face(q if sx > 0 else tuple(reversed(q)), "helmet", 1)
+        C.add("cheekGuard" + ("L" if sx > 0 else "R"), cg, rigid="helmet", solidify=0.0040, subdiv=0)
+    # crest (2026-12-05): a tall dark-red horsehair fan running FRONT-TO-BACK along the centre line. Lofted: for each
+    # station along the base (front -> back) a ring round the line base -> outer edge, thick (x) at the base.
     cg = Cage()
-    outline = [(0, 0.8000), (0.0180, 0.7990), (0.0360, 0.7930), (0.0500, 0.7810), (0.0520, 0.7700), (0.0300, 0.7640),
-               (0, 0.7630)]
-    half = outline + [(-x, y) for x, y in reversed(outline[1:-1])]
-    ctrl = [V(x, y, 0) for x, y in half]
-    NO = 30
-    cen = V(0, 0.7735, 0)
-    rim = []
-    for k in range(NO):
-        p = cr_closed(ctrl, k / NO)
-        if p.y > 0.7700:                                   # tufted upper edge
-            p = cen + (p - cen) * (1.0 + 0.06 * (0.5 + 0.5 * math.cos(k * 2 * math.pi / 3.0)))
-        rim.append(p)
-    zc = L["zc"] - 0.004
-    layers = []
-    for fz, sc in ((0.0, 1.0), (0.55, 0.78), (0.85, 0.50), (1.0, 0.22)):
-        for sgn in ((1,) if fz == 0.0 else (1, -1)):
-            pass
-    front, back = [], []
-    for fz, sc in ((0.65, 0.72), (1.0, 0.25)):
-        front.append([cen + (p - cen) * sc + V(0, 0, zc + 0.0045 * fz) for p in rim])
-        back.append([cen + (p - cen) * sc + V(0, 0, zc - 0.0045 * fz) for p in rim])
-    r0 = cg.ring([p + V(0, 0, zc) for p in rim], None)
-    prev = r0
-    for row in front:
-        r = cg.ring(row, None); cg.bridge(prev, r, "crest", 0); prev = r
-    cg.fan(prev, cen + V(0, 0, zc + 0.0050), None, "crest", 0)
-    prev = r0
-    for row in back:
-        r = cg.ring(row, None); cg.bridge(r, prev, "crest", 0); prev = r
-    cg.fan(prev, cen + V(0, 0, zc - 0.0050), None, "crest", 0)
+    zc = L["zc"]
+    NS = 26
+    rings = []
+    for k in range(NS):
+        t = k / (NS - 1)
+        th = math.radians(lerp(70, -112, t))                 # position on the dome's centre line (0 = top)
+        base = V(0, 0.7130 + 0.0530 * math.cos(th) - 0.002, zc + 0.0480 * math.sin(th))
+        rr = 0.048 * math.sin(math.pi * min(1.0, 0.08 + 0.92 * t)) ** 0.6 + 0.005   # 2nd pass: taller fan
+        tl = th - math.radians(12)                           # swept back a little
+        top = base + V(0, math.cos(tl), math.sin(tl)) * rr
+        top.y = min(top.y, 0.7985)
+        hw0 = 0.0175 * (0.35 + 0.65 * math.sin(math.pi * min(1.0, 0.06 + 0.94 * t)) ** 0.5)
+        hw1 = hw0 * 0.80
+        ring_ = [base + V(hw0 * 0.9, -0.002, 0), base.lerp(top, 0.5) + V(hw0, 0, 0), top + V(hw1 * 0.6, 0, 0),
+                 top + V(0, 0.0012, 0), top + V(-hw1 * 0.6, 0, 0), base.lerp(top, 0.5) + V(-hw0, 0, 0),
+                 base + V(-hw0 * 0.9, -0.002, 0), base + V(0, -0.004, 0)]
+        rings.append(cg.ring(ring_, None))
+    for a, b in zip(rings, rings[1:]):
+        cg.bridge(a, b, "crest", 0)
+    cg.fan(rings[0], sum((cg.v[i] for i in rings[0]), V()) / 8 + V(0, 0, 0.003), None, "crest", 0)
+    cg.fan(rings[-1], sum((cg.v[i] for i in rings[-1]), V()) / 8 + V(0, 0, -0.003), None, "crest", 0)
 
     def comb(pts, nrm):
         out = []
         for p, n in zip(pts, nrm):
-            a = math.atan2(p.x, p.y - 0.760)
-            g = 0.0014 * math.cos(a * 36)
-            sweep = -0.006 * ((p.y - 0.764) / 0.036) ** 2           # tips swept back a little
-            out.append(p + V(n.x, n.y, n.z * 0.3) * g + V(0, 0, sweep))
+            c_ = V(0, 0.7380, zc - 0.006)
+            a = math.atan2(p.z - c_.z, p.y - c_.y)
+            g = 0.0011 * math.cos(a * 46) * min(1.0, abs(p.x) / 0.008)
+            out.append(p + V(math.copysign(1, p.x) * g, 0, 0))
         return out
     C.add("crest", cg, rigid="helmet", post=comb, subdiv=0)
-    cg = Cage()
-    lathe_y(cg, V(0, 0.7655, zc), [(-0.0040, 0.0060), (0.0, 0.0072), (0.0030, 0.0060)], 12, None, "helmet", 1, zscale=0.8)
-    C.add("crestHolder", cg, rigid="helmet", subdiv=0)
 
 
 def build_spear(C):
@@ -1729,7 +2007,7 @@ def build_shield(C):
         if r > R - rim - 0.001 or (a[0] < 0 and b[0] <= 0.0):
             return "shieldRim"
         return "shield" if r > boss + 0.001 else "shieldBoss"
-    lathe_z(cg, cen, prof, 32, None, regf)
+    lathe_z(cg, cen, prof, 26, None, regf)
     C.add("shield", cg, rigid="shield", subdiv=0)
 
 
@@ -1811,12 +2089,26 @@ def region_id(ch, reg):
     return REGION_TABLE.index(key) + 1
 
 
+def retarget_part(C, o, rigid):
+    me = o.data
+    names = {g.index: g.name for g in o.vertex_groups}
+    for v in me.vertices:
+        if rigid:
+            w = {rigid: 1.0}
+        else:
+            w = {names[g.group]: g.weight for g in v.groups if g.weight > 1e-5}
+            if not w:
+                w = {"root": 1.0}
+        v.co = to_bl(retarget_point(C.rt, to_design(v.co), w))
+    me.update()
+
+
 def build_character(ch):
     C = build_character_parts(ch)
     info = C.info; sheetX = info["sheetX"]; sheetY = info.get("sheetY", 0.0); S = C.S
     rig = make_armature(ch); rig.location = (sheetX, 0, sheetY)          # Blender Z = design y
     bpy.context.view_layer.update()
-    mouthY = C.P["mouthY"]; chin = C.P["chin"]; H = C.P["skullTop"] - C.P["chin"]
+    mouthY = C.Pnew["mouthY"]; chin = C.Pnew["chin"]; H = C.Pnew["skullTop"] - C.Pnew["chin"]
     dec = DESIGN["faceDecals"][ch]["rectLocal"]
     body, props = [], []
     for pt in C.parts:
@@ -1863,6 +2155,8 @@ def build_character(ch):
         th = pt.get("solidify") or pt.get("solidify_faces")
         if th:
             apply_solidify(o, th)
+        if C.rt:                                  # sculpt skeleton -> final skeleton (David, 2026-12-05)
+            retarget_part(C, o, rigid)
         PART_TRIS[f"{ch}_{pt['name']}"] = (len(cg.f), tri_count([o]))
         # parent to the rig (identity parent-inverse; LESSONS L26) — world = local + (sheetX, sheetY)
         o.parent = rig
@@ -1929,6 +2223,10 @@ def build_character(ch):
 
 
 # =============================================================================================== one-sided page texture
+# 2026-12-05: regions worn as ONE colour (the region's cleanest texel) on every face: dark hair, small sandal straps
+# and the crest print with outlines on both sides that the line eraser fills with the neighbour's colour (L61 rims)
+FLAT_REGIONS = {"david": {"hair", "sandals"}, "goliath": {"crest", "beard"}}
+FLAT_PARTS = {"david": {"face", "earL", "earR"}, "goliath": {"face"}}     # plain skin: printed face lines leave dots
 VIS_NZ = 0.22          # a face is "drawn on the sheet" only if it faces the viewer at least this much (design n.z) ...
 DECAL_NZ = 0.40        # ... and the face decal (eyes, brows, mouth) only on faces that look this straight ahead
 
@@ -2026,7 +2324,16 @@ def one_sided_uvs(ch, objs):
                 uv = me.uv_layers["UVMap"].data
                 for li in p.loop_indices: uv[li].uv = a[1]
                 under += 1
-        if not v:
+        flat = REGION_TABLE[rg - 1].split(".")[1] in FLAT_REGIONS.get(ch, ())
+        flatp = PIECE_TABLE[pc - 1][1] in FLAT_PARTS.get(ch, ()) if pc else False
+        if flat and anchors_reg.get(rg):
+            uv = me.uv_layers["UVMap"].data
+            for li in p.loop_indices: uv[li].uv = anchors_reg[rg][1]
+        elif flatp and (anchors_key.get((pc, rg)) or anchors_reg.get(rg)):
+            a = anchors_key.get((pc, rg)) or anchors_reg.get(rg)
+            uv = me.uv_layers["UVMap"].data
+            for li in p.loop_indices: uv[li].uv = a[1]
+        elif not v:
             a = anchors_key.get((pc, rg)) or anchors_reg.get(rg)
             if a:
                 uv = me.uv_layers["UVMap"].data
