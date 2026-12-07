@@ -39,7 +39,7 @@
      "footL": [
       0.02,
       0.015,
-      -0.0
+      0.0
      ],
      "toeR": [
       -0.02,
@@ -133,7 +133,7 @@
      "footL": [
       0.02,
       0.015,
-      -0.0
+      0.0
      ],
      "toeR": [
       -0.02,
@@ -158,7 +158,7 @@
     }
    },
    "checks": {
-    "meshMinY": -0.0018,
+    "meshMinY": -0.0037,
     "plantedToeDriftMax": 0.0
    }
   },
@@ -265,7 +265,7 @@
      "stone": [
       -0.05714,
       0.08362,
-      0.0824
+      0.08241
      ],
      "slingPouch": [
       -0.05366,
@@ -327,7 +327,7 @@
     }
    },
    "checks": {
-    "meshMinY": -0.002
+    "meshMinY": -0.0038
    }
   },
   {
@@ -486,7 +486,7 @@
     }
    },
    "checks": {
-    "meshMinY": -0.0008,
+    "meshMinY": -0.0026,
     "plantedToeDriftMax": 0.0
    }
   },
@@ -659,13 +659,13 @@
      ],
      "stone": [
       -0.05464,
-      0.06249,
-      0.01348
+      0.0625,
+      0.0135
      ],
      "slingPouch": [
       -0.05544,
-      0.07192,
-      0.01198
+      0.07193,
+      0.012
      ],
      "hips": [
       0.0,
@@ -702,7 +702,7 @@
     }
    ],
    "checks": {
-    "meshMinY": -0.0082,
+    "meshMinY": -0.0084,
     "plantedToeDriftMax": 0.02,
     "pickHandToStone": [
      0.0179,
@@ -712,17 +712,13 @@
      0.0147
     ],
     "kneelOnPage": {
-     "lowPointsZmax": 0.2373,
+     "lowPointsZmax": 0.2334,
      "pageFrontZ": 0.244,
-     "lowPointsXmin": -0.4209,
+     "lowPointsXmin": -0.4215,
      "desertPenetration": {
       "stone4": [
-       3,
-       0.0073
-      ],
-      "stone5": [
-       1,
-       0.0035
+       5,
+       0.0064
       ]
      }
     },
@@ -895,7 +891,7 @@
     }
    },
    "checks": {
-    "meshMinY": -0.0019,
+    "meshMinY": -0.0037,
     "plantedToeDriftMax": 0.0
    }
   },
@@ -1005,7 +1001,7 @@
       0.26767
      ],
      "slingPouch": [
-      0.04586,
+      0.04585,
       0.0926,
       0.0882
      ],
@@ -1064,7 +1060,7 @@
     }
    },
    "checks": {
-    "meshMinY": -0.002,
+    "meshMinY": -0.0037,
     "plantedToeDriftMax": 0.012
    }
   },
@@ -1127,7 +1123,7 @@
       0.00824
      ],
      "slingPouch": [
-      -0.04569,
+      -0.04568,
       0.10208,
       0.01249
      ],
@@ -1169,13 +1165,13 @@
       0.06278
      ],
      "stone": [
-      -0.03481,
+      -0.0348,
       0.22608,
       0.11116
      ],
      "slingPouch": [
-      -0.03512,
-      0.21666,
+      -0.03511,
+      0.21665,
       0.10951
      ],
      "hips": [
@@ -1221,7 +1217,7 @@
       0.00824
      ],
      "slingPouch": [
-      -0.04569,
+      -0.04568,
       0.10208,
       0.01249
      ],
@@ -1233,7 +1229,7 @@
     }
    },
    "checks": {
-    "meshMinY": -0.0018
+    "meshMinY": -0.0037
    }
   },
   {
@@ -1401,7 +1397,7 @@
     }
    },
    "checks": {
-    "meshMinY": -0.0018,
+    "meshMinY": -0.0037,
     "plantedToeDriftMax": 0.0
    }
   },
@@ -1511,9 +1507,9 @@
       0.06219
      ],
      "slingPouch": [
-      -0.01283,
+      -0.01282,
       0.06876,
-      0.06221
+      0.06223
      ],
      "hips": [
       0.0,
@@ -1570,7 +1566,7 @@
     }
    },
    "checks": {
-    "meshMinY": -0.0028,
+    "meshMinY": -0.0037,
     "plantedToeDriftMax": 0.0362
    }
   },
@@ -1715,7 +1711,7 @@
     }
    },
    "checks": {
-    "meshMinY": -0.0064,
+    "meshMinY": -0.0117,
     "plantedToeDriftMax": 0.0001
    }
   },
@@ -1869,7 +1865,7 @@
     }
    },
    "checks": {
-    "meshMinY": -0.015
+    "meshMinY": -0.0131
    }
   },
   {
@@ -2022,7 +2018,7 @@
     }
    },
    "checks": {
-    "meshMinY": -0.0146
+    "meshMinY": -0.0134
    }
   },
   {
@@ -2166,7 +2162,7 @@
     }
    },
    "checks": {
-    "meshMinY": 0.0009,
+    "meshMinY": -0.0089,
     "plantedToeDriftMax": 0.0
    }
   },
@@ -2207,7 +2203,7 @@
      "handL": [
       -0.00049,
       0.52919,
-      0.19887
+      0.19888
      ],
      "footL": [
       0.05795,
@@ -2291,7 +2287,7 @@
      "handL": [
       -0.00049,
       0.52919,
-      0.19887
+      0.19888
      ],
      "footL": [
       0.05795,
@@ -2316,7 +2312,7 @@
     }
    },
    "checks": {
-    "meshMinY": -0.0068,
+    "meshMinY": -0.0117,
     "plantedToeDriftMax": 0.0001
    }
   },
@@ -2461,7 +2457,7 @@
     }
    },
    "checks": {
-    "meshMinY": -0.0094,
+    "meshMinY": -0.0117,
     "plantedToeDriftMax": 0.0001
    }
   },
@@ -2611,7 +2607,7 @@
     }
    },
    "checks": {
-    "meshMinY": -0.0119,
+    "meshMinY": -0.0117,
     "plantedToeDriftMax": 0.0117
    }
   },
@@ -2761,7 +2757,7 @@
     }
    },
    "checks": {
-    "meshMinY": -0.0059,
+    "meshMinY": -0.0117,
     "plantedToeDriftMax": 0.0001
    }
   },
@@ -2915,7 +2911,7 @@
     }
    },
    "checks": {
-    "meshMinY": -0.0139,
+    "meshMinY": -0.0089,
     "plantedToeDriftMax": 0.0581,
     "fallFootprint": {
      "mark": [
@@ -2924,7 +2920,7 @@
      ],
      "yaw": 0.0,
      "bboxXXZZ": [
-      -0.039,
+      -0.061,
       0.472,
       -0.754,
       0.2
@@ -2937,7 +2933,7 @@
       0.22
      ],
      "desertOverlap": {
-      "rockM2": 13
+      "rocksM": 25
      },
      "desertPenetration": {}
     }
@@ -3084,7 +3080,7 @@
     }
    },
    "checks": {
-    "meshMinY": -0.0123,
+    "meshMinY": -0.0033,
     "plantedToeDriftMax": 0.0,
     "fallFootprint": {
      "mark": [
@@ -3093,8 +3089,8 @@
      ],
      "yaw": 0.0,
      "bboxXXZZ": [
-      -0.039,
-      0.472,
+      -0.061,
+      0.471,
       -0.754,
       0.2
      ],
@@ -3106,7 +3102,7 @@
       0.22
      ],
      "desertOverlap": {
-      "rockM2": 13
+      "rocksM": 25
      },
      "desertPenetration": {}
     }

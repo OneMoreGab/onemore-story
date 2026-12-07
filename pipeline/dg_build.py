@@ -35,6 +35,7 @@ from mathutils import Vector, Matrix
 argv = sys.argv[sys.argv.index("--") + 1:] if "--" in sys.argv else []
 MODE = argv[0] if argv else "build"
 HERE = os.path.dirname(os.path.abspath(__file__))
+sys.path.insert(0, HERE)
 ROOT = os.path.dirname(HERE)
 DESIGN = json.load(open(os.path.join(ROOT, "assets/david-goliath/design.json")))
 MODEL = os.path.join(ROOT, "assets/david-goliath/model")
@@ -2218,6 +2219,10 @@ def build_character(ch):
     bpy.ops.object.vertex_group_normalize_all(group_select_mode='ALL', lock_active=False)
     am = bodyo.modifiers.new("Armature", 'ARMATURE'); am.object = rig
     cage_quads = sum(len(pt["cage"].f) for pt in C.parts)
+    ai_dir = os.environ.get("DG_AI_DIR")              # trial 2026-12-07: image-to-3D body (pipeline/dg_ai_body.py)
+    if ai_dir and os.path.exists(os.path.join(ai_dir, f"{ch}.glb")):
+        import dg_ai_body
+        bodyo, props = dg_ai_body.swap(ch, rig, bodyo, props, os.path.join(ai_dir, f"{ch}.glb"), globals())
     one_sided_uvs(ch, [bodyo] + props)
     return rig, bodyo, props, cage_quads
 
