@@ -570,7 +570,7 @@ PATCHES = [   # (old, new, expected count) applied to the dg_build.py source bef
      'C.add("face", cg, decal=True, jaw=True, post=face_post, cull=getattr(C, "head_cull", None) or cull)', 1),
     ('    if C.ch == "david":\n        ey0, ey1 = DESIGN["characters"]["david"]["proportions"]["earY"]',
      '    if C.ch != "goliath":\n        ey0, ey1 = C.P["earY"]', 1),
-    ('Lg = D_LEG if C.ch == "david" else G_LEG', 'Lg = getattr(C, "Lg", D_LEG) if C.ch != "goliath" else G_LEG', 2),
+    ('Lg = D_LEG if C.ch == "david" else G_LEG', 'Lg = getattr(C, "Lg", D_LEG) if C.ch != "goliath" else G_LEG', 3),
     ('    (build_david if ch == "david" else build_goliath)(C)', '    NT_BUILDERS[ch](C)', 1),
     ('            key = (ch, pt["name"], k)', '            key = (ch, pt.get("piece_as", pt["name"]), k)', 1),
     ('            pb = rig.pose.bones[bone]; tgt = rig.matrix_world @ pb.head',

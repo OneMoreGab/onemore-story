@@ -478,6 +478,21 @@ def gait(rig, f, N, L, lift, duty, offsetR=0.5, offsetL=0.0, heel=12.0, toeoff=3
     return out
 
 
+def foot_fwd(rig, g, L):
+    """-1..1 per side: how far each foot is forward of its rest spot (+ = toward the walking direction)."""
+    return {s: (g["leg" + s][0].z - rig.head["foot" + s].z) / (L / 2) for s in "LR"}
+
+
+def counter_swing(c, rig, g, L, ampL, ampR, baseL, baseR, fore=None):
+    """Arms swing with the OPPOSITE leg (no same-side 'shun guai'): left arm forward when the right foot is forward."""
+    f = foot_fwd(rig, g, L)
+    c["upperArmL.bend"] = baseL + ampL * f["R"]
+    c["upperArmR.bend"] = baseR + ampR * f["L"]
+    if fore:
+        (fbL, faL), (fbR, faR) = fore
+        c["forearmL.bend"] = fbL + faL * max(0.0, f["R"]); c["forearmR.bend"] = fbR + faR * max(0.0, f["L"])
+
+
 def legs_ik_channels(chs, g):
     for side in "LR":
         t, pitch, _, _ = g["leg" + side]
@@ -578,8 +593,7 @@ def david_walk(rig, f, N):
     c["hips.rz"] = 3 * math.cos(ph); c["chest.rz"] = -2 * math.cos(ph - 0.4)
     c["spine.rx"] = 4; c["head.rx"] = -3 + 1.5 * math.cos(2 * ph - 0.6)
     # arms swing opposite the legs, forearm lags (overlap)
-    c["upperArmL.bend"] = 4 - 24 * math.sin(ph - 0.25); c["upperArmR.bend"] = 6 + 24 * math.sin(ph - 0.25)
-    c["forearmL.bend"] = 22 - 10 * math.sin(ph - 0.9); c["forearmR.bend"] = 24 + 10 * math.sin(ph - 0.9)
+    counter_swing(c, rig, g, 0.060, 24, 24, 4, 6, fore=((22, 14), (24, 14)))
     open_hand(c, "L", curl=26 + 6 * math.sin(ph - 1.2), tips=30, thumb=6)
     return c
 
@@ -765,8 +779,7 @@ def david_run(rig, f, N):
     c["hips.ry"] = 8 * math.sin(ph); c["chest.ry"] = -12 * math.sin(ph - 0.3)
     c["spine.rx"] = 12; c["chest.rx"] = 4; c["head.rx"] = -10
     c["upperArmL.raise"] = -40; c["upperArmR.raise"] = -38
-    c["upperArmL.bend"] = 10 - 40 * math.sin(ph - 0.2); c["upperArmR.bend"] = 10 + 40 * math.sin(ph - 0.2)
-    c["forearmL.bend"] = 80 - 12 * math.sin(ph - 0.8); c["forearmR.bend"] = 80 + 12 * math.sin(ph - 0.8)
+    counter_swing(c, rig, g, 0.070, 40, 40, 10, 10, fore=((76, 16), (76, 16)))
     open_hand(c, "L", curl=55, tips=65, thumb=10)                     # loose running fist
     return c
 
@@ -865,8 +878,7 @@ def goliath_steps(rig, f, N, L, lift, duty, offL, offR, lean, drop):
     c["chest.ry"] = -6 * math.sin(ph - 0.4); c["chest.rz"] = -3 * math.cos(ph - 0.5)
     c["spine.rx"] = lean; c["chest.rx"] = 3 * imp
     c["head.rx"] = -lean * 0.6 + 4 * imp                      # head nods after the impact (overlap)
-    c["upperArmL.bend"] = 20 - 10 * math.sin(ph - 0.4)
-    c["upperArmR.bend"] = 16 + 8 * math.sin(ph - 0.4)
+    counter_swing(c, rig, g, L, 14, 10, 20, 16)
     c["_impact"] = imp
     return c
 

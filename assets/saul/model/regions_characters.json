@@ -22,9 +22,9 @@
   "ananias": {
    "height": 0.324,
    "bboxSheet": [
-    -0.465,
+    -0.468,
     0.015,
-    -0.205,
+    -0.202,
     0.3375
    ],
    "regions": {
@@ -33,34 +33,17 @@
      "zh": "皮肤",
      "en": "skin",
      "parts": [
-      "face",
-      "earR",
-      "earL",
       "armL",
       "legL",
-      "armR",
-      "legR"
+      "face",
+      "legR",
+      "armR"
      ],
      "bboxSheet": [
-      -0.465,
-      0.0165,
-      -0.205,
-      0.3275
-     ]
-    },
-    "beard": {
-     "hex": "#B4B2AA",
-     "zh": "胡子和头发",
-     "en": "beard and hair",
-     "parts": [
-      "hair",
-      "beard"
-     ],
-     "bboxSheet": [
-      -0.36,
-      0.2555,
-      -0.31,
-      0.3215
+      -0.468,
+      0.0155,
+      -0.202,
+      0.331
      ]
     },
     "robe": {
@@ -71,10 +54,10 @@
       "robe"
      ],
      "bboxSheet": [
-      -0.4395,
-      0.033,
-      -0.2305,
-      0.2645
+      -0.4415,
+      0.015,
+      -0.2275,
+      0.284
      ]
     },
     "cap": {
@@ -82,18 +65,18 @@
      "zh": "小帽",
      "en": "cap",
      "parts": [
-      "belt",
-      "beltEnds",
-      "cap",
       "sandalL",
       "sandalStrapsL",
+      "beltEnds",
+      "cap",
+      "belt",
       "sandalR",
       "sandalStrapsR"
      ],
      "bboxSheet": [
-      -0.367,
+      -0.3835,
       0.015,
-      -0.303,
+      -0.2745,
       0.3375
      ]
     },
@@ -105,10 +88,25 @@
       "shawl"
      ],
      "bboxSheet": [
-      -0.3775,
-      0.177,
-      -0.291,
-      0.262
+      -0.393,
+      0.156,
+      -0.2775,
+      0.2775
+     ]
+    },
+    "beard": {
+     "hex": "#B4B2AA",
+     "zh": "胡子和头发",
+     "en": "beard and hair",
+     "parts": [
+      "beard",
+      "hair"
+     ],
+     "bboxSheet": [
+      -0.3865,
+      0.251,
+      -0.2835,
+      0.323
      ]
     }
    }
@@ -210,9 +208,9 @@
   "barnabas": {
    "height": 0.375,
    "bboxSheet": [
-    0.1795,
-    0.015,
-    0.4805,
+    0.1695,
+    0.0135,
+    0.4895,
     0.3915
    ],
    "regions": {
@@ -221,38 +219,17 @@
      "zh": "皮肤",
      "en": "skin",
      "parts": [
-      "face",
-      "earR",
-      "earL",
-      "armL",
-      "legL",
       "armR",
-      "legR"
+      "legR",
+      "face",
+      "legL",
+      "armL"
      ],
      "bboxSheet": [
-      0.1795,
-      0.0165,
-      0.4805,
-      0.366
-     ]
-    },
-    "hair": {
-     "hex": "#2A2420",
-     "zh": "头发和胡子",
-     "en": "hair and beard",
-     "parts": [
-      "hair",
-      "beard",
-      "sandalL",
-      "sandalStrapsL",
-      "sandalR",
-      "sandalStrapsR"
-     ],
-     "bboxSheet": [
-      0.293,
-      0.015,
-      0.367,
-      0.3915
+      0.1695,
+      0.0135,
+      0.4895,
+      0.362
      ]
     },
     "robe": {
@@ -263,25 +240,29 @@
       "robe"
      ],
      "bboxSheet": [
-      0.208,
-      0.0535,
-      0.452,
-      0.3035
+      0.177,
+      0.024,
+      0.4845,
+      0.31
      ]
     },
-    "sash": {
-     "hex": "#3E6B4A",
-     "zh": "腰带",
-     "en": "sash",
+    "hair": {
+     "hex": "#2A2420",
+     "zh": "头发和胡子",
+     "en": "hair and beard",
      "parts": [
-      "sash",
-      "sashEnds"
+      "sandalStrapsR",
+      "sandalR",
+      "beard",
+      "hair",
+      "sandalL",
+      "sandalStrapsL"
      ],
      "bboxSheet": [
-      0.29,
-      0.1935,
-      0.3595,
-      0.241
+      0.262,
+      0.0135,
+      0.3975,
+      0.3915
      ]
     },
     "mantle": {
@@ -292,10 +273,24 @@
       "mantle"
      ],
      "bboxSheet": [
-      0.282,
-      0.1295,
-      0.386,
-      0.3125
+      0.273,
+      0.1065,
+      0.392,
+      0.316
+     ]
+    },
+    "sash": {
+     "hex": "#3E6B4A",
+     "zh": "腰带",
+     "en": "sash",
+     "parts": [
+      "sashEnds"
+     ],
+     "bboxSheet": [
+      0.3015,
+      0.1825,
+      0.3175,
+      0.1925
      ]
     }
    }

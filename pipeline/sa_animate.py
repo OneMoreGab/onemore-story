@@ -138,7 +138,16 @@ def steps(rig, c, f, N, v, duty=0.58, lift=0.016, heel=14, toeoff=28, lift_shape
     L = v * duty * N / FPS
     g = gait(rig, f, N, L=L, lift=lift * s_(rig), duty=duty, heel=heel, toeoff=toeoff, lift_shape=lift_shape)
     legs_ik_channels(c, g)
+    FOOT_FWD.update({sd: (g["leg" + sd][0].z - rig.head["foot" + sd].z) / max(1e-6, L / 2) for sd in "LR"})
     return 2 * math.pi * f / N
+
+
+FOOT_FWD = {"L": 0.0, "R": 0.0}   # 2026-12-08: arms follow the OPPOSITE foot (the old sine swing walked same-side, 顺拐)
+
+
+def counter_arm(c, side, base, amp):
+    """the arm on `side` swings forward while the opposite foot is forward (set by the last steps() call)"""
+    c[f"upperArm{side}.bend"] = base + amp * FOOT_FWD["R" if side == "L" else "L"]
 
 
 SPEEDS = {}                                             # action -> naturalSpeed (clips.json): in-place locomotion
@@ -210,8 +219,8 @@ def walk_v(v, N=32, duty=0.58):
         c["hips.ry"] = 6 * math.sin(ph); c["chest.ry"] = -9 * math.sin(ph - 0.3); c["head.ry"] = 4 * math.sin(ph - 0.5)
         c["hips.rz"] = 3 * math.cos(ph); c["chest.rz"] = -2 * math.cos(ph - 0.4)
         c["spine.rx"] = 4; c["head.rx"] = -3 + 1.5 * math.cos(2 * ph - 0.6)
-        c["upperArmL.bend"] = 4 - 22 * math.sin(ph - 0.25); c["forearmL.bend"] = 22 - 10 * math.sin(ph - 0.9)
-        c["upperArmR.bend"] = 6 + 22 * math.sin(ph - 0.25); c["forearmR.bend"] = 24 + 10 * math.sin(ph - 0.9)
+        counter_arm(c, "L", 4, 22); c["forearmL.bend"] = 22 + 10 * max(0.0, FOOT_FWD["R"])
+        counter_arm(c, "R", 6, 22); c["forearmR.bend"] = 24 + 10 * max(0.0, FOOT_FWD["L"])
         hands(c, rig, curl=26 + 6 * math.sin(ph - 1.2), tips=30, thumb=6)
         return c
     return fn
@@ -379,8 +388,8 @@ def saul_march(rig, f, N):
     tr(c, "hips.ty", -0.006 * jolt, rig)
     c["chest.rx"] = -6; c["spine.rx"] = -2; c["head.rx"] = -8 + 3 * jolt
     c["hips.ry"] = 4 * math.sin(ph); c["chest.ry"] = -5 * math.sin(ph)
-    c["upperArmL.bend"] = 4 - 34 * math.sin(ph); c["forearmL.bend"] = 30
-    c["upperArmR.bend"] = 6 + 34 * math.sin(ph); c["forearmR.bend"] = 30
+    counter_arm(c, "L", 4, 34); c["forearmL.bend"] = 30
+    counter_arm(c, "R", 6, 34); c["forearmR.bend"] = 30
     fist_like(c, "L"); fist_like(c, "R")
     return c
 
@@ -516,7 +525,7 @@ def tallguard_lead_hand(rig, f, N):
     p = HOLD + V(0, 0.002 * math.cos(2 * ph), -LEAD_D)
     arms_ik(c, "L", p, V(1.0, -0.6, 0.4), space="root")
     open_hand(c, "L", curl=40, tips=50, thumb=20)
-    c["upperArmR.bend"] = 6 + 18 * math.sin(ph - 0.25); c["forearmR.bend"] = 24
+    counter_arm(c, "R", 6, 18); c["forearmR.bend"] = 24
     c["chest.ry"] = 14; c["neck.ry"] = 8; c["head.ry"] = 20 + 16 * max(0.0, math.sin(2 * math.pi * f / N * 0.5))
     return c
 

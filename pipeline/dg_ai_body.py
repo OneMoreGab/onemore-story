@@ -17,6 +17,7 @@ Licence note: the Hunyuan3D-2.1 output used for the trial is under Tencent's lic
 limits) — trial only, not for a store build. See Hours 60-领域/JARVIS/主机-JARVIS.md.
 """
 import math
+import os
 import bpy
 import bmesh
 from mathutils import Vector, Matrix, Quaternion
@@ -25,9 +26,10 @@ from mathutils.bvhtree import BVHTree
 KEEP_PARTS = {"david": {"slingCords", "slingPouch"}, "goliath": set()}
 COVERED_PROPS = {"david": set(), "goliath": {"helmetDome", "helmetGuard", "cheekGuardL", "cheekGuardR", "crest"}}
 DECAL_PARTS = {"face", "beard", "moustache"}
+DRAPES = {"cloak", "mantle", "shawl", "stole", "scarf", "cape", "sash"}
 FIT = [("upperArmL", 40, 4), ("forearmL", 30, 5), ("upperArmR", 40, 4), ("forearmR", 30, 5),
        ("thighL", 12, 3), ("thighR", 12, 3)]
-TRI_BUDGET = 20000
+TRI_BUDGET = int(os.environ.get("DG_TRI_BUDGET", "20000"))   # 2026-12-07: phone budget raised via env
 
 
 def _log(ch, msg):
@@ -55,7 +57,7 @@ def _source(G, ch, rig, bodyo, covered):
             else:
                 w = {o.parent_bone: 1.0}
             wts.append(w)
-        keep = KEEP_PARTS[ch]
+        keep = KEEP_PARTS.get(ch, set())
         for p in me.polygons:
             if o is bodyo and pid[p.index] and G["PIECE_TABLE"][pid[p.index] - 1][1] in keep:
                 continue                                   # the sling is not in the picture: never a source
@@ -216,7 +218,7 @@ def swap(ch, rig, bodyo, props, path, G):
     dec = G["DESIGN"]["faceDecals"][ch]["rectLocal"]
     PIECE = G["PIECE_TABLE"]
     bpy.context.view_layer.update()
-    covered = [o for o in props if o.name.split("_", 1)[1] in COVERED_PROPS[ch]]
+    covered = [o for o in props if o.name.split("_", 1)[1] in COVERED_PROPS.get(ch, set())]
     kept_props = [o for o in props if o not in covered]
     verts, wts, tris, tri_key = _source(G, ch, rig, bodyo, covered)
 
@@ -226,10 +228,10 @@ def swap(ch, rig, bodyo, props, path, G):
     keep_tris = 0
     pid = [0] * len(bodyo.data.polygons)
     bodyo.data.attributes["dg_piece"].data.foreach_get("value", pid)
-    keep_faces = [p.index for p in bodyo.data.polygons if pid[p.index] and PIECE[pid[p.index] - 1][1] in KEEP_PARTS[ch]]
+    keep_faces = [p.index for p in bodyo.data.polygons if pid[p.index] and PIECE[pid[p.index] - 1][1] in KEEP_PARTS.get(ch, set())]
     keep_tris = sum(len(bodyo.data.polygons[i].vertices) - 2 for i in keep_faces)
     prop_tris = sum(_tris(o) for o in kept_props)
-    _decimate(ch, ai, TRI_BUDGET - keep_tris - prop_tris - 50)
+    _decimate(ch, ai, int(os.environ.get(f"DG_TRI_BUDGET_{ch}", TRI_BUDGET)) - keep_tris - prop_tris - 50)
 
     me = ai.data
     ai_bvh = BVHTree.FromPolygons([v.co.copy() for v in me.vertices], [list(p.vertices) for p in me.polygons])
@@ -239,11 +241,12 @@ def swap(ch, rig, bodyo, props, path, G):
     P = _posed(rig, verts, wts)
     src = BVHTree.FromPolygons(P, tris)
     new_w = []
+    rest_src = []                                      # rest-pose point on the OLD body -> page UV (no white patches)
     miss = 0
     for v in me.vertices:
         loc, nrm, ti, dist = src.find_nearest(v.co)
         if ti is None:
-            new_w.append({"root": 1.0}); miss += 1; continue
+            new_w.append({"root": 1.0}); rest_src.append(None); miss += 1; continue
         a, b, c = (P[i] for i in tris[ti])
         # barycentric weights of loc in triangle abc
         v0, v1, v2 = b - a, c - a, loc - a
@@ -251,6 +254,8 @@ def swap(ch, rig, bodyo, props, path, G):
         d20, d21 = v2.dot(v0), v2.dot(v1)
         den = d00 * d11 - d01 * d01 or 1e-12
         bv = (d11 * d20 - d01 * d21) / den; bw = (d00 * d21 - d01 * d20) / den; bu = 1 - bv - bw
+        ra, rb, rc = (verts[i] for i in tris[ti])
+        rest_src.append((ra * bu + rb * bv + rc * bw, (rb - ra).cross(rc - ra).normalized()))
         w = {}
         for i, f in zip(tris[ti], (bu, bv, bw)):
             f = max(0.0, f)
@@ -263,6 +268,51 @@ def swap(ch, rig, bodyo, props, path, G):
     for p in me.polygons:
         loc, nrm, ti, dist = src.find_nearest(p.center)
         face_key.append(tri_key[ti] if ti is not None else (0, 0))
+
+    # ---- clean-up (2026-12-07 v2): majority-vote regions, smooth weights, cloak follows the body not the arms
+    nbr_f = [set() for _ in me.polygons]
+    ek = {}
+    for p in me.polygons:
+        for e in p.edge_keys:
+            ek.setdefault(e, []).append(p.index)
+    for fs in ek.values():
+        for f in fs:
+            nbr_f[f].update(x for x in fs if x != f)
+    for _ in range(4):
+        nk = []
+        for f, k in enumerate(face_key):
+            cnt = {}
+            for x in nbr_f[f]:
+                cnt[face_key[x]] = cnt.get(face_key[x], 0) + 1
+            best = max(cnt.items(), key=lambda kv: kv[1]) if cnt else (k, 0)
+            nk.append(best[0] if best[1] >= 2 else k)
+        face_key = nk
+    nbr_v = [set() for _ in me.vertices]
+    for e in me.edges:
+        a_, b_ = e.vertices; nbr_v[a_].add(b_); nbr_v[b_].add(a_)
+    for _ in range(3):
+        sm = []
+        for i, w in enumerate(new_w):
+            acc = dict((bn, x * 2.0) for bn, x in w.items()); tot = 2.0
+            for j in nbr_v[i]:
+                for bn, x in new_w[j].items():
+                    acc[bn] = acc.get(bn, 0.0) + x
+                tot += 1.0
+            top = sorted(((bn, x / tot) for bn, x in acc.items()), key=lambda kv: -kv[1])[:4]
+            t = sum(x for _, x in top) or 1.0
+            sm.append({bn: x / t for bn, x in top})
+        new_w = sm
+    RT = G["REGION_TABLE"]
+    cloak_v = set()
+    for p, (pc, rg) in zip(me.polygons, face_key):
+        if rg and RT[rg - 1].split(".", 1)[-1] in DRAPES:   # 2026-12-08: any garment hanging off the shoulders
+            cloak_v.update(p.vertices)
+    BODY = {"root", "hips", "spine", "chest", "neck", "cloak"}
+    for i in cloak_v:
+        w = {bn: x for bn, x in new_w[i].items() if bn in BODY}
+        t = sum(w.values())
+        new_w[i] = {bn: x / t for bn, x in w.items()} if t > 1e-6 else {"cloak" if "cloak" in rig.data.bones else "chest": 1.0}
+    _log(ch, f"clean-up: {len(cloak_v)} cloak verts pinned to the body")
 
     # ---- inverse skinning back to the rest pose
     Mw = rig.matrix_world; Mi = Mw.inverted(); S = _skin_mats(rig)
@@ -293,8 +343,13 @@ def swap(ch, rig, bodyo, props, path, G):
     me.calc_normals_split() if hasattr(me, "calc_normals_split") else None
     vco = [to_design(v.co) for v in me.vertices]; vn = [to_design(v.normal) for v in me.vertices]
     uvs, dus = [], []
-    for p, n in zip(vco, vn):
-        uvs.append((p.x + sheetX + 0.5 - n.x * INSET, (p.y + sheetY - n.y * INSET) / ART_H))
+    off = Vector((sheetX, 0, sheetY))
+    for p, n, rs in zip(vco, vn, rest_src):
+        if rs is not None:                             # colour comes from the page where the OLD body was drawn
+            q = to_design(rs[0] - off); m = to_design(rs[1])
+            uvs.append((q.x + sheetX + 0.5 - m.x * INSET, (q.y + sheetY - m.y * INSET) / ART_H))
+        else:
+            uvs.append((p.x + sheetX + 0.5 - n.x * INSET, (p.y + sheetY - n.y * INSET) / ART_H))
         du = (p.x - dec[0]) / (dec[2] - dec[0]); dv = (p.y - dec[1]) / (dec[3] - dec[1])
         if p.z < 0.0 or n.z < 0.3:
             if abs(dv - 0.5) > 0.45:

@@ -6433,9 +6433,9 @@
  },
  "modelling": {
   "trisMax": {
-   "ananias": 40000,
-   "saul": 40000,
-   "barnabas": 40000,
+   "ananias": 60000,
+   "saul": 80000,
+   "barnabas": 60000,
    "judas": 40000,
    "priest": 40000,
    "tallguard": 40000,

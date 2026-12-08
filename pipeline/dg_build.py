@@ -316,6 +316,8 @@ def retarget_maps(B0, B1, perp):
     the length ratio and across it by perp[bone] (make_design.retarget_maps, design.json characters.<id>.sculpt)."""
     out = {}
     for b in B1:
+        if b not in B0:                                # a prop bone only this character has (Ananias's jug): stays put
+            out[b] = (B1[b][0], Matrix.Identity(3), B1[b][0]); continue
         (h0, t0, _), (h1, t1, _) = B0[b], B1[b]
         R0, L0 = bone_frame(h0, t0); R1, L1 = bone_frame(h1, t1)
         kn, kz = perp.get(b, (1.0, 1.0))

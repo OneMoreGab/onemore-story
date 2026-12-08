@@ -29,8 +29,8 @@
  "modelling": {
   "method": "one continuous box-modelled cage per body (skin), clothing as separate shells with thickness (Solidify) and hems, Subdivision Surface level 1 APPLIED before export; props are separate rigid meshes (one bone each)",
   "trisMax": {
-   "david": 20000,
-   "goliath": 20000,
+   "david": 100000,
+   "goliath": 100000,
    "desert": 15000
   },
   "cageQuadsTarget": {

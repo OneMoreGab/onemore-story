@@ -13,10 +13,10 @@
     64
    ],
    "char": "ananias",
-   "part": "face",
+   "part": "jug",
    "piece": 0,
-   "region": "skin",
-   "hex": "#E8B08A"
+   "region": "jug",
+   "hex": "#cccccc"
   },
   {
    "id": 2,
@@ -26,7 +26,7 @@
     64
    ],
    "char": "ananias",
-   "part": "earR",
+   "part": "armL",
    "piece": 1,
    "region": "skin",
    "hex": "#E8B08A"
@@ -39,8 +39,8 @@
     64
    ],
    "char": "ananias",
-   "part": "earL",
-   "piece": 1,
+   "part": "armL",
+   "piece": 0,
    "region": "skin",
    "hex": "#E8B08A"
   },
@@ -52,10 +52,10 @@
     64
    ],
    "char": "ananias",
-   "part": "armL",
-   "piece": 0,
-   "region": "skin",
-   "hex": "#E8B08A"
+   "part": "robe",
+   "piece": 1,
+   "region": "robe",
+   "hex": "#6E8F4E"
   },
   {
    "id": 5,
@@ -65,10 +65,10 @@
     64
    ],
    "char": "ananias",
-   "part": "armL",
-   "piece": 1,
-   "region": "skin",
-   "hex": "#E8B08A"
+   "part": "robe",
+   "piece": 0,
+   "region": "robe",
+   "hex": "#6E8F4E"
   },
   {
    "id": 6,
@@ -78,10 +78,10 @@
     64
    ],
    "char": "ananias",
-   "part": "legL",
+   "part": "sandalL",
    "piece": 0,
-   "region": "skin",
-   "hex": "#E8B08A"
+   "region": "cap",
+   "hex": "#7A5532"
   },
   {
    "id": 7,
@@ -91,10 +91,10 @@
     64
    ],
    "char": "ananias",
-   "part": "armR",
+   "part": "shawl",
    "piece": 0,
-   "region": "skin",
-   "hex": "#E8B08A"
+   "region": "shawl",
+   "hex": "#D9A93A"
   },
   {
    "id": 8,
@@ -104,10 +104,10 @@
     64
    ],
    "char": "ananias",
-   "part": "armR",
-   "piece": 1,
-   "region": "skin",
-   "hex": "#E8B08A"
+   "part": "beard",
+   "piece": 0,
+   "region": "beard",
+   "hex": "#B4B2AA"
   },
   {
    "id": 9,
@@ -117,10 +117,10 @@
     64
    ],
    "char": "ananias",
-   "part": "legR",
-   "piece": 0,
-   "region": "skin",
-   "hex": "#E8B08A"
+   "part": "sandalStrapsL",
+   "piece": 1,
+   "region": "cap",
+   "hex": "#7A5532"
   },
   {
    "id": 10,
@@ -143,10 +143,10 @@
     64
    ],
    "char": "ananias",
-   "part": "beard",
+   "part": "legL",
    "piece": 0,
-   "region": "beard",
-   "hex": "#B4B2AA"
+   "region": "skin",
+   "hex": "#E8B08A"
   },
   {
    "id": 12,
@@ -156,10 +156,10 @@
     64
    ],
    "char": "ananias",
-   "part": "beard",
-   "piece": 1,
-   "region": "beard",
-   "hex": "#B4B2AA"
+   "part": "face",
+   "piece": 0,
+   "region": "skin",
+   "hex": "#E8B08A"
   },
   {
    "id": 13,
@@ -169,10 +169,10 @@
     64
    ],
    "char": "ananias",
-   "part": "robe",
-   "piece": 0,
-   "region": "robe",
-   "hex": "#6E8F4E"
+   "part": "beltEnds",
+   "piece": 1,
+   "region": "cap",
+   "hex": "#7A5532"
   },
   {
    "id": 14,
@@ -182,10 +182,10 @@
     64
    ],
    "char": "ananias",
-   "part": "robe",
-   "piece": 1,
-   "region": "robe",
-   "hex": "#6E8F4E"
+   "part": "cap",
+   "piece": 0,
+   "region": "cap",
+   "hex": "#7A5532"
   },
   {
    "id": 15,
@@ -195,10 +195,10 @@
     64
    ],
    "char": "ananias",
-   "part": "belt",
-   "piece": 0,
-   "region": "cap",
-   "hex": "#7A5532"
+   "part": "beard",
+   "piece": 1,
+   "region": "beard",
+   "hex": "#B4B2AA"
   },
   {
    "id": 16,
@@ -208,8 +208,8 @@
     64
    ],
    "char": "ananias",
-   "part": "beltEnds",
-   "piece": 1,
+   "part": "belt",
+   "piece": 0,
    "region": "cap",
    "hex": "#7A5532"
   },
@@ -221,10 +221,10 @@
     64
    ],
    "char": "ananias",
-   "part": "shawl",
+   "part": "legR",
    "piece": 0,
-   "region": "shawl",
-   "hex": "#D9A93A"
+   "region": "skin",
+   "hex": "#E8B08A"
   },
   {
    "id": 18,
@@ -234,7 +234,7 @@
     64
    ],
    "char": "ananias",
-   "part": "cap",
+   "part": "sandalR",
    "piece": 0,
    "region": "cap",
    "hex": "#7A5532"
@@ -247,8 +247,8 @@
     64
    ],
    "char": "ananias",
-   "part": "sandalL",
-   "piece": 0,
+   "part": "sandalStrapsR",
+   "piece": 1,
    "region": "cap",
    "hex": "#7A5532"
   },
@@ -260,10 +260,10 @@
     64
    ],
    "char": "ananias",
-   "part": "sandalStrapsL",
+   "part": "armR",
    "piece": 1,
-   "region": "cap",
-   "hex": "#7A5532"
+   "region": "skin",
+   "hex": "#E8B08A"
   },
   {
    "id": 21,
@@ -273,10 +273,10 @@
     64
    ],
    "char": "ananias",
-   "part": "sandalR",
+   "part": "armR",
    "piece": 0,
-   "region": "cap",
-   "hex": "#7A5532"
+   "region": "skin",
+   "hex": "#E8B08A"
   },
   {
    "id": 22,
@@ -285,11 +285,11 @@
     32,
     64
    ],
-   "char": "ananias",
-   "part": "sandalStrapsR",
-   "piece": 1,
-   "region": "cap",
-   "hex": "#7A5532"
+   "char": "saul",
+   "part": "face",
+   "piece": 0,
+   "region": "skin",
+   "hex": "#D9A07A"
   },
   {
    "id": 23,
@@ -298,11 +298,11 @@
     32,
     64
    ],
-   "char": "ananias",
-   "part": "jug",
-   "piece": 0,
-   "region": "jug",
-   "hex": "#cccccc"
+   "char": "saul",
+   "part": "earR",
+   "piece": 1,
+   "region": "skin",
+   "hex": "#D9A07A"
   },
   {
    "id": 24,
@@ -312,8 +312,8 @@
     64
    ],
    "char": "saul",
-   "part": "face",
-   "piece": 0,
+   "part": "earL",
+   "piece": 1,
    "region": "skin",
    "hex": "#D9A07A"
   },
@@ -325,8 +325,8 @@
     64
    ],
    "char": "saul",
-   "part": "earR",
-   "piece": 1,
+   "part": "armL",
+   "piece": 0,
    "region": "skin",
    "hex": "#D9A07A"
   },
@@ -338,7 +338,7 @@
     64
    ],
    "char": "saul",
-   "part": "earL",
+   "part": "armL",
    "piece": 1,
    "region": "skin",
    "hex": "#D9A07A"
@@ -351,7 +351,7 @@
     64
    ],
    "char": "saul",
-   "part": "armL",
+   "part": "legL",
    "piece": 0,
    "region": "skin",
    "hex": "#D9A07A"
@@ -364,8 +364,8 @@
     64
    ],
    "char": "saul",
-   "part": "armL",
-   "piece": 1,
+   "part": "armR",
+   "piece": 0,
    "region": "skin",
    "hex": "#D9A07A"
   },
@@ -377,8 +377,8 @@
     64
    ],
    "char": "saul",
-   "part": "legL",
-   "piece": 0,
+   "part": "armR",
+   "piece": 1,
    "region": "skin",
    "hex": "#D9A07A"
   },
@@ -390,7 +390,7 @@
     64
    ],
    "char": "saul",
-   "part": "armR",
+   "part": "legR",
    "piece": 0,
    "region": "skin",
    "hex": "#D9A07A"
@@ -403,10 +403,10 @@
     64
    ],
    "char": "saul",
-   "part": "armR",
-   "piece": 1,
-   "region": "skin",
-   "hex": "#D9A07A"
+   "part": "hair",
+   "piece": 0,
+   "region": "hair",
+   "hex": "#3E2A1E"
   },
   {
    "id": 32,
@@ -416,41 +416,15 @@
     64
    ],
    "char": "saul",
-   "part": "legR",
-   "piece": 0,
-   "region": "skin",
-   "hex": "#D9A07A"
-  },
-  {
-   "id": 33,
-   "rgb": [
-    64,
-    48,
-    64
-   ],
-   "char": "saul",
-   "part": "hair",
-   "piece": 0,
-   "region": "hair",
-   "hex": "#3E2A1E"
-  },
-  {
-   "id": 34,
-   "rgb": [
-    80,
-    48,
-    64
-   ],
-   "char": "saul",
    "part": "robe",
    "piece": 0,
    "region": "robe",
    "hex": "#B23A3A"
   },
   {
-   "id": 35,
+   "id": 33,
    "rgb": [
-    96,
+    64,
     48,
     64
    ],
@@ -461,9 +435,9 @@
    "hex": "#B23A3A"
   },
   {
-   "id": 36,
+   "id": 34,
    "rgb": [
-    112,
+    80,
     48,
     64
    ],
@@ -474,9 +448,9 @@
    "hex": "#8A5A32"
   },
   {
-   "id": 37,
+   "id": 35,
    "rgb": [
-    128,
+    96,
     48,
     64
    ],
@@ -487,9 +461,9 @@
    "hex": "#8A5A32"
   },
   {
-   "id": 38,
+   "id": 36,
    "rgb": [
-    144,
+    112,
     48,
     64
    ],
@@ -500,9 +474,9 @@
    "hex": "#3E2A1E"
   },
   {
-   "id": 39,
+   "id": 37,
    "rgb": [
-    160,
+    128,
     48,
     64
    ],
@@ -513,9 +487,9 @@
    "hex": "#3E2A1E"
   },
   {
-   "id": 40,
+   "id": 38,
    "rgb": [
-    176,
+    144,
     48,
     64
    ],
@@ -526,9 +500,9 @@
    "hex": "#2F4A7A"
   },
   {
-   "id": 41,
+   "id": 39,
    "rgb": [
-    192,
+    160,
     48,
     64
    ],
@@ -539,6 +513,32 @@
    "hex": "#2F4A7A"
   },
   {
+   "id": 40,
+   "rgb": [
+    176,
+    48,
+    64
+   ],
+   "char": "saul",
+   "part": "sandalL",
+   "piece": 0,
+   "region": "belt",
+   "hex": "#8A5A32"
+  },
+  {
+   "id": 41,
+   "rgb": [
+    192,
+    48,
+    64
+   ],
+   "char": "saul",
+   "part": "sandalStrapsL",
+   "piece": 1,
+   "region": "belt",
+   "hex": "#8A5A32"
+  },
+  {
    "id": 42,
    "rgb": [
     208,
@@ -546,7 +546,7 @@
     64
    ],
    "char": "saul",
-   "part": "sandalL",
+   "part": "sandalR",
    "piece": 0,
    "region": "belt",
    "hex": "#8A5A32"
@@ -559,7 +559,7 @@
     64
    ],
    "char": "saul",
-   "part": "sandalStrapsL",
+   "part": "sandalStrapsR",
    "piece": 1,
    "region": "belt",
    "hex": "#8A5A32"
@@ -572,41 +572,15 @@
     64
    ],
    "char": "saul",
-   "part": "sandalR",
-   "piece": 0,
-   "region": "belt",
-   "hex": "#8A5A32"
-  },
-  {
-   "id": 45,
-   "rgb": [
-    16,
-    64,
-    64
-   ],
-   "char": "saul",
-   "part": "sandalStrapsR",
-   "piece": 1,
-   "region": "belt",
-   "hex": "#8A5A32"
-  },
-  {
-   "id": 46,
-   "rgb": [
-    32,
-    64,
-    64
-   ],
-   "char": "saul",
    "part": "letters",
    "piece": 0,
    "region": "letters",
    "hex": "#cccccc"
   },
   {
-   "id": 47,
+   "id": 45,
    "rgb": [
-    48,
+    16,
     64,
     64
    ],
@@ -617,9 +591,9 @@
    "hex": "#cccccc"
   },
   {
-   "id": 48,
+   "id": 46,
    "rgb": [
-    64,
+    32,
     64,
     64
    ],
@@ -630,6 +604,32 @@
    "hex": "#cccccc"
   },
   {
+   "id": 47,
+   "rgb": [
+    48,
+    64,
+    64
+   ],
+   "char": "saul",
+   "part": "rope1",
+   "piece": 0,
+   "region": "rope",
+   "hex": "#cccccc"
+  },
+  {
+   "id": 48,
+   "rgb": [
+    64,
+    64,
+    64
+   ],
+   "char": "saul",
+   "part": "rope2",
+   "piece": 0,
+   "region": "rope",
+   "hex": "#cccccc"
+  },
+  {
    "id": 49,
    "rgb": [
     80,
@@ -637,7 +637,7 @@
     64
    ],
    "char": "saul",
-   "part": "rope1",
+   "part": "rope3",
    "piece": 0,
    "region": "rope",
    "hex": "#cccccc"
@@ -650,7 +650,7 @@
     64
    ],
    "char": "saul",
-   "part": "rope2",
+   "part": "rope4",
    "piece": 0,
    "region": "rope",
    "hex": "#cccccc"
@@ -662,11 +662,11 @@
     64,
     64
    ],
-   "char": "saul",
-   "part": "rope3",
-   "piece": 0,
-   "region": "rope",
-   "hex": "#cccccc"
+   "char": "barnabas",
+   "part": "armR",
+   "piece": 1,
+   "region": "skin",
+   "hex": "#C98F66"
   },
   {
    "id": 52,
@@ -675,11 +675,11 @@
     64,
     64
    ],
-   "char": "saul",
-   "part": "rope4",
-   "piece": 0,
-   "region": "rope",
-   "hex": "#cccccc"
+   "char": "barnabas",
+   "part": "robe",
+   "piece": 1,
+   "region": "robe",
+   "hex": "#D9773A"
   },
   {
    "id": 53,
@@ -689,7 +689,7 @@
     64
    ],
    "char": "barnabas",
-   "part": "face",
+   "part": "armR",
    "piece": 0,
    "region": "skin",
    "hex": "#C98F66"
@@ -702,8 +702,8 @@
     64
    ],
    "char": "barnabas",
-   "part": "earR",
-   "piece": 1,
+   "part": "legR",
+   "piece": 0,
    "region": "skin",
    "hex": "#C98F66"
   },
@@ -715,10 +715,10 @@
     64
    ],
    "char": "barnabas",
-   "part": "earL",
+   "part": "sandalStrapsR",
    "piece": 1,
-   "region": "skin",
-   "hex": "#C98F66"
+   "region": "hair",
+   "hex": "#2A2420"
   },
   {
    "id": 56,
@@ -728,10 +728,10 @@
     64
    ],
    "char": "barnabas",
-   "part": "armL",
+   "part": "robe",
    "piece": 0,
-   "region": "skin",
-   "hex": "#C98F66"
+   "region": "robe",
+   "hex": "#D9773A"
   },
   {
    "id": 57,
@@ -741,10 +741,10 @@
     64
    ],
    "char": "barnabas",
-   "part": "armL",
-   "piece": 1,
-   "region": "skin",
-   "hex": "#C98F66"
+   "part": "sandalR",
+   "piece": 0,
+   "region": "hair",
+   "hex": "#2A2420"
   },
   {
    "id": 58,
@@ -754,10 +754,10 @@
     64
    ],
    "char": "barnabas",
-   "part": "legL",
+   "part": "mantle",
    "piece": 0,
-   "region": "skin",
-   "hex": "#C98F66"
+   "region": "mantle",
+   "hex": "#F1E3C4"
   },
   {
    "id": 59,
@@ -767,10 +767,10 @@
     64
    ],
    "char": "barnabas",
-   "part": "armR",
+   "part": "beard",
    "piece": 0,
-   "region": "skin",
-   "hex": "#C98F66"
+   "region": "hair",
+   "hex": "#2A2420"
   },
   {
    "id": 60,
@@ -780,10 +780,10 @@
     64
    ],
    "char": "barnabas",
-   "part": "armR",
-   "piece": 1,
-   "region": "skin",
-   "hex": "#C98F66"
+   "part": "hair",
+   "piece": 0,
+   "region": "hair",
+   "hex": "#2A2420"
   },
   {
    "id": 61,
@@ -793,7 +793,7 @@
     64
    ],
    "char": "barnabas",
-   "part": "legR",
+   "part": "face",
    "piece": 0,
    "region": "skin",
    "hex": "#C98F66"
@@ -806,10 +806,10 @@
     64
    ],
    "char": "barnabas",
-   "part": "hair",
-   "piece": 0,
-   "region": "hair",
-   "hex": "#2A2420"
+   "part": "sashEnds",
+   "piece": 1,
+   "region": "sash",
+   "hex": "#3E6B4A"
   },
   {
    "id": 63,
@@ -820,7 +820,7 @@
    ],
    "char": "barnabas",
    "part": "beard",
-   "piece": 0,
+   "piece": 1,
    "region": "hair",
    "hex": "#2A2420"
   },
@@ -832,10 +832,10 @@
     64
    ],
    "char": "barnabas",
-   "part": "beard",
-   "piece": 1,
-   "region": "hair",
-   "hex": "#2A2420"
+   "part": "sash",
+   "piece": 0,
+   "region": "sash",
+   "hex": "#3E6B4A"
   },
   {
    "id": 65,
@@ -845,67 +845,15 @@
     64
    ],
    "char": "barnabas",
-   "part": "robe",
+   "part": "legL",
    "piece": 0,
-   "region": "robe",
-   "hex": "#D9773A"
+   "region": "skin",
+   "hex": "#C98F66"
   },
   {
    "id": 66,
    "rgb": [
     112,
-    80,
-    64
-   ],
-   "char": "barnabas",
-   "part": "robe",
-   "piece": 1,
-   "region": "robe",
-   "hex": "#D9773A"
-  },
-  {
-   "id": 67,
-   "rgb": [
-    128,
-    80,
-    64
-   ],
-   "char": "barnabas",
-   "part": "sash",
-   "piece": 0,
-   "region": "sash",
-   "hex": "#3E6B4A"
-  },
-  {
-   "id": 68,
-   "rgb": [
-    144,
-    80,
-    64
-   ],
-   "char": "barnabas",
-   "part": "sashEnds",
-   "piece": 1,
-   "region": "sash",
-   "hex": "#3E6B4A"
-  },
-  {
-   "id": 69,
-   "rgb": [
-    160,
-    80,
-    64
-   ],
-   "char": "barnabas",
-   "part": "mantle",
-   "piece": 0,
-   "region": "mantle",
-   "hex": "#F1E3C4"
-  },
-  {
-   "id": 70,
-   "rgb": [
-    176,
     80,
     64
    ],
@@ -916,9 +864,9 @@
    "hex": "#2A2420"
   },
   {
-   "id": 71,
+   "id": 67,
    "rgb": [
-    192,
+    128,
     80,
     64
    ],
@@ -929,30 +877,30 @@
    "hex": "#2A2420"
   },
   {
-   "id": 72,
+   "id": 68,
    "rgb": [
-    208,
+    144,
     80,
     64
    ],
    "char": "barnabas",
-   "part": "sandalR",
+   "part": "armL",
    "piece": 0,
-   "region": "hair",
-   "hex": "#2A2420"
+   "region": "skin",
+   "hex": "#C98F66"
   },
   {
-   "id": 73,
+   "id": 69,
    "rgb": [
-    224,
+    160,
     80,
     64
    ],
    "char": "barnabas",
-   "part": "sandalStrapsR",
+   "part": "armL",
    "piece": 1,
-   "region": "hair",
-   "hex": "#2A2420"
+   "region": "skin",
+   "hex": "#C98F66"
   }
  ]
 }
